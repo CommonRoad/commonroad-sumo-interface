@@ -1,0 +1,4 @@
+<additonal>
+<e1Detector id="0" lane="4i_0" pos="450" freq="30" file="cross.out" friendlyPos="x"/>
+<e1Detector id="1" lane="3i_0" pos="400" freq="20" file="cross.out" friendlyPos="x"/>
+</additonal>
