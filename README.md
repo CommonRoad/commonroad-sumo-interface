@@ -4,7 +4,7 @@ Group members: Lisa Buchner, Lea Rehm, Sayan Mitra
 Supervisor: Christina Miller
 
 Prerequisites: Installation of SUMO, python 3.6, automated-driving framework, CommonRoad on the same level as this repository
-for videos: Installation of ffmpeg
+for videos: Installation of ffmpeg (recommand using "conda install ffmpeg" in conda virtual environment commonroad-py36)
 
 1. Add the project directory to the project interpreter
 2. Add subdirectory 'sumo' from this project to project interpreter
