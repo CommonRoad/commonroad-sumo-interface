@@ -5,4 +5,25 @@ written by Moritz, bullet points by Andong on changes in implementation compared
 	\item overview on general approach
 	\item comparison of map formats
 	\item extraction of scenarios from SUMO
+	\item User can choose any scenario for the test by simply giving the scenario name in the command line 
+	(Old version: give path of configuration file explicitly in the code)
+	\item Add title and time step when scenario in displayed
+	(Old version: no such description)
+	
+	\item Getting scenario according to the specified time step
+	(Old version: automatically get current scenario)
+	Description: a new scenario is created at every time step, so that every retrieved scenario is ensured to be at a specific time step both in SUMO and Common Road and thus ensures the synchronization between SUMO and Common Road. Otherwise always trying to modify an existing scenario can cause synchronization problem between SUMO and Common Road (e.g. getting the "current scenario" during the simulation may mean different scenarios in SUMO and Common Road)
+	
+	\item Create video starting from current time step according to the scenario name and time length given by user.
+	(Old version: everything should be manually defined in the code)
+	
+	\item The video can be created from any time step during the simulation and the simulation can still be continued after the recording of a video. The recording of a video of the simulation and the simulation itself are executed at the same time. The only difference is whether the simulated scenario at every time step is grabbed and outputted to a video. Creating a video offers users a chance to inspect how the motion planning algorithms behave in a specific scenario and have a visual recording of the results. Additionally, this functionality saves the time of user in the following two aspects: 1. The recording of a video and simulation are executed in the same time, therefore no additional time is needed after the simulation is completed. 2. As a pure simulation without recording is rather quick and creating a video in the same time is much slower, this functionality enables the user to create a video only when necessary to reduce the overall simulation time. 
+	
+	\item Every video is named according to scenario name, sumo delay, length of time step and starting time step differently
+	(Old version: always the same name, without information about the scenario)
+	\item Added title and current time step when video is displayed
+	(Old version: no such description)
+	\item  Creating video and execution of the simulation merged into one script (Old version: in 2 separate scripts )
+	
+	
 \end{itemize}
