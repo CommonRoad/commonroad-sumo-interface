@@ -17,8 +17,15 @@ for videos: Installation of ffmpeg (recommand using "conda install ffmpeg" in co
 Ready to run scripts using our interface:
 1. use_net_converter.py
 2. use_interface.py
-3. create_videos.py
-4. test/network_test.py
-
+3. test/network_test.py
 
 For more detailed instructions on how to use this interface, please read the report of this project.
+
+use_interface.py has 4 options: 
+1 Run next simulation step(y): choose the number of simulation step you want to have 
+2 Show scenario(d): show the simulated scenario in the current step  
+3 Net Only (r): show the scenario without traffic participants 
+4 Video (v): make the simulation and record the corresponding video from the current time step. It can be called at any time step of the simulation
+5 Stop simulation(x): exit the simulation
+
+
