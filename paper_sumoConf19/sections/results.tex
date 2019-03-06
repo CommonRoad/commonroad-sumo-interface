@@ -1,5 +1,17 @@
 \section{Evaluation}
-\begin{itemize}
-	\item Andong: evaluation of simulation
-	\item Octav: results for continuous lane change
-\end{itemize}
+
+A simulation has been made to demonstrate the feature of the extended version of SUMO using our software framework "CommonRoad". 
+
+\subsection{Simulation Setup}
+
+A simple scenario which consists of one straight road is used for the simulation. The trajectory of the ego vehicle is predefined, which controls the vehicle to first move on the road with a constant velocity, decelerate, stop for a while, and accelerate again. This behavior is typical for a taxi which has to stop for a while to let the customer get off the taxi.
+
+\subsection{Results Analysis}
+At the beginning of the simulation, the ego vehicle is far away from other vehicles. Therefore, no other traffic participants decelerate or accelerate due to the existence of the ego vehicle. When other traffic participants are close to the ego vehicle, they decelerate to avoid collision, which is showed in the first picture of Figure 3. Ego vehicle is presented as a square while other vehicles are presented as rectangles. After a short stop, the ego vehicle starts to move fast again, and the following vehicles start to accelerate too. This is described in the second picture of Figure 3. The simulation shows that the integration of the ego vehicle into SUMO is successful, because traffic participants simulated by SUMO react to the ego vehicle's behavior which is defined by "CommonRoad" in a reasonable way.
+\begin{figure}
+	\centering
+	\includegraphics[width=14cm,height=6cm]{images/ego_demo.png}
+	\caption{Scenarios when the ego vehicle doesn't move and move fast}
+\end{figure}
+
+\subsection{Octav: results for continuous lane change}
