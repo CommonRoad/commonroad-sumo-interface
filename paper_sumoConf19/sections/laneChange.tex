@@ -20,54 +20,58 @@ let us review the SUMO lane change interface:
   \item The function that implements the current behavior is called 
     \textbf{computeSpeedLat}, taking the total maneuver distance 
     \textbf{maneuverDist} as argument.
-    It divides the distance by the maximum speed of the vehicle, or, if that is
+    It divides \textbf{maneuverDist} by the maximum lateral speed of the vehicle, or, 
+    if that is
     not defined, by the global variable \textbf{gLaneChangeDuration}.
-  \item We want to change the above function so that the output also depends on how
-    far are we into the lane change, i.e. on the class variable 
-    \textbf{myLaneChangeCompletion}.
+    Thus, it returns the lateral speed that will be used for this time step.
 \end{itemize}
 
-We use the following idea of a continuous-case scenario. 
+We want to change the above function so that the step-wise lateral speed outputted 
+also depends on how far are we into the lane change, i.e. on the class variable 
+\textbf{myLaneChangeCompletion}. We would want not only the lateral speed function $s$,
+but also the lateral acceleration function $s'$ to be
+continuous across the entire lane change move, particularly in the endpoints:
+\[ s(0) = 0, s(1) = 0, s'(0) = 0, s'(1) = 0 \]
+
+To fulfill these desirable conditions, we use the following idea. 
 Since in the SUMO setup we are given the parameters: 
 \begin{align*}
-d&=\textbf{maneuverDist}   \\
+D&=\textbf{maneuverDist}   \\
 x&=\textbf{myLaneChangeCompletion}
 \end{align*}
 we would like to output lateral speed $s$ as:
 \[s(x) = c x^2(1-x)^2 \]
 where the constant $c$ is chosen to normalize the overall distance, i.e such that:
-\[ \int_{0}^{1} s(x)d x = d \]
+\[ \int_{0}^{1} s(x)d x = D \]
 This function is suitable since it has zero derivatives in both 0 and 1.
 
+This is a continuous formulation of the solution on the domain $[0,1]$. 
 To adapt this to the given problem, we formulate a discrete version of the above 
 problem. This is used in the general case where the global constraint
 \[ n = \textbf{gLaneChangeDuration} \]
 is enforced. Let us write the explicit normalized version of the stated problem. 
-There are $n$ steps; at step $k$, the distance we want to travel is:
-\[ d_n(k) = d\cdot \frac{k^2(n+1-k)^2}{S_n} \]
+There are $n$ steps; during step $k$, the lateral distance we want to travel is:
+\[ d_n(k) = D\cdot \frac{k^2(n+1-k)^2}{S_n} \]
 where:
 \begin{align*}
   S_n &= \sum_{k=1}^{n}k^2(n+1-k)^2 \\
   &= \frac{n\left(n+1\right)\left(n^3 + 4n^2 + 6n + 4 \right)}{30} 
 \end{align*}
 
+For comparison, the current SUMO implementation computes $d_n(k)$ as follows:
+\[ d_n(k) = \frac{D}{n} \]
+
 \begin{frame}{} 
   \begin{figure}
     \centering
-    \includegraphics[width=6cm,height=3cm]{images/orig}
-    \caption{Linear lane change}
-  \end{figure}
-  \begin{figure}
-    \centering
-    \includegraphics[width=6cm,height=4cm]{images/cont10}%
-    \includegraphics[width=6cm,height=4cm]{images/cont30}
-    \caption{Continuous lane changes in 10 and 30 steps}
+    \includegraphics[width=10cm,height=6cm]{images/cont10}%
+    \caption{Continuous lane changes in 10 steps}
   \end{figure}
 \end{frame}
 
 \subsection{Practical Implementation}
 
-The distance $d$ between the two lane midcurves is known, as well as the global 
+The distance $D$ between the two lane midcurves is known, as well as the global 
 $n$ variable, therefore we can precompute the interval splitups $d_n(k)$ for 
 $k=1,2,\dots n$. At every time step, we keep track of the current step $k$, 
 as the lane change procedure goes on. Start at $k=1$.
@@ -76,13 +80,15 @@ In the base case where there is no lateral speed constraint, calling the functio
 \textbf{computeSpeedLat} will return $d_n(k)$ and increment the current step
 $ k\rightarrow k+1$ accordingly.
 
-In the case where the vehicle has a lateral speed limit
+If the vehicle has a lateral speed limit
 \[ l = \textbf{getMaxSpeedLat()} \]
+we know that, during a given time step, the maximum lateral distance that the vehicle
+can undergo is $dl = l\cdot \textbf{timeStep}$. In this case, 
 the function \textbf{computeSpeedLat} should return
-\[ latS = min(l, d_n(k) + d_n(k+1)) \]
+\[ latS = min(dl, d_n(k) + d_n(k+1)) \]
 and update the step $k$ accordingly. That is, if the overall lane completion change
 went past the $k$th mark, then do $k\rightarrow k+1$. Otherwise, if we are still in 
-the $k$th step (possibly because $d_n(k)$ is much larger than $l$), then keep 
+the $k$th step (possibly because $d_n(k)$ is much larger than $dl$), then keep 
 $k$ the same.
 
 Essentially this behavior acts like a step-by-step incremental approach to the lane
