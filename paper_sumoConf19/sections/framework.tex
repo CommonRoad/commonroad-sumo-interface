@@ -1,40 +1,43 @@
 \section{Overview on Framework}
-written by Moritz, bullet points by Andong on changes in implementation compared to original report
 
 \subsection{SUMO}
+[short description of SUMO]
+\subsection{\crio}
 
-\subsection{CommonRoad\_io}
+\crio\ is a tool written in Python for reading \Cm\ \cite{Althoff2017a} scenario files  and providing several functionalities for motion planning.
+\Cm\ scenarios consist of a map based on the lanelet format \cite{Bender2014} and a planning problem defined by a goal state for one or multiple, cooperating vehicles. Based on \crio\, we have developed a software framework for motion planning including a collision-checker, reachability analysis for the ego vehicle, and set-based prediction for traffic participants \cite{Koschi2017a}. \todo{name papers from group?}
 
-CommonRoad\_io is a tool written in Python for reading CommonRoad \cite{Althoff2017a} scenario files  and providing several functionalities for motion planning.
-CommonRoad scenarios consist of a map based on the lanelet format \cite{Lanelet} and a planning problem defined by a goal state for one or multiple, cooperating vehicles. Based on CommonRoad\_io, we have developed a software framework for motion planning including a collision-checker, reachability analysis for the ego vehicle and set-based prediction for traffic participants \cite{Koschi2017a}. \todo{name papers from group?}
+\subsection{Interface}
+
+To synchronize SUMO and \crio\ , we use an interface  whose structure is shown in \cref{}. Prior to the simulation, a common map needs to be represented in \Cm\ and SUMO format. This can be achieved by a common OpenDrive \todo{ref} map, which is converted to the similar SUMO format using netconvert and to \Cm\ format using our Opendrive2Lanelet converter \cite{Althoff2018b}. As a second option, we implemented a converter from \Cm\ maps to SUMO.
+
+During simulation, the states of traffic participants and the ego vehicle are exchanged via commands from the TraCI API of SUMO. The states of all vehicles in SUMO are read by the interface to 
 
 
 
-
-\begin{itemize}
-	\item mostly like section II. \& V. from report
-	\item overview on general approach
-	\item comparison of map formats
-	\item extraction of scenarios from SUMO
-	\item User can choose any scenario for the test by simply giving the scenario name in the command line 
-	(Old version: give path of configuration file explicitly in the code)
-	\item Add title and time step when scenario in displayed
-	(Old version: no such description)
-	
-	\item Getting scenario according to the specified time step
-	(Old version: automatically get current scenario)
-	Description: a new scenario is created at every time step, so that every retrieved scenario is ensured to be at a specific time step both in SUMO and Common Road and thus ensures the synchronization between SUMO and Common Road. Otherwise always trying to modify an existing scenario can cause synchronization problem between SUMO and Common Road (e.g. getting the "current scenario" during the simulation may mean different scenarios in SUMO and Common Road)
-	
-	\item Create video starting from current time step according to the scenario name and time length given by user.
-	(Old version: everything should be manually defined in the code)
-	
-	\item The video can be created from any time step during the simulation and the simulation can still be continued after the recording of a video. The recording of a video of the simulation and the simulation itself are executed at the same time. The only difference is whether the simulated scenario at every time step is grabbed and outputted to a video. Creating a video offers users a chance to inspect how the motion planning algorithms behave in a specific scenario and have a visual recording of the results. Additionally, this functionality saves the time of user in the following two aspects: 1. The recording of a video and simulation are executed in the same time, therefore no additional time is needed after the simulation is completed. 2. As a pure simulation without recording is rather quick and creating a video in the same time is much slower, this functionality enables the user to create a video only when necessary to reduce the overall simulation time. 
-	
-	\item Every video is named according to scenario name, sumo delay, length of time step and starting time step differently
-	(Old version: always the same name, without information about the scenario)
-	\item Added title and current time step when video is displayed
-	(Old version: no such description)
-	\item  Creating video and execution of the simulation merged into one script (Old version: in 2 separate scripts )
-	
-	
-\end{itemize}
+%\begin{itemize}
+%	\item mostly like section II. \& V. from report
+%	\item overview on general approach
+%	\item comparison of map formats
+%	\item extraction of scenarios from SUMO
+%	\item User can choose any scenario for the test by simply giving the scenario name in the command line 
+%	(Old version: give path of configuration file explicitly in the code)
+%	\item Add title and time step when scenario in displayed
+%	(Old version: no such description)
+%	
+%	\item Getting scenario according to the specified time step
+%	(Old version: automatically get current scenario)
+%	Description: a new scenario is created at every time step, so that every retrieved scenario is ensured to be at a specific time step both in SUMO and Common Road and thus ensures the synchronization between SUMO and Common Road. Otherwise always trying to modify an existing scenario can cause synchronization problem between SUMO and Common Road (e.g. getting the "current scenario" during the simulation may mean different scenarios in SUMO and Common Road)
+%	
+%	\item Create video starting from current time step according to the scenario name and time length given by user.
+%	(Old version: everything should be manually defined in the code)
+%	
+%	\item The video can be created from any time step during the simulation and the simulation can still be continued after the recording of a video. The recording of a video of the simulation and the simulation itself are executed at the same time. The only difference is whether the simulated scenario at every time step is grabbed and outputted to a video. Creating a video offers users a chance to inspect how the motion planning algorithms behave in a specific scenario and have a visual recording of the results. Additionally, this functionality saves the time of user in the following two aspects: 1. The recording of a video and simulation are executed in the same time, therefore no additional time is needed after the simulation is completed. 2. As a pure simulation without recording is rather quick and creating a video in the same time is much slower, this functionality enables the user to create a video only when necessary to reduce the overall simulation time. 
+%	
+%	\item Every video is named according to scenario name, sumo delay, length of time step and starting time step differently
+%	(Old version: always the same name, without information about the scenario)
+%	\item Added title and current time step when video is displayed
+%	(Old version: no such description)
+%	\item  Creating video and execution of the simulation merged into one script (Old version: in 2 separate scripts )
+		
+%\end{itemize}

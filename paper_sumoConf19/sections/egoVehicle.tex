@@ -1,13 +1,7 @@
-\section{Integration of Ego Vehicle in SUMO}
-
-written by Mostafa, similar to section VI.C-D\\
-
-\subsection{Forwarding the Ego Trajectory}
+\subsection{Insertion of Ego Vehicle}
 In SUMO, every traffic participant is treated in the same way. There is no way in which any particular vehicle is declared as \textit{ego}. So, the only way to add a ego vehicle in SUMO is to treat it as another traffic participant.
-At each timestep, we are able to get the current traffic participants in the network. We can do this by calling a function \textit{(get\_all\_traffic\_partcipants)}
+At each time step, we are able to get the current traffic participants in the network. We can do this by calling a function \textit{(get\_all\_traffic\_partcipants)}
 and then use this information to feed into the CommonRoad Scenario. In the default SUMO scenario, we are using a single ego vehicle in the SUMO network.
-%This ego vehicle is declared as a vehicle with maximum speed zero in the route file of SUMO. This was our initial approach towards ego simulation in SUMO. The reason why we did this was because if we give it a default speed, the vehicle reacts and produces a trajectory that is different than CommonRoad trajectory. But the basic purpose is that
-%we should be able to control the ego trajectory from CommonRoad. A drawback is that if ego has a speed of zero in SUMO simulation, other traffic participants react to this and slow down. This is why we cannot use the maximum speed set to zero property of the ego vehicle. So, we made another strategy to achieve ego simulation in SUMO by CommonRoad trajectory.
 
 We use a simple ego trajectory function \textit{(simple\_ego\_trajectory)} to simulate the ego vehicle. It is in the complete freedom of the user to choose whatever ego trajectory he wants. And then we use a function in SUMO to overwrite the trajectory provided by SUMO in favour of the trajectory provided by CommonRoad.
 TraCI has predefined functions for this purpose \textit{(moveToXY, setSpeedMode, setSpeed and setAccel)}. First, we call the function \textit{moveToXY} with the parameter \textit{keep\_route = 2} which means that the coordinates are exactly overtaken and that the vehicle can leave the predefined route.
@@ -15,18 +9,19 @@ Then, we call the TraCI function \textit{setSpeedMode} with argument 0 to disabl
 
 Finally, the functions \textit{setSpeed} and \textit{setAccel} are called to overwrite the speed and the acceleration of the ego vehicle.
 We have identified that the best technique to solve the problem of dual trajectory in the same timestep is to override this trajectory provided by SUMO with the CommonRoad's trajectory at each timestep. This allows the simulation of the ego vehicle to be controlled by CommonRoad.
+
+Furthermore, we improve the reactions of other traffic participants on the ego vehicle also during lane changes. When using only \textit{moveToXY}, 
 The next step in our solution is to make sure that the maneuvers of the ego vehicle are handled in SUMO in a realistic way.
 To do this we need to inform the leaders and the followers (if exist) in the target lane about the ego vehicle maneuvers in a way similar to what is currently implemented in the lane change models used in SUMO \textit{(LC2013 and SL2015)}.
 Our strategy for doing this is to inform the simulated vehicles about the ego vehicles maneuvers by calling the TraCI function \textit{changeLane}.
 But we found that SUMO will ignore the lane change request if we overwrite the ego vehicle position using \textit{moveToXY} in the same simulation step.
 
-So, when the interface detects from the trajectory that the ego vehicle will make a lane change, it will stop calling \textit{moveToXY} and start calling \textit{changeLane}.
-Then, according to the completion of the lane change, it will continue calling \textit{moveToXY} again to overwrite the vehicle position.
-We should point out that this mechanism doesn't deliver to SUMO the exact ego vehicle trajectory during the lane change process because we stop calling \textit{moveToXY} during this period.
-Finally, we check if the ego vehicle didn't perform a lane change after the TraCI command \textit{changeLane} despite the information received from the motion planner, because that might mean that a collision would actually happen if this lane change is performed.
+Based on the trajectory planned of the ego vehicle, an intended lane change is detected. For the duration of the lane change, we call the TraCI command \textit{changeLane} instead of using \textit{moveToXY} to pass the ego vehicle to SUMO.
+Through that, SUMO does not receive the exact position of ego vehicle during the lane change. However, the reactions of traffic participants on the ego vehicle are improved by using the internal lane change functionality of SUMO.
+
 
 \subsection {Consistency during Ego Forwarding}
-To keep consistency in time steps, we propose following order of computing trajetories, updating SUMO and overwriting the ego state. The procedure is visualized in figure \ref{egoforwarding}:
+To keep consistency in time steps, we propose following order of computing trajectories, updating SUMO and overwriting the ego state. The procedure is visualized in figure \ref{egoforwarding}:
 %\begin{figure}[h]
 %	\begin{center}
 %		\includegraphics[width=\linewidth]{./images/ego_vehicle.png}
