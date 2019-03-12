@@ -37,14 +37,21 @@ class RoadConverter:
         draw_object(self.lanelet_network)
         # plt.savefig('lanelet_network.png', dpi=50)
 
+        ###Andong:
+        k = len(self.lanelet_network.lanelets)
+        ###change_end
         # add annotations
         for l in self.lanelet_network.lanelets:
             # assure that text for two different lanelets starting on same position is placed differently
-            noise = random.random()
+            print(l.lanelet_id)
+            ###Andong:
+            k = k - 1
+            noise = 7*k #random.random()
+            ###change_end
             info = ''
             if with_lane_id:
                 id = 'id: ' + str(l.lanelet_id)
-                plt.text(l.center_vertices[0, 0] + noise, l.center_vertices[0, 1] + noise, id, zorder=100, size=8,
+                plt.text(l.center_vertices[0,0] + noise, l.center_vertices[0,1] + noise, id, zorder=100, size=8,
                          color='r',
                          verticalalignment='top')
             if with_succ_pred:

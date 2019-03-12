@@ -78,12 +78,46 @@ def simple_ego_trajectory(sumo_sim, step):
     ego1 = ego_list[0]  # cr id of first ego vehicle
     dt = sumo_sim.get_dt()
 
-    init_x = 5
+    #init_x = 5
+    #init_y = 508.355
+    #v = 10
+    #accel = 0
+    
+    ###Andong: newly created for demo in SUMO paper
+    init_x = 123
     init_y = 508.355
-    v = 10
-
+    #v = 10
+    v = 14
+    v2 = 10
     accel = 0
 
+    if step>=0 and step < 10:
+        x = init_x + v * step * dt
+        y = 508.355
+        ori = 0
+
+    if step>=10 and step <= 45:
+        x = 151 + v* (step-10)*dt - 0.5*2*(step-10)*dt*(step-10)*dt 
+        y = 508.355
+        ori = 0
+
+    if step > 45 and step <= 230:
+        x = 200 
+        y = 508.355
+        ori = 0
+    if step>230 and step<300:
+        x = 200 + (step-230) * dt * v2 
+        y = 508.355
+        ori = 0
+    if step>300:
+        x = 200 + 70 * dt * v2 
+        y = 508.355
+        ori = 0
+    ###Change_end
+
+
+
+    """
     # turn right (right -> down)
     if step <= 51:
         x = init_x + step * (v / dt)
@@ -93,9 +127,9 @@ def simple_ego_trajectory(sumo_sim, step):
         x = 508
         y = init_y - (step - 51) * (v / dt)
         ori = -0.5 * math.pi
-
+    """
     return [(ego1, [x, y], v, accel, ori)]
-
+    
 
 def control_traffic_light(junction_id):
     """

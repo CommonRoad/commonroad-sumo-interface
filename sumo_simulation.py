@@ -49,12 +49,12 @@ class SumoSimulation:
 
     def initialize(self, commonroad_lanelet_network: [LaneletNetwork, None] = None, with_gui = False):
         """ create commonroad roadnetwork, scenario and start traci simulation"""
-        if commonroad_lanelet_network is None:
-            self.road_converter = RoadConverter(self.net_file)
-            self.lanelet_network = self.road_converter.get_lanelet_net()
-            self.ids_sumo2cr, self.ids_cr2sumo = self.road_converter.get_id_dictionaries()
-        else:
-            self.lanelet_network = commonroad_lanelet_network
+        ###ANdong: No lanelet should be explicitly given
+        #if commonroad_lanelet_network is None:
+        self.road_converter = RoadConverter(self.net_file)
+        self.lanelet_network = self.road_converter.get_lanelet_net()
+        self.ids_sumo2cr, self.ids_cr2sumo = self.road_converter.get_id_dictionaries()
+        ###change_end
 
         if with_gui:
             traci.start([SUMO_GUI_BINARY, "-c", self.simulation_file, "--step-length", str(self.dt)])
@@ -62,7 +62,12 @@ class SumoSimulation:
             traci.start([SUMO_BINARY, "-c", self.simulation_file, "--step-length", str(self.dt)])
 
         traci.simulationStep()
-        self._get_sumo_update(self.current_time_step)
+        self._get_sumo_update(self.current_time_step) ##this function updates the list for every vehicle pos, vel,acc.
+
+        ###ANdong:
+        #self.scenario = Scenario(self.dt, '1')
+        #self.scenario.lanelet_network = self.lanelet_network
+        ###change_end
 
     def get_lanelet_net(self):
         """
@@ -87,12 +92,14 @@ class SumoSimulation:
         self.road_converter.print_lanelet_net(with_lane_id=with_lane_id, with_succ_pred=with_succ_pred,
                                               with_adj=with_adj, with_speed=with_speed)
 
-    def commonroad_scenario_at_time_step(self, time_step):
+    def commonroad_scenario_at_time_step(self, time_step):##Andong: all scenario replaced by self.scenario
         """ creates a commonroad scenario """
-        scenario = Scenario(self.dt, '1')
-        scenario.lanelet_network = self.lanelet_network
-        self._add_obstacles(scenario, time_step)
-        return scenario
+        ###ANdong: moved to initialisation()
+        self.scenario = Scenario(self.dt, '1')
+        self.scenario.lanelet_network = self.lanelet_network
+        ###change_end
+        self._update_obstacles(self.scenario, time_step)
+        return self.scenario
 
     def next_step(self):
         """ execute next simulation step in SUMO"""
@@ -108,6 +115,7 @@ class SumoSimulation:
     def _get_sumo_update(self, step):
         """ get information about SUMO vehicles and store it in vehicle_pos"""
         vehicle_ids = self.vehicledomain.getIDList()
+        #print(vehicle_ids)
         if vehicle_ids:
             for veh in vehicle_ids:
                 if veh not in self.ids_sumo2cr['all_ids']:
@@ -115,19 +123,35 @@ class SumoSimulation:
                         self._create_cr_id('ego_vehicle', veh)
                     else:
                         self._create_cr_id('obstacle_vehicle', veh)
+                #else:###Andong:test   
+                    #print("veh in self.ids_sumo2cr[]")
+
                 self.vehicle_pos[step][veh].append(self.vehicledomain.getPosition(veh))
                 self.vehicle_pos[step][veh].append(self.vehicledomain.getSpeed(veh))
                 self.vehicle_pos[step][veh].append(self.vehicledomain.getAccel(veh))
                 self.vehicle_pos[step][veh].append(self.vehicledomain.getAngle(veh))
+                
         return 0
 
-    def _add_obstacles(self, scenario, time_step):
+    def _update_obstacles(self, scenario, time_step):
         """ updates vehicles (position, orientation, velocity, acceleration) in commonroad scenario """
+        
+        """
+        ###Andong: delete the old obstacles 
+        dynamic_obstacle = self.scenario.dynamic_obstacles
+        if dynamic_obstacle != []:  
+            for i in range(len(dynamic_obstacle)):
+                #obstacle = scenario.obstacle_by_id(dynamic_obstacle_index[i])
+                self.scenario.remove_obstacle(dynamic_obstacle[1])
+        ###change_end
+        """
+        
         vehicle_dict = self.vehicle_pos[time_step]
+
         for key, v in vehicle_dict.items():
             k = sumo2cr(key, self.ids_sumo2cr)
             # k: cr vehicle id, v: position, velocity, ...
-            state = State(position=list(v[0]),
+            state = State(position=np.array(v[0]),###ANdong: changed from List(v[0])
                           orientation=math.radians(-v[3] + 90),
                           velocity=v[1],
                           acceleration=v[2],
@@ -135,8 +159,10 @@ class SumoSimulation:
 
             car_shape = Rectangle(self.vehicledomain.getLength(key), self.vehicledomain.getWidth(key))
             dynamic_obstacle = DynamicObstacle(obstacle_id=k, obstacle_type=ObstacleType.UNKNOWN,
-                                               initial_state=state, shape=car_shape)
+                                               initial_state=state, obstacle_shape=car_shape)
+            #print("add obstacle")
             scenario.add_objects(dynamic_obstacle)
+            #print(scenario.dynamic_obstacles)
 
     def get_all_traffic_participants(self):
         """
@@ -170,19 +196,24 @@ class SumoSimulation:
                               "This can lead to unexpected replacement of ego vehicle. ")
 
                 (ego_id_cr, position, speed, acc, orientation) = ego
-                cr_lanelet_id = self.scenario.lanelet_network.find_lanelet_by_position(np.array([position]))[0][0]
+
+                ###Andong: original code is wrong as the method take a list of np arrays as input
+                cr_lanelet_id = self.scenario.lanelet_network.find_lanelet_by_position([np.array(position)])[0][0]   
+                #cr_lanelet_id = self.scenario.lanelet_network.find_lanelet_by_position(np.array([position]))[0][0]
                 if cr_lanelet_id == -1:
                     raise OutOfLanelet(position)
             else:
                 raise EgoForwardingArgumentError(len(ego))
+            ###Andong: argument missing    
             ego_id = cr2sumo(ego_id_cr, self.ids_cr2sumo)
-            # sumo_lane_id = cr2sumo(cr_lanelet_id, self.ids_cr2sumo)
-            # sumo_lane = self.road_converter.sumo_net.getLane(sumo_lane_id)
-            # sumo_edge = sumo_lane._edge._id
-            # sumo_lane_index = sumo_lane.getIndex()
+            sumo_lane_id = cr2sumo(cr_lanelet_id, self.ids_cr2sumo)
+            sumo_lane = self.road_converter.sumo_net.getLane(sumo_lane_id)
+            sumo_edge = sumo_lane._edge._id
+            sumo_lane_index = sumo_lane.getIndex()
             sumo_angle = 90 - math.degrees(orientation)
-            self.vehicledomain.moveToXY(vehID=ego_id, x=position[0], y=position[1],
+            self.vehicledomain.moveToXY(vehID=ego_id, edgeID=sumo_edge, lane=sumo_lane_index, x=position[0], y=position[1],
                                         angle=sumo_angle, keepRoute=2)
+            ###change_end
             self.vehicledomain.setSpeed(ego_id, speed)
             self.vehicledomain.setAccel(ego_id, acc)
 

@@ -16,7 +16,7 @@ scenario = scenarios['three_lane_crossing']
 #############################################################################
 
 if scenario == scenarios['traci_tls']:
-    sumo_config_file = os.path.join(PROJECT_DIR, 'SUMO-CR-Interface/scenarios/traci_tls/cross.sumocfg')
+    sumo_config_file = os.path.join(PROJECT_DIR, 'sumo-interface/scenarios/traci_tls/cross.sumocfg')
     xlim = (-5, 700)
     ylim = (-5, 540)
     chosen_sumo_delay = 100  # in ms
@@ -25,7 +25,7 @@ if scenario == scenarios['traci_tls']:
     step_stop = 50
     simple_ego_trajectory = ego_trajectories.traci_tls_ego_west_south  # function that calculates ego_trajectory
 elif scenario == scenarios['three_lane_crossing']:
-    sumo_config_file = os.path.join(PROJECT_DIR, 'SUMO-CR-Interface/scenarios/cooperative/cross3ltl.sumocfg')
+    sumo_config_file = os.path.join(PROJECT_DIR, 'sumo-interface/scenarios/cooperative/cross3ltl.sumocfg')
     xlim = (400, 1100)
     ylim = (440, 540)
     chosen_sumo_delay = 100  # in ms take probably 100 ms in combi with 0.4, 250 steps good; departs: 0,5,10
@@ -57,7 +57,11 @@ FFMpegWriter = manimation.writers['ffmpeg']
 metadata = dict(title=title, artist='Buchner, Mitra, Rehm', comment='')
 writer = FFMpegWriter(fps=fps, metadata=metadata)
 
+#writer = manimation.FFMpegWriter(fps=fps, codec = 'ffmpeg', metadata = metadata)
 fig = plt.figure()
+
+###Andong: call this method to initialize self.scenario
+k = sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step)
 
 
 egos = sumo_sim.get_all_ego_vehicles()
@@ -66,15 +70,15 @@ with writer.saving(fig, filename, 100):
     for i in range(step_stop):
         print(i)
         sumo_sim.next_step()
-        current_step = sumo_sim.get_step()
-        if not simple_ego_trajectory is None:
-            ego_information = simple_ego_trajectory(sumo_sim, current_step)
-            sumo_sim.forward_ego(ego_information)
+        current_step = sumo_sim.get_current_step()
+        #if not simple_ego_trajectory is None:
+        #    ego_information = simple_ego_trajectory(sumo_sim, current_step)
+        #    sumo_sim.forward_ego(ego_information)
         if step_start <= i < step_stop:
             plt.cla()
-            draw_object(sumo_sim.get_scenario(), draw_params=draw_params_scenario)
+            draw_object(sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step), draw_params=draw_params_scenario)
             plt.gca().set_aspect('equal')
-            plt.xlim(xlim)
-            plt.ylim(ylim)
+            plt.xlim(xlim) # (400, 1100)
+            plt.ylim(ylim) # (440, 540)
             writer.grab_frame()
 sumo_sim.stop()
