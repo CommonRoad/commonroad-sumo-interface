@@ -1,17 +1,23 @@
-\section{Overview on Framework}
+\section{Simulator Interface}
 
-\subsection{SUMO}
-[short description of SUMO]
+In this section we introduce \crio\ for interfacing motion planners and present the realized interface to SUMO.
+
 \subsection{\crio}
 
-\crio\ is a tool written in Python for reading \Cm\ \cite{Althoff2017a} scenario files  and providing several functionalities for motion planning.
-\Cm\ scenarios consist of a map based on the lanelet format \cite{Bender2014} and a planning problem defined by a goal state for one or multiple, cooperating vehicles. Based on \crio\, we have developed a software framework for motion planning including a collision-checker, reachability analysis for the ego vehicle, and set-based prediction for traffic participants \cite{Koschi2017a}. \todo{name papers from group?}
+\crio\ is a tool written in Python for reading \Cm\ \cite{Althoff2017a} scenario files and providing several functionalities for motion planning. It serves as an interface for arbitrary motion planners and can be used to generate solutions to CommonRoad benchmarks for motion planning of automated vehicles.
+\Cm\ scenarios consist of a map based on the lanelet format \cite{Bender2014} and a planning problem defined by a goal region for one or multiple, cooperating vehicles. Based on \crio\, we have developed a software framework for motion planning including a collision-checker, reachability analysis  \cite{soentges}, and set-based prediction of traffic participants \cite{Koschi2017a}. \todo{name more papers from group?}
 
 \subsection{Interface}
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[height=4cm]{fig/dataflow}%
+	\caption{Synchronization between SUMO and CommonRoad}
+	\label{fig:flow}
+\end{figure}
+%
+To synchronize SUMO and \crio, we use an interface  with an internal structure shown in \cref{fig:flow}. Prior to the simulation, a common map needs to be available in the \Cm\ and SUMO format. This can be achieved by a common OpenDrive \todo{ref} map, which is converted to the similar SUMO format using netconvert and to \Cm\ format using our Opendrive2Lanelet converter \cite{Althoff2018b}. As a second option, we implemented a converter from \Cm\ maps to SUMO.
 
-To synchronize SUMO and \crio\ , we use an interface  whose structure is shown in \cref{}. Prior to the simulation, a common map needs to be represented in \Cm\ and SUMO format. This can be achieved by a common OpenDrive \todo{ref} map, which is converted to the similar SUMO format using netconvert and to \Cm\ format using our Opendrive2Lanelet converter \cite{Althoff2018b}. As a second option, we implemented a converter from \Cm\ maps to SUMO.
-
-During simulation, the states of traffic participants and the ego vehicle are exchanged via commands from the TraCI API of SUMO. The states of all vehicles in SUMO are read by the interface to 
+During simulation, the states of traffic participants and the host vehicles are exchanged via commands from the TraCI API of SUMO. For considering collaborative planning scenarios as well, the interface can handle multiple host vehicles as well. While the host vehicles are simulated using a user defined vehicle model in the by the interface, all other vehicles are simulated in SUMO. The states of all vehicles in SUMO are read at every time step using the TraCI command \texttt{get\_all\_traffic\_partcipants} and transfered to a scenario object in \crio .
 
 
 

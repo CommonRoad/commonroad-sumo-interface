@@ -1,42 +1,30 @@
-\subsection{Insertion of Ego Vehicle}
-In SUMO, every traffic participant is treated in the same way. There is no way in which any particular vehicle is declared as \textit{ego}. So, the only way to add a ego vehicle in SUMO is to treat it as another traffic participant.
-At each time step, we are able to get the current traffic participants in the network. We can do this by calling a function \textit{(get\_all\_traffic\_partcipants)}
-and then use this information to feed into the CommonRoad Scenario. In the default SUMO scenario, we are using a single ego vehicle in the SUMO network.
+\subsection{Synchronization of the Host Vehicles}
+%
+For exposing the movements of the host vehicles to other traffic participants, their states must be transfered to the simulation in SUMO at every time step. Since SUMO is not designed for the concept of a host vehicle, we create vehicles in the simulation whose states are overwritten at every time step using the TraCI commands \texttt{moveToXY} for position and corresponding commands for velocity and acceleration.
 
-We use a simple ego trajectory function \textit{(simple\_ego\_trajectory)} to simulate the ego vehicle. It is in the complete freedom of the user to choose whatever ego trajectory he wants. And then we use a function in SUMO to overwrite the trajectory provided by SUMO in favour of the trajectory provided by CommonRoad.
-TraCI has predefined functions for this purpose \textit{(moveToXY, setSpeedMode, setSpeed and setAccel)}. First, we call the function \textit{moveToXY} with the parameter \textit{keep\_route = 2} which means that the coordinates are exactly overtaken and that the vehicle can leave the predefined route.
-Then, we call the TraCI function \textit{setSpeedMode} with argument 0 to disable SUMO checks on the speed value used in the command \textit{setSpeed}.
+One strength of SUMO are the integrated vehicle models, which implement the reactions of traffic participants on their surrounding vehicles. When performing a lane change, vehicles in the target lane are slowing down to maintain a safe distance, once they are notified about another vehicle's intent to change lanes. This behavior is implemented in the lane change models\cite{Erdmann2014}, but not compatible with the command \texttt{moveToXY} because other vehicles are not notified about the lane change and thus only react once the host vehicle has reached their lane.
 
-Finally, the functions \textit{setSpeed} and \textit{setAccel} are called to overwrite the speed and the acceleration of the ego vehicle.
-We have identified that the best technique to solve the problem of dual trajectory in the same timestep is to override this trajectory provided by SUMO with the CommonRoad's trajectory at each timestep. This allows the simulation of the ego vehicle to be controlled by CommonRoad.
-
-Furthermore, we improve the reactions of other traffic participants on the ego vehicle also during lane changes. When using only \textit{moveToXY}, 
-The next step in our solution is to make sure that the maneuvers of the ego vehicle are handled in SUMO in a realistic way.
-To do this we need to inform the leaders and the followers (if exist) in the target lane about the ego vehicle maneuvers in a way similar to what is currently implemented in the lane change models used in SUMO \textit{(LC2013 and SL2015)}.
-Our strategy for doing this is to inform the simulated vehicles about the ego vehicles maneuvers by calling the TraCI function \textit{changeLane}.
-But we found that SUMO will ignore the lane change request if we overwrite the ego vehicle position using \textit{moveToXY} in the same simulation step.
-
-Based on the trajectory planned of the ego vehicle, an intended lane change is detected. For the duration of the lane change, we call the TraCI command \textit{changeLane} instead of using \textit{moveToXY} to pass the ego vehicle to SUMO.
-Through that, SUMO does not receive the exact position of ego vehicle during the lane change. However, the reactions of traffic participants on the ego vehicle are improved by using the internal lane change functionality of SUMO.
+To trigger the reactions of vehicles in the target lane earlier by taking advantage of the internal lane change model, we use the compatible TraCI command \texttt{changeLane}. Based on the trajectory planned for the host vehicle, an intended lane change is detected by the interface. For the duration of the lane change, the interface utilizes the TraCI command \texttt{changeLane} instead of using \texttt{moveToXY} to pass the host vehicle to SUMO.
+%Since the resulting trajectory for the host vehicles in SUMO might differ from the one in , the reactions of traffic participants on the host vehicle are improved by using the internal lane change functionality of SUMO.
 
 
-\subsection {Consistency during Ego Forwarding}
-To keep consistency in time steps, we propose following order of computing trajectories, updating SUMO and overwriting the ego state. The procedure is visualized in figure \ref{egoforwarding}:
-%\begin{figure}[h]
-%	\begin{center}
-%		\includegraphics[width=\linewidth]{./images/ego_vehicle.png}
-%	\end{center}
-%	\caption{Steps to overwrite SUMO's Ego trajectory}
-%	\label{egoforwarding}
-%\end{figure}
+%\subsection {Consistency during Ego Forwarding}
+%To keep consistency in time steps, we propose following order of computing trajectories, updating SUMO and overwriting the ego state. The procedure is visualized in figure \ref{egoforwarding}:
+%%\begin{figure}[h]
+%%	\begin{center}
+%%		\includegraphics[width=\linewidth]{./images/ego_vehicle.png}
+%%	\end{center}
+%%	\caption{Steps to overwrite SUMO's Ego trajectory}
+%%	\label{egoforwarding}
+%%\end{figure}
+%
+%\begin {itemize}
+%	\item In an instance of the CommonRoad scenario, we see that the host vehicle (coloured in orange) is ahead of the two surrounding vehicles at time step $t$.
+%	\item In the next timestep $t+1$, following CommonRoad trajectory and reacting to other traffic participants ego has to move forward.
+%	\item In part 3 of the figure, we notice that since ego has a predefined velocity and acceleration, SUMO calculates a trajectory for the host vehicle.
+%	Herein lies the duality, where in the same timestep, the host vehicle has two trajectories, one defined by SUMO and other by CommonRoad. So we overwrite the trajectory provided by SUMO in favour of CommonRoad.
+%	\item Although we had the duality we achieved complete synchronisation at step $t+1$ in removing the other trajectory and letting the host vehicle follow the trajectory defined by CommonRoad.
+%\end {itemize}
 
-\begin {itemize}
-	\item In an instance of the CommonRoad scenario, we see that the ego vehicle (coloured in orange) is ahead of the two surrounding vehicles at time step $t$.
-	\item In the next timestep $t+1$, following CommonRoad trajectory and reacting to other traffic participants ego has to move forward.
-	\item In part 3 of the figure, we notice that since ego has a predefined velocity and acceleration, SUMO calculates a trajectory for the ego vehicle.
-	Herein lies the duality, where in the same timestep, the ego vehicle has two trajectories, one defined by SUMO and other by CommonRoad. So we overwrite the trajectory provided by SUMO in favour of CommonRoad.
-	\item Although we had the duality we achieved complete synchronisation at step $t+1$ in removing the other trajectory and letting the ego vehicle follow the trajectory defined by CommonRoad.
-\end {itemize}
-
-There are two reasons as to why this overwriting mechanism works for our setup: (i) We run the program thorough discrete timesteps. Although the vehicle's position in the next timestep depends on the previous timestep, ego's position totally depends on the trajectory defined by the user. So, in a way we are giving complete freedom to the user to employ a self-defined trajectory provided it follows the SUMO network.
-(ii) In SUMO simulation, we do not have to define a set of states (goal state and initial state) for the vehicle to follow a path. This is defined in the route\_file where every vehicle is given a predefined route. So, by overwriting SUMO's trajectory for ego we are not breaking any rules as far SUMO simulation is concerned.
+%There are two reasons as to why this overwriting mechanism works for our setup: (i) We run the program thorough discrete timesteps. Although the vehicle's position in the next timestep depends on the previous timestep, ego's position totally depends on the trajectory defined by the user. So, in a way we are giving complete freedom to the user to employ a self-defined trajectory provided it follows the SUMO network.
+%(ii) In SUMO simulation, we do not have to define a set of states (goal state and initial state) for the vehicle to follow a path. This is defined in the route\_file where every vehicle is given a predefined route. So, by overwriting SUMO's trajectory for ego we are not breaking any rules as far SUMO simulation is concerned.

@@ -1,7 +1,6 @@
 
 \section{Conclusions}
-We have shown how to couple a traffic simulator with a motion planning framework for testing automated vehicles.
+We have shown how to couple a traffic simulator with our motion planning framework for testing automated vehicles.
 For the future, we plan to integrate the presented framework into our CommonRoad benchmark suite\footnote{https://commonroad.in.tum.de}. This suite currently consists of scenarios with predefined trajectories for all traffic participants, enabling benchmarking of motion planners. In the future, scenarios with interactive traffic participants will extend the scope of the benchmarks to aspects such as decision making.
 
-Furthermore we plan to extend lane change models in order to reflect realsitic behavior. An abort mechanism of continuous lane changes will be implemented that prevents vehicles from being teleported back to the initial lane. Additionally, the duration of lane changes should be computed individually based on the situation instead of a globally fixed parameter.
-[...]
+Furthermore we plan to extend lane change models in order to reflect realistic behavior by computing the duration of lane changes individually based on the situation instead of a globally fixed parameter.

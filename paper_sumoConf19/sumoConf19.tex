@@ -1,6 +1,6 @@
 % easychair.tex,v 3.5 2017/03/15
 
-\documentclass{easychair}
+%\documentclass{easychair}
 %\documentclass[EPiC]{easychair}
 %\documentclass[EPiCempty]{easychair}
 %\documentclass[debug]{easychair}
@@ -8,7 +8,7 @@
 %\documentclass[notimes]{easychair}
 %\documentclass[withtimes]{easychair}
 %\documentclass[a4paper]{easychair}
-%\documentclass[letterpaper]{easychair}
+\documentclass[letterpaper]{easychair}
 
 \usepackage{doc}
 
@@ -57,17 +57,17 @@
 %%
 % Regular title as in the article class.
 %
-\title{Extending SUMO to Integrate Automated Vehicles}
+\title{Coupling SUMO with a Motion Planning Framework for Automated Vehicles}
 
 % Authors are joined by \and. Their affiliations are given by \inst, which indexes
 % into the list defined using \institute
 %
 \author{
-Moritz Klischat \inst{1}
-\and Octav Dragoi \inst{1}
-\and Mostafa Eissa \inst{1}
-\and Andong Tan \inst{1}
-\and Matthias Althoff \inst{1}
+Moritz Klischat
+\and Octav Dragoi
+\and Mostafa Eissa 
+\and Andong Tan
+\and Matthias Althoff
 }
 
 % Institutes for affiliations are also joined by \and,
@@ -91,18 +91,18 @@ Moritz Klischat \inst{1}
 % version for the running heads. When processed by
 % EasyChair, this command is mandatory: a document without \titlerunning
 % will be rejected by EasyChair
-\titlerunning{Extending SUMO to Integrate Automated Vehicles}
+\titlerunning{Coupling SUMO with a Motion Planning Framework for Automated Vehicles}
 
 \begin{document}
 
 \maketitle
 
 	\begin{abstract}
-		Testing motion planning algorithms for automated vehicles in realistic simulation environments accelerates their development compared to performing only real test drives.
-		
-		In this work we extend the open source microscopic traffic simulator SUMO to integrate automated vehicles. This is demonstrated by using our software framework for motion planning.
-		
-		Since SUMO is originally not designed for simulating automated vehicles, this requires multiple extensions of it and a dedicated interface.  First, the concept of an ego vehicle, which follows a predefined trajectory is integrated in SUMO. Those trajectories can originate from any motion planner and are directly synchronized with SUMO through the presented interface based on TraCI. Furthermore, we ensure realistic dynamic behavior of other traffic participants by implementing a vehicle controller in SUMO that realizes physically feasible lateral dynamics. We demonstrate the presented extension of SUMO by multiple traffic scenarios from CommonRoad.
+		Testing motion planning algorithms for automated vehicles in realistic simulation environments accelerates their development compared to performing only real test drives.		
+		In this work we combine the open source microscopic traffic simulator SUMO to integrate automated vehicles. This is demonstrated by using our software framework \crio\ for motion planning.		
+		Since SUMO is originally not designed for simulating automated vehicles, this requires a dedicated interface to synchronize the trajectory of a controlled vehicle. Furthermore, we ensure realistic dynamic behavior of other traffic participants by extending the lane change model in SUMO to realize physically feasible lateral dynamics.
+		%We demonstrate the presented extension of SUMO by multiple traffic scenarios from CommonRoad.
+		\todo{Add evaluation?}
 	\end{abstract}
 
 % The table of contents below is added for your convenience. Please do not use

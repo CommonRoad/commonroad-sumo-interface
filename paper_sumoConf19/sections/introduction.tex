@@ -1,28 +1,29 @@
 \section{Introduction}
 
-Due to the complexity of their functionalities and variety of possible situations they can encounter, automated vehicles requires extensive testing before they can be deployed. Therefore, simulative testing is important to accelerate their development and reduce their costs. For testing motion planning algorithms under realistic conditions, an integral part is the simulation of realistic behavior for surrounding traffic that the vehicle under test interacts with.
-There are several simulation frameworks available for testing automated vehicle functionalities, however, these tools are traditionally based on predefined scenarios and do not provide a reactive behavior of other traffic participants. On the other hand, there exist many dedicated tools for traffic simulation mainly used for analyzing traffic flow. These traffic simulators implement models for human driving behavior and decision making.
+Automated driving requires extensive testing before deployment due to complexity of the driving tasks and the variety of possible situations possibly encountered.
+Therefore, simulative testing is important to accelerate the development of automated vehicles and reduce development costs. For testing motion planning algorithms under realistic conditions, an integral part is the realistic simulation of surrounding traffic participants that the vehicle under test interacts with.
+There are several simulation frameworks available for testing automated vehicle functionalities, however, these tools are traditionally based on predefined scenarios and do not provide a reactive behavior of other traffic participants \todo{references}. On the other hand, there exist many dedicated tools for traffic simulation mainly used for analyzing traffic flow. These traffic simulators implement models for human driving behavior.
 
-For enabling testing of automated vehicles under realistic conditions, we couple such a traffic simulator with our software framework for motion planning of automated vehicles.
-
-More specifically, we present an interface between two open source frameworks: the microscopic traffic simulator SUMO \cite{SUMO2018} and our lightweight software framework for motion planning CommonRoadIO\footnote{https://pypi.org/project/commonroad-io/}. Through CommonRoad, arbitrary motion planners can be synchronized with SUMO.
-
-The main part of our work is an interface that enables the synchronization of arbitrary motion planners with the traffic simulator SUMO.
-
+For enabling testing of automated vehicles under realistic conditions, we couple the traffic simulator SUMO  \cite{SUMO2018} with our open source software framework based on CommonRoadIO\footnote{https://pypi.org/project/commonroad-io/} for motion planning of automated vehicles and reachability analysis of traffic participants. Through the interface arbitrary motion planners can be tested with traffic participants controlled by SUMO. SUMO is a microscopic traffic simulator capable of simulating large numbers of vehicles with the possibility to define individual routes for every vehicle.
 
 Furthermore, we present an extension to existing lane change models for SUMO that generates physically feasible trajectories through a lightweight implementation.\\
 
 \subsection{Related Work}
 %
-\subsubsection{Coupling Traffic Simulators}
-In previous works, traffic simulators have been coupled with driving simulators used for testing manually driven vehicles in \cite{Barthauer2018,Aramrattana2016,That2011}, for example.
-An approach that aims at testing automated vehicles is presented in \cite{Schiller2015}. There, the traffic simulator Virtual Test Drive (VTD) for a high-fidelity simulation of vehicle close to the ego vehicle and the microscopic traffic simulator SUMO for less relevant vehicles are combined.
-Other works that combine SUMO with VTD is presented in \cite{Semrau2016}. This work provides a frame work to test advanced driver assistance systems with a focus on Chinese traffic conditions. Further work, which also enables the simulation of perception of the ego vehicle through combination with respective simulators, can be found in \cite{Pereira2012,Zofka2016,AlainCottigniesMatthewDaleyErikNewton2017}.
+\subsubsection{Coupling of Traffic Simulators}
+In previous works, traffic simulators have been coupled with driving simulators used for testing manually driven vehicles, see e.g., \cite{Barthauer2018,Aramrattana2016,That2011}.
+Less work exists on coupling automated vehicles with traffic simulations. One of the few works for testing automated vehicles is presented in that combine SUMO with the simulator Virtual Test Drive (VTD) for driver assistance systems is presented in \cite{Semrau2016, Schiller2015}. VTD is used for a high-fidelity simulation of vehicle close to the host vehicle, whereas SUMO is used for less relevant traffic participants.
 
+Simulators focusing on simulating training data for learning based approaches are CARLA \cite{Dosovitskiy17} and AirSim \cite{airsim2017fsr}. These simulators include modeling of sensor data by using game engines like Unreal and Unity.
+CARLA also provides a simulation of other traffic participants. Another recent project is Apollo \cite{ap}, which aims at providing a complete framework for the development of automated vehicles. Despite documentation is scarce, it claims to feature simulation of traffic participants.
+Robotic simulators such as Gazebo \cite{Koenig} and VRep \cite{E.RohmerS.P.N.Singh2013} can be used for simulating automated vehicles as well. E.g., in \cite{Garzon2018} Gazebo is coupled with SUMO to simulate traffic participants. Further work, which enables the simulation of perception of the host vehicle through combination with robotic simulators, can be found in \cite{Pereira2012,Zofka2016,AlainCottigniesMatthewDaleyErikNewton2017}.
+
+In conclusion, most of the existing simulators are based on complex software frameworks and aim at covering the whole work flow from perception to high-fidelity physics simulation.
+In contrast, our goal is to provide a lightweight simulation environment with a strong focus on motion planning.
 %A widely-used microscopic traffic simulator is SUMO.
 
 \subsubsection{Lane Change Models in SUMO}
-Realistic behavior of surrounding traffic participants in the simulation also includes physically feasible motion. Longitudinal motion is already in a mature state, using car-follwing models \cite{Krauss98}. For the lateral motion, there already exists much work on modeling lane change behavior in SUMO. These models strongly focus on the decision making process of lane changes \cite{Erdmann2014,Krajzewicz2009,Li2014}, whereas physically realistic motion is not considered.
+Realistic behavior of surrounding traffic participants in simulation also includes physically feasible motion. Longitudinal motion in SUMO is already in a mature state, using car-following models \cite{Krauss98}. For the lateral motion, there already exists much work on modeling lane change behavior in SUMO. These models strongly focus on the decision making process of lane changes \cite{Erdmann2014,Krajzewicz2009,Li2014}, whereas physically realistic motion is not considered.
 While it is possible to specify the duration of a lane change, the resulting trajectories are not physically feasible.
 Semrau et. al. \cite{Semrau2016} developed a sub-lane model that enables a more detailed representation of lateral motion, including lane changes. Since this model is based on lateral discretization of the lane, it increases complexity of the simulation with regard to the number of considered maneuvers and required collision checks. Furthermore, the it is not fully compatible with other functionalities of SUMO.
 

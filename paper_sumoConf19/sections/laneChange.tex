@@ -1,55 +1,44 @@
 \section{Continuous Lane Change in SUMO}
 
-This section suggests an improvement over the way lane changes are handled in SUMO. 
-The previous behavior used linear lane changes, where the lateral speed of the 
-vehicle is assumed to be constant throughout the lane change maneuver. This is the
-case only for the relatively more complicated case of continuous lane changes, 
-whereas the default instantaneous change simply ``teleports'' the vehicle onto 
-the new lane. The behavior we are suggesting is to vary the lateral speed in a 
-more realistic fashion, starting from 0 right at the beginning of the maneuver,
-hitting the maximum in the middle, and reaching again 0 by the end.
+This section suggests an improvement for lane changes are handled in SUMO. 
+The previous implementation uses either instantaneous lane changes or a linear lateral motion, where the lateral speed of the vehicle is assumed to be constant throughout the lane change maneuver. Furthermore, a sub-lane model which enables lateral discretization of lanes was introduced in \cite{Semrau2016}. However, this functionality 
+comes at the cost of increased functional complexity and is not completely compatible with the other functions of SUMO.
+The behavior we are suggesting is to use the continuous lane change and with a more realistic continuous acceleration.
 
 \subsection{Theoretical Overview}
 
-To understand how to implement such a change within the framework we are given,
-let us review the SUMO lane change interface:
+Let us review the current implementation of lane changes:
 \begin{itemize}
-  \item The class \textbf{MSAbstractLaneChangeModel} holds and processes all 
-    information related to a given lane change. Specific lane change models inherit
-    from it and implement different behaviors, but this is of less importance to us.
-  \item The function that implements the current behavior is called 
-    \textbf{computeSpeedLat}, taking the total maneuver distance 
-    \textbf{maneuverDist} as argument.
-    It divides \textbf{maneuverDist} by the maximum lateral speed of the vehicle, or, 
+  \item Lane changes are mainly realized through the class \texttt{MSAbstractLaneChangeModel}. Specific lane change models inherit from it and implement different behaviors regarding the decision making related to lane changes.
+  \item The function that implements the current continuous motion is called 
+    \texttt{computeSpeedLat}, taking the total maneuver distance 
+    \texttt{maneuverDist} as an argument.
+    It divides \texttt{maneuverDist} by the maximum lateral speed of the vehicle, or, 
     if that is
-    not defined, by the global variable \textbf{gLaneChangeDuration}.
-    Thus, it returns the lateral speed that will be used for this time step.
+    not defined, by the global variable \texttt{gLaneChangeDuration}.
+    Thus, it returns at every time step the lateral speed.
 \end{itemize}
 
-We want to change the above function so that the step-wise lateral speed outputted 
-also depends on how far are we into the lane change, i.e. on the class variable 
-\textbf{myLaneChangeCompletion}. We would want not only the lateral speed function $s$,
-but also the lateral acceleration function $s'$ to be
-continuous across the entire lane change move, particularly in the endpoints:
-\[ s(0) = 0, s(1) = 0, s'(0) = 0, s'(1) = 0 \]
+We adapt \texttt{computeSpeedLat} in order to implement a continuous velocity profile $s(x)$ and acceleration profile $s'(x)$, while being compatible with the current implementation using only
 
-To fulfill these desirable conditions, we use the following idea. 
-Since in the SUMO setup we are given the parameters: 
 \begin{align*}
-D&=\textbf{maneuverDist}   \\
-x&=\textbf{myLaneChangeCompletion}
+D&= \texttt{maneuverDist} \\
+x&= \texttt{myLaneChangeCompletion}
 \end{align*}
-we would like to output lateral speed $s$ as:
-\[s(x) = c x^2(1-x)^2 \]
-where the constant $c$ is chosen to normalize the overall distance, i.e such that:
-\[ \int_{0}^{1} s(x)d x = D \]
-This function is suitable since it has zero derivatives in both 0 and 1.
 
-This is a continuous formulation of the solution on the domain $[0,1]$. 
-To adapt this to the given problem, we formulate a discrete version of the above 
-problem. This is used in the general case where the global constraint
-\[ n = \textbf{gLaneChangeDuration} \]
-is enforced. Let us write the explicit normalized version of the stated problem. 
+where \texttt{myLaneChangeCompletion} denotes the longitudinal distance traveled since starting the lane change.
+At the start point $ x_0 $ and end point $ x_e $ we enforce the boundary conditions
+\begin{equation}
+s(x_0) = 0, s(x_f) = 0, s'(x_0) = 0, s'(x_f) = 0 
+\end{equation} 
+in order obtain a continuous transition. This is achieved by the third order polynomial
+\[s(x) = c x^2(x_e-x)^2 \]
+where the constant $c$ is chosen to normalize the overall distance, i.e such that:
+\[ \int_{x_0}^{x_e} s(x_e)d x = D .\]
+
+In the discretized representation with a duration of
+\[ n = \texttt{gLaneChangeDuration} \]
+time steps. Let us write the explicit normalized version of the stated problem. 
 There are $n$ steps; during step $k$, the lateral distance we want to travel is:
 \[ d_n(k) = D\cdot \frac{k^2(n+1-k)^2}{S_n} \]
 where:
@@ -64,58 +53,58 @@ For comparison, the current SUMO implementation computes $d_n(k)$ as follows:
 \begin{frame}{} 
   \begin{figure}
     \centering
-    \includegraphics[width=10cm,height=6cm]{images/cont10}%
-    \caption{Continuous lane changes in 10 steps}
+    \subfloat[]{%
+    	\includegraphics[height=4cm]{images/orig}%
+    }
+    \hfill
+	 \subfloat[]{%
+    	\includegraphics[height=4cm]{images/cont10}%
+	 }
+    \caption{Continuous lane change compared to previous implementation in SUMO}
   \end{figure}
 \end{frame}
 
-\subsection{Practical Implementation}
+\subsection{Implementation}
 
-The distance $D$ between the two lane midcurves is known, as well as the global 
-$n$ variable, therefore we can precompute the interval splitups $d_n(k)$ for 
-$k=1,2,\dots n$. At every time step, we keep track of the current step $k$, 
-as the lane change procedure goes on. Start at $k=1$.
+The distance $D$ between the center lines of two lane is known, as well as the global 
+$n$ variable, therefore we can precompute the interval splits $d_n(k)$ for 
+$k=\{1,2,\dots n\}$. At every time step, we keep track of the current step $k$, 
+as the lane change procedure goes on.
 
 In the base case where there is no lateral speed constraint, calling the function
-\textbf{computeSpeedLat} will return $d_n(k)$ and increment the current step
+\texttt{computeSpeedLat} will return $d_n(k)$ and increment the current step
 $ k\rightarrow k+1$ accordingly.
 
 If the vehicle has a lateral speed limit
-\[ l = \textbf{getMaxSpeedLat()} \]
+\[ l = \texttt{getMaxSpeedLat()} \]
 we know that, during a given time step, the maximum lateral distance that the vehicle
-can undergo is $dl = l\cdot \textbf{timeStep}$. In this case, 
-the function \textbf{computeSpeedLat} should return
-\[ latS = min(dl, d_n(k) + d_n(k+1)) \]
+can undergo is $dl = l\cdot \texttt{timeStep}$. In this case, 
+the function \texttt{computeSpeedLat} should return
+\[ latS = \min(dl, d_n(k) + d_n(k+1)) \]
 and update the step $k$ accordingly. That is, if the overall lane completion change
-went past the $k$th mark, then do $k\rightarrow k+1$. Otherwise, if we are still in 
-the $k$th step (possibly because $d_n(k)$ is much larger than $dl$), then keep 
-$k$ the same.
+went past the $k$th mark, then increment $k\rightarrow k+1$. Otherwise, if we are still in 
+the $k$th step (possibly because $d_n(k)$ is much larger than $dl$), then 
+$k$ is kept the same.
 
 Essentially this behavior acts like a step-by-step incremental approach to the lane
 change, which not only stays within the constraints, but also has 0 derivatives in
 both endpoints.
 
-\subsection{Other Aspects to Consider}
 
-Under the current lane change framework provided in the 
-\textbf{MSAbstractLaneChangeModel} class, the solution detailed above covers all
-cases while providing a smooth speed function. However, there are other limitations
-that should be scrutinized further, of which we mention a few.
-
-\begin{itemize}
-  \item There is a number of other functions in the \textbf{MSAbstractLaneChange}
-    class that rely on the linear-style model, for example 
-    \textbf{estimateLCDuration}. These will need to be modified to take into
-    account the smooth lane change procedure.
-  \item Acceleration bounds. Currently, the only constraint that the function
-    \textbf{computeSpeedLat} takes into account is the maximum lateral speed.
-    We would also like to have a bound on the maximum acceleration, which is
-    the difference between lateral speeds at consecutive steps of the lane change.
-    More work needs to be done to expose this limit to the 
-    \textbf{MSAbstractLaneChange} class.
-  \item Lane change abort mechanism. Currently, when a lane change is aborted,
-    the function \textbf{endLaneChangeManeuver} is called, which essentially
-    teleports the car back to its original position. This is not realistic, yet the
-    work required to implement a proper lane change abortion mechanism is
-    orthogonal to the question we explored here.
-\end{itemize}
+%\begin{itemize}
+%  \item There is a number of other functions in the \texttt{MSAbstractLaneChange}
+%    class that rely on the linear-style model, for example 
+%    \texttt{estimateLCDuration}. These will need to be modified to take into
+%    account the smooth lane change procedure.
+%  \item Acceleration bounds. Currently, the only constraint that the function
+%    \texttt{computeSpeedLat} takes into account is the maximum lateral speed.
+%    We would also like to have a bound on the maximum acceleration, which is
+%    the difference between lateral speeds at consecutive steps of the lane change.
+%    More work needs to be done to expose this limit to the 
+%    \texttt{MSAbstractLaneChange} class.
+%  \item Lane change abort mechanism. Currently, when a lane change is aborted,
+%    the function \texttt{endLaneChangeManeuver} is called, which essentially
+%    teleports the car back to its original position. This is not realistic, yet the
+%    work required to implement a proper lane change abortion mechanism is
+%    orthogonal to the question we explored here.
+%\end{itemize}
