@@ -1,0 +1,142 @@
+The conversion step takes a SUMO *.net.xml file as input and outputs an instance of class LaneletNetwork from the framework.
+The library sumolib offers a method to parse the *.net.xml file and create an instance of the sumolib Net class from it. This allowes us to access all objects within the road network (as edges, lanes and junctions) as well as their semantic correlation (e.g. what lanes are connected). \par 
+In SUMO, roads are described hierarchically: 
+Edges are high-level objects that aggregate one or more adjacent lanes that go into the same direction. 
+Lanes as low-level objects contain information about actual geometries. 
+To create a Lanelet object, information from both levels has to be combined. 
+\par 
+To create a LaneletNetwork from SUMO lanes, two steps have to be done:
+\begin{itemize}
+	\item Calculating left and right border of each lanelet (center polyline is already declared for SUMO lanes)
+	\item Transferring information about all possible lane transitions 
+\end{itemize}
+ 
+\subsection{Road Geometries}
+The SUMO lanes are described by a polyline defining the center of a lane and by their width. Consecutive lanes have one start/end point in common. In the CommonRoad framework, a lanelet is described by one piecewise linear polyline each for center, left and right border. Polylines are described by a sequence of coordinates that are linearly connected. To make consecutive lanelets match at the start/end point in all three polylines following procedure is applied:
+\begin{enumerate}
+	\item \emph{Convert plain edges:} All lanes of plain edges are converted. We model them to start and stop with a $90^\circ$ angle each. As there are no two plain edges connected directly, this modelling assumption is valid.
+	\item \emph{Convert internal edges:} All lanes of internal edges are converted. If there are two consecutive internal lanes, their center polyline is first merged. We can not assume internal lanes to start with a $90^\circ$ angle. The start and end points of the left and right border are already determined by preceding/succeeding plain lanes.
+\end{enumerate}
+
+The creation process is shown in figure \ref{net_creation}. Starting point is the crossing in SUMO in netedit. Then the external lanes are converted. Finally the internal lanes are added.
+\begin{figure*}[tb]
+	\begin{center}
+		\includegraphics[width=\textwidth]{./images/net_creation.png}
+	\end{center}
+	\caption{Crossing in NETEDIT (left), converted plain lanes with rectangular ends (middle) and completely converted net (right)}
+	\label{net_creation}
+\end{figure*}
+%From each lane in SUMO one lanelet in CommonRoad is generated. 
+%Following, piecewise linear segments in the polyline are called just \textit{segments}. As the center polyline of the new lanelet the center polyline of the corresponding lane is taken. For the left and right border polyline we distinguish between first points, last points and the points in between.
+
+From each lane in SUMO one lanelet in CommonRoad is generated.
+Therefore the center polyline of the SUMO lane is taken as the center polyline of the new lanelet (see figure \ref{fig:bisector} a).
+The left and right borders are more complex to calculate. The calculation procedure also varies                                       between first or last points of the border and points in between.
+%For the left and right border polyline we distinguish between first points, last points and th                                      e points in between.
+
+In the following, the linear segments in the polyline are called just \textit{segments}.
+
+For plain lanes, the above mentioned $90^\circ$ angle at the beginning of a lanelet is reached by calculating the left pointing unit normal $\vec{n_0}$ of the first segment. The first point of left and right border $\vec{l_0}, \vec{r_0}$ are calculated by given first center point $\vec{c_0}$ and width $w$ by 
+$\vec{l_0}, \vec{r_0} = \vec{c_0} \pm \frac{1}{2}w \cdot \vec{n_0}$ (see figure \ref{fig:bisector} b). 
+This formula holds for the last points $\vec{l_{last}}, \vec{r_{last}}$ respectively.
+For internal lanes, the first and last points are already given by preceding/succeeding plain lanes. 
+
+For polylines that consist of  more than one segment, \textit{inner} nodes exist: For each inner center node the corresponding left and right nodes are determined by first calculating the angle 
+$\alpha_i \in [0^\circ, 180^\circ]$ between neighbouring segments. Then the normalized left pointing angle bisector $\vec{b_i}$ is calculated where the left and right nodes will lie on. The distance $h_i$ from the node calculates as $h_i = \frac{1}{2}w /\sin(\frac{1}{2}\alpha_i)$ such that for the $i$th left and right node it yields: 
+$\vec{l_i}, \vec{r_i} = \vec{c_i} \pm h_i \cdot \vec{b_i}$  (see figure \ref{fig:bisector} c).
+Note, that the term \textit{nodes} used here means points defining a polyline. It does not refer to the SUMO datastructure called \textit{node} that restricts edges.
+
+\begin{figure}[tb]
+	\begin{center}
+		\includegraphics[width=\linewidth]{./images/border_construction.png}
+	\end{center}
+	\caption{Calculation of left and right border points $l_i$ and $r_i$.}
+	\label{fig:bisector}
+\end{figure}
+\subsection{Adjacent Lanes, Predecessors and Successors}
+There are two types of adjacent lanes: Such going in the same direction and such going in opposite direction. Those going in the same direction are easy to find out: Sumolib offers a method to get all lanes of an edge. Via geometrical calculations one can find out which ones are left and which ones are right of the current lane and how far their starting point is away.\par 
+
+
+
+Detecting adjacent lanes in the opposite direction is not straightforward as in the case before. 
+Our first approach was to get opposite adjacent lanes directly from the hierarchical road description. But this is not easy as (i) partly adjacent lanes can have different end points  when having different length (see figure \ref{neighbouring_opposite}) and (ii) it is not assured that lanes starting and ending at the same node are adjacent. For example if there is a traffic island, the lanes are not adjacent on the whole length. This is illustrated in figure \ref{traffic_island}.
+
+In addition cars in SUMO are not allowed to use opposite lanes for overtaking except it is explicitely allowed in the SUMO net file. This can be done when attributing a child $<$neigh$>$ to lane objects in XML description.  
+To get a compatible net description in CommonRoad, adjacent lanes in opposite direction are only set as \textit{adjacent\_left} or \textit{ adjacent\_right} if this is declared in the SUMO net file with the $<$neigh$>$ attribute.\par  
+\begin{figure}[tb]
+	\begin{center}
+		\includegraphics[width=\linewidth]{./images/neighbouring_lanes.png}
+	\end{center}
+	\caption{Opposite lanes with different length}
+	\label{neighbouring_opposite}
+\end{figure}
+
+\begin{figure}[tb]
+	\begin{center}
+		\includegraphics[width=\linewidth]{./images/traffic_island.png}
+	\end{center}
+	\caption{Traffic island problematic for neigouring lanes}
+	\label{traffic_island}
+\end{figure}
+As sumolib does not model this child, we had to modify the \textit{net} module in a similar way as we do for the lane width (see section \ref{sec:sumolib_modification}). As far as we found out, NETEDIT provides no option to set this neighbouring lane attribute in its graphical interface.
+The attribute \textit{neigh} for lanes in opposite direction can be added either manually or - if it should be added for all roads in the net - via NETCONVERT. 
+A heuristic that detects most adjacent lanes can be applied to an existing net file (e.g. created by NETEDIT) by running the following command \cite{neighbouring_opposite}: 
+\begin{lstlisting}[language=bash]
+netconvert -s original_net.net.xml 
+	-o net_with_opposite.net.xml 
+	--opposites.guess
+\end{lstlisting}
+ 
+There are some limitations to use the \textit{neigh} attribute: For our task most relevant is that \textit{neighboring} lane information can only be set if both edges have the same length. 
+%A counterexample is shown in figure \ref{neighbouring_opposite}. 
+Sumo documentation proposes as a workaround to set the length of the edges to a custom value (which may be different from the geometrical length). Nevertheless, this should not be done, as it is simply not reasonable and could cause problems in the CommonRoad simulation. 
+
+Instead, if there are two edges that are partly adjacent, split the longer one into two edges by adding a "junction" where only straight is allowed.  
+ \par 
+
+  
+ \subsection{Conversion of IDs}
+ \label{subsec:convIDs}
+ In SUMO, lane IDs are strings, encoding the edge they belong to and the lane number within the edge. In CommonRoad, only integer IDs are allowed, so that a different naming convention has to be introduced. 
+ Positive integers are taken as lanelet IDs where the object type is encoded by the first digit.
+% We decided to take only positive integers and to encode the object type within the first digit of the new lanelet ID. 
+ Plain SUMO lanes get a \textit{1} as first digit, internal lanes and crossings get a \textit{2} as first digit. By choosing different digits for vehicles, ID clashes are avoided.
+ The type-digit is followed by another (possibly multi-digit) number that is implemented by a lanelet counter starting from zero.
+ The IDs are stored in two dictionaries, such that ID conversion can be simply looked up.
+ 
+\subsection{Testing of Net Conversion}
+To validate the net conversion, we did a visual inspection. We created several sample scenarios (small ones and big ones) with different situations. The testing module converts the SUMO net to the CommonRoad framework. Then it opens both the SUMO net in NETEDIT and the plotted converted CommonRoad net.
+
+
+\subsection{Issues and Solutions}
+\subsubsection{No Lanewidth Attribute in Sumolib}
+\label{sec:sumolib_modification}
+In SUMO, lane objects are modeled to have an attribute \textit{width}. Nevertheless, sumolib has not implemented this attribute in their library class \textit{Lane}. We fixed this issue by extending the source code of this class. Many users of our converter will install SUMO (and therefore sumolib) with a package manager
+ instead of building it from source. Therefore, a copy of the source code of the sumolib \textit{net} module (named \textit{sumolib\_net}) is manipulated and referenced in our project. \par 
+ In concrete, we extended class Lane in the file lane.py by adding the attribute \textit{\_width}. For this, the constructor and its signature had to be extended (see line 85). To make the NetReader assign the parsed width values from the net file to the lane objects, the file \_\_init\_\_.py was adopted. Lanes are created in class NetReader. In the method startElement(...), when creating lane objects, it is checked if the width is specified in the net file or whether to take the default lane width. In line 447 therefore the width is evaluated. In line 452 it is passed to the function call self.\_net.addLane(\dots). The signature of this method is adopted in line 176. 
+
+\subsubsection{Narrow Curves}
+\label{subsub:narrow}
+Left and right bounds of lanelets are calculated by parallel offsetting the center polygon by half of the road width.
+All angels between linear segments are preserved and for every segment in the center polygon, there is a segment in the left and right bound.
+If curves are too narrow given a certain road width, no inner borders can be calculated any more.
+Even if the SUMO networks are generated via the NETEDIT tool, it is not guaranteed that the curves meet that criterion. This means, that turns could have a smaller radius than suitable for a certain road width. The above mentioned algorithm only produces a parallel offset curve if a big enough curvature radius is given, otherwise there will be bounding vertices within a lanelet. An example of a malbehaved net where the algorithm fails is shown in figure \ref{forked_road}.
+As there are multiple invalid configurations and it would be very difficult to test for all of them, no exception is thrown by our software. The user is responsible for the integrity of the net. Issues can be found by visual inspection of the plotted lanelet net. 
+If this behaviour is very critical for using the framework, in further work it could be elaborated how the desired borders should look like and how to implement this. One way could be applying the wavefront propagation algorithm mentioned in \cite{aichholzer1996straight, held2016generalized}. This will produce multiple border points at the same position.
+\subsubsection{Lanelets of Zero Length}
+NETEDIT sometimes creates (for unknown reason) lanes of zero length, meaning that both ends of the center polyline are equal. We had to filter these lanes out to not face issues when calculating left and right bounds. 
+\subsubsection{Splitted Internal Lanes}
+In SUMO, some internal lanes, mainly for left turnes, are splitted into two consecutive internal lanes. SUMO uses this splitted representation to define where vehicles are allowed to queue up inside a crossing. CommonRoad does not include such semantic to the end of lanelets so that we decided to just merge consecutive internal lanes into one lanelet. When just appending the center nodes of the second lane to those of the first lane and applying the above mentioned algorithm to compute left and right bounds very short segments can lead to unexpected behaviour. For the internal junction, SUMO splits one segment of reasonable length into two parts where one part can be very small compared to the road width. We faced a case where the segment length was only 6 cm, whereas its width was 3.2 m. Just applying the algorithm leads to false effects as for narrow curves.
+%If we knew for sure that the split is always performed between two nodes, we could simply ignore the connecting node as it is lying on a straight line between the preceding and successing node. 
+As the split can accidentially coincide with a valid node, we first check if the split node lies on a straight line. NETEDIT rounds the node coordinates by only two decimals. As one of the two segment parts can be very short, the calculated angle at the split node can significantly deviate from the true angle. Therefore, for all angles $175^\circ \leq \alpha \leq 180^\circ$ the split node is considered as lying on a straight line
+\subsubsection{Turn from Narrow to Wide Road}
+When two plain lanes of different widths are connected by an internal lane, it is geometrically not possible to keep the borders of the internal lane in parallel to the center line as some end points would not match with the connected plain lane. We solved this by forming the first segment of the internal lane trapezoidically (see figure \ref{forked_road}).
+\par 
+
+\begin{figure}[h]
+	\begin{center}
+		\includegraphics[width=\linewidth]{./images/road_artefacts.png}
+	\end{center}
+	\caption{When matching narrow and wide lanes, the first segment will be formed trapezoidically (blue). When designing curves that are too narrow compared to the given road width, parallel segments form a non-reasonable border (green).}
+	\label{forked_road}
+\end{figure}

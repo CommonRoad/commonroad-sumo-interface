@@ -1,8 +1,8 @@
 \section{Continuous Lane Change in SUMO}
 
-This section suggests an improvement for lane changes are handled in SUMO. 
+This section suggests an improvement for lane changes in SUMO. 
 The previous implementation uses either instantaneous lane changes or a linear lateral motion, where the lateral speed of the vehicle is assumed to be constant throughout the lane change maneuver. Furthermore, a sub-lane model which enables lateral discretization of lanes was introduced in \cite{Semrau2016}. However, this functionality 
-comes at the cost of increased functional complexity and is not completely compatible with the other functions of SUMO.
+comes at the cost of increased complexity of both, models and simulation and is not completely compatible with all other functions of SUMO.
 The behavior we are suggesting is to use the continuous lane change and with a more realistic continuous acceleration.
 
 \subsection{Theoretical Overview}
@@ -78,17 +78,14 @@ $ k\rightarrow k+1$ accordingly.
 If the vehicle has a lateral speed limit
 \[ l = \texttt{getMaxSpeedLat()} \]
 we know that, during a given time step, the maximum lateral distance that the vehicle
-can undergo is $dl = l\cdot \texttt{timeStep}$. In this case, 
-the function \texttt{computeSpeedLat} should return
-\[ latS = \min(dl, d_n(k) + d_n(k+1)) \]
+can undergo is $d_v = l\cdot \Delta t$. In this case, 
+the function \texttt{computeSpeedLat} should return the relative lateral distance
+\[ d_s = \min(d_v, d_n(k) + d_n(k+1)) \]
 and update the step $k$ accordingly. That is, if the overall lane completion change
 went past the $k$th mark, then increment $k\rightarrow k+1$. Otherwise, if we are still in 
-the $k$th step (possibly because $d_n(k)$ is much larger than $dl$), then 
+the $k$th step (possibly because $d_n(k)$ is much larger than $d_v$), then 
 $k$ is kept the same.
 
-Essentially this behavior acts like a step-by-step incremental approach to the lane
-change, which not only stays within the constraints, but also has 0 derivatives in
-both endpoints.
 
 
 %\begin{itemize}

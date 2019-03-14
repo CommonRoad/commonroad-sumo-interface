@@ -1,16 +1,16 @@
 \section{Evaluation}
 
-A simulation has been made to demonstrate the feature of the extended version of SUMO using our software framework "CommonRoad". 
+To demonstrate the presented combination of our motion planning framework with SUMO, by a highway scenario with multiple vehicles interacting with the host vehicle. The trajectory planner of the host vehicle is performing a ride with constant velocity for $ \SI{1.3}{\second} $ before executing a lane change combined with a braking maneuver with an acceleration of $a = \SI{-3.0}{\metre\per\second^{2}}$. The step size for the simulation in SUMO is chosen as $ \Delta t = \SI{0.15}{\second} $.
 
-\subsection{Simulation Setup}
-
-A simple scenario which consists of one straight road is used for the simulation. The trajectory of the ego vehicle is predefined, which controls the vehicle to first move on the road with a constant velocity, decelerate, stop for a while, and accelerate again. This behavior is typical for a taxi which has to stop for a while to let the customer get off the taxi.
-
-\subsection{Results Analysis}
-At the beginning of the simulation, the ego vehicle is far away from other vehicles. Therefore, no other traffic participants decelerate or accelerate due to the existence of the ego vehicle. When other traffic participants are close to the ego vehicle, they decelerate to avoid collision, which is showed in the first picture of Figure 3. Ego vehicle is presented as a square while other vehicles are presented as rectangles. After a short stop, the ego vehicle starts to move fast again, and the following vehicles start to accelerate too. This is described in the second picture of Figure 3. The simulation shows that the integration of the ego vehicle into SUMO is successful, because traffic participants simulated by SUMO react to the ego vehicle's behavior which is defined by "CommonRoad" in a reasonable way.
-\begin{figure}
+\begin{figure}[!htbp]
 	\centering
-	\includegraphics[width=14cm,height=6cm]{images/ego_demo.png}
-	\caption{Scenarios when the ego vehicle doesn't move and move fast}
+	\input{fig/eval.pdf_tex}%
+	\caption{Lane change in highway scenario at different time steps $ t $.}
+	\label{fig:eval}
 \end{figure}
+
+As shown in \cref{fig:eval}, the host vehicle is overtaken by another vehicle in the beginning at $ t=\SI{1}{\second} $. During the lane change of this vehicle directly in front of the host vehicle, the continuous lateral movement can be observed due to the presented lane change model. When the host vehicle has slowed down on the neighboring lane at $ t=\SI{3.55}{\second} $, the following vehicle performs a braking maneuver in order to avoid a collision. In conclusion, this scenario demonstrates how a close interaction between the host and surrounding traffic participants can be simulated with SUMO.
+
+
+
 

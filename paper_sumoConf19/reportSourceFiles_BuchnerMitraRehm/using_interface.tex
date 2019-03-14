@@ -1,0 +1,123 @@
+This chapter describes how to use our interface to plan ego trajecotries with reacting traffic participants. The basic folder structure is illustrated in the following.
+
+\begin{forest}
+  for tree={
+    font=\ttfamily,
+    grow'=0,
+    child anchor=west,
+    parent anchor=south,
+    anchor=west,
+    calign=first,
+    edge path={
+      \noexpand\path [draw, \forestoption{edge}]
+      (!u.south west) +(7.5pt,0) |- node[fill,inner sep=1.25pt] {} (.child anchor)\forestoption{edge label};
+    },
+    before typesetting nodes={
+      if n=1
+        {insert before={[,phantom]}}
+        {}
+    },
+    fit=band,
+    before computing xy={l=15pt},
+  }
+[project/
+  [SUMO-CR-Interface/
+    [sumo\_simulation.py]
+    %[sumo\_simulation\_helper.py]
+    [sumo\_roadnet.py]
+    [var\_dict.py]
+    %[params.py]
+    [use\_interface.py]
+    %[helpers\_interface.py]
+    [use\_net\_converter.py]
+    [create\_videos.py]
+    %[ego\_trajectories.py]
+    [sumo/
+    	[...]
+    ]
+    [scenarios/
+    	[scenario1\
+			[example.sumocfg]
+			[example.net.xml]
+			[example.rou.xml]    	
+    	]
+    ]
+    [test/
+    	[network\_test.py]
+    ]
+  ]
+  [CommonRoad framework]
+]
+\end{forest}
+
+%All the code to create new CommonRoad scenarios or to simulate other traffic participants is available through the repository SUMO-CR-Interface. 
+
+\subsection{Prerequisites}
+Our interface has some prerequisites before you can use it. The code is written in python 3.6 and requires the CommonRoad framework.
+As we use SUMO for the simulation of traffic participants, you have to install SUMO. If you use linux as an operation system, this is possible through the package-manager by executing:
+\begin{lstlisting}[language=bash]
+sudo apt-get install sumo sumo-tools sumo-
+doc
+\end{lstlisting}
+If you also want to create videos of the scenes, the package ffmpeg is required.
+
+As a next step, the project directory SUMO-CR-Interface, the subdirectory \textit{sumo} and the SUMO tools path have to be added to the project interpreter. The default SUMO tools path is \textit{/usr/share/sumo/tools} for a linux system.
+Some information as the project path is user- and system-dependent. So customize the \textit{var\_dict.py} file with your specifications.
+
+If you want to color the ego trajectory differently, add the code explained in \textit{color\_ego\_vehicle.txt} to the automated-driving framework. Be aware that every vehicle with an ID starting with number 4 will be colored differently as this is our convention for ego vehicles.
+
+\subsection{Required Files}
+To connect to a SUMO simulation you have to provide a valid SUMO config file \textit{*.sumocfg}, a SUMO net file \textit{*.net.xml} and a SUMO route file \textit{*.rou.xml}. The paths and names of the net file and the route file have to be declared in the config file.
+\subsection{Methods}
+The class RoadConverter in the \textit{sumo\_roadnet.py} file can be used to create a road network given a SUMO net file. Use this class if you only want to convert the network and use it stand-alone. 
+When creating an instance of the RoadConverter, the given SUMO net file is converted. Afterwards you have following methods to use:
+\begin{itemize}
+\item get\_lanelet\_net: returns the roadnetwork which is an instance of the the automated-driving class LaneletNetwork
+\item get\_id\_dictionaries: returns the dictionaries of the converted Ids from SUMO to CommonRoad and the other way around
+\item print\_lanelet\_net: prints a figure of the converted net. You can set optional parameters if you want to print additional information as lane-ids, predecessor and successor lanes or adjacent lanes
+\end{itemize}
+
+The class SumoSimulation in the file \textit{sumo\_simulation.py} is meant to be used for all simulation related tasks as well as for the network conversion. To connect simulations, the SumoSimulation class has to be instantiated with a SUMO config file and the desired simulation timestep \textit{dt}. In this case the road converter must not be called explicitely by the user as this is handeled by the SumoSimulation class internally. 
+With an instantiation of the SumoSimulation, you can use the same methods as with the RoadConverter. Furthermore there are following methods:
+\begin{itemize}
+\item initialize: creates the roadnetwork, starts the TraCI simulation session and adds all vehicles that are active in the first time step
+\item get\_dt: returns the used simulation timestep dt
+\item get\_scenario: returns the scenario storing the network and the traffic participants
+\item get\_step: returns the actual step number
+\item get\_all\_traffic\_participants: returns all active traffic participants in the scenario as a list of simulated cars. This information can be used for the ego trajectory planning
+\item get\_all\_ego\_vehicles: returns a list of all active ego vehicles; only those that already entered the simulation are returned 
+\item get\_ego\_ids: returns the ids of all ego vehicles
+\item next\_step: executes the next simulation step in SUMO and updates the scenario
+\item forward\_ego: the calculated ego vehicle position, orientation, velocity and acceleration is forwarded to SUMO where the ego vehicles are updated
+\item stop: closes the SUMO session
+\end{itemize}
+
+\subsection{Example Code}
+The code example \ref{example_code} shows how to use the SUMO-CR-Interface. First an instance of SumoSimulation is created and initialized (line 6 to 9). Then the trajectories of the ego vehicles are planned based on the current traffic participants (line 11 to 14). As a last step SUMO is forced to do the next simulation step and the planned trajectories are forwarded to SUMO to update the positions (line 16 to 17).
+\lstset{style=mystyle}
+\begin{lstlisting}[language=Python, caption=Example code for interface,label=example_code]
+from sumo_simulation import SumoSimulation
+
+
+sumo_config_file = 'path-to-SUMO-config-file'
+dt = 0.5
+sumo_sim = SumoSimulation(
+    sumo_config_file,
+    dt)
+sumo_sim.initialize()
+
+all_traffic_participants = sumo_sim.get_all_traffic_participants()
+egos = sumo_sim.get_all_ego_vehicles()
+# calculate trajectories for the ego vehicles based on traffic participants
+ego_trajectories = ego_trajectory_planning(all_traffic_participants)
+
+sumo_sim.next_step()
+sumo_sim.forward_ego(ego_trajectories)
+\end{lstlisting}
+For more example code look at the files \textit{use\_interface.py} and \textit{use\_net\_converter.py}. To create videos, you can use the script \textit{create\_videos.py} by adding the parameters for your scenario. Networks can be compared to the NETEDIT visualization using \textit{test/network\_test.py}.
+
+\par
+\subsection{Additional Comments}
+There are some rules that have to be followed. When creating the SUMO net file with NETEDIT or NETCONVERT there is the option \textit{--no-internal-links}. You must not use this option or similar ones as it prevents writing internal lanes to the net file. If there are no internal lanes in the net file, the lanes cannot be converted by the RoadConverter and the external lanes can not be connected through junctions and curves. 
+For automatically generated net files, the used options are listed in the net file as comment so that you could detect this issue for scenarios that are available in the web.
+Also note that the simulation timestep \textit{dt} written in the SUMO config file will be ignored as it is overwritten by the parameter given for the SumoSimulation instance.

@@ -23,7 +23,7 @@ In contrast, our goal is to provide a lightweight simulation environment with a 
 %A widely-used microscopic traffic simulator is SUMO.
 
 \subsubsection{Lane Change Models in SUMO}
-Realistic behavior of surrounding traffic participants in simulation also includes physically feasible motion. Longitudinal motion in SUMO is already in a mature state, using car-following models \cite{Krauss98}. For the lateral motion, there already exists much work on modeling lane change behavior in SUMO. These models strongly focus on the decision making process of lane changes \cite{Erdmann2014,Krajzewicz2009,Li2014}, whereas physically realistic motion is not considered.
+Realistic behavior of surrounding traffic participants in simulation also includes physically feasible motion. Longitudinal motion in SUMO is already in a mature state, implemented in a variety of car-following models \cite{Krauss98}. For the lateral motion, there already exists much work on modeling lane change behavior in SUMO. These models strongly focus on the decision making process of lane changes \cite{Erdmann2014,Krajzewicz2009,Li2014}, whereas physically realistic motion is not considered.
 While it is possible to specify the duration of a lane change, the resulting trajectories are not physically feasible.
 Semrau et. al. \cite{Semrau2016} developed a sub-lane model that enables a more detailed representation of lateral motion, including lane changes. Since this model is based on lateral discretization of the lane, it increases complexity of the simulation with regard to the number of considered maneuvers and required collision checks. Furthermore, the it is not fully compatible with other functionalities of SUMO.
 

@@ -91,7 +91,7 @@ Moritz Klischat
 % version for the running heads. When processed by
 % EasyChair, this command is mandatory: a document without \titlerunning
 % will be rejected by EasyChair
-\titlerunning{Coupling SUMO with a Motion Planning Framework for Automated Vehicles}
+\titlerunning{Coupling SUMO with Motion Planning Framework}
 
 \begin{document}
 
@@ -101,7 +101,7 @@ Moritz Klischat
 		Testing motion planning algorithms for automated vehicles in realistic simulation environments accelerates their development compared to performing only real test drives.		
 		In this work we combine the open source microscopic traffic simulator SUMO to integrate automated vehicles. This is demonstrated by using our software framework \crio\ for motion planning.		
 		Since SUMO is originally not designed for simulating automated vehicles, this requires a dedicated interface to synchronize the trajectory of a controlled vehicle. Furthermore, we ensure realistic dynamic behavior of other traffic participants by extending the lane change model in SUMO to realize physically feasible lateral dynamics.
-		%We demonstrate the presented extension of SUMO by multiple traffic scenarios from CommonRoad.
+		We demonstrate the presented combination of both frameworks by a highway scenario.
 		\todo{Add evaluation?}
 	\end{abstract}
 
@@ -126,7 +126,7 @@ Moritz Klischat
 \input{sections/framework}
 \input{sections/egoVehicle}
 \input{sections/laneChange}
-%\input{sections/results}
+\input{sections/results}
 \input{sections/conclusion}
 
 \bibliographystyle{plain}

@@ -1,0 +1,58 @@
+SUMO simulates traffic using car following models and lane changing models. Different models can be chosen by the user. Physical properties of vehicles that are not relevant for these models are not considered. No model for the vehicle dynamics is incorporated.
+\par 
+%In order to implement traffic simulation in SUMO, one has to go through the route file in SUMO. 
+In order to define a traffic simulation in SUMO one has to provide a route file that describes vehicles, their type and their route.
+In a built-in example of SUMO, a route file is already provided for simulation of the vehicles in a road network.
+
+\subsection{Built-in Example of a Route file in SUMO}
+In SUMO, the user has the possibility to use the default routes of a given route file. The route file could look like the following:
+\begin{lstlisting}
+<routes>
+<vType id="typeS" accel="0.0" decel="0.0" 
+sigma="0.5" length="3" minGap="2"
+maxSpeed="0" guiShape="bus flexible"/>
+<route id="2000" edges="52o 2i 1o 51i" />
+<route id="1000" edges="54o 4i 3o 53i" /> 
+<route id="4000" edges="53o 3i 4o 54i" />
+<vehicle id="20001" type="typeS" 
+route="2000" depart="0" /> 
+<vehicle id="10002" type="typeS"
+route="1000" depart="0" color="1,0,0"/>
+</routes>
+\end{lstlisting}
+
+%The vType id is where sumo defines the type of a vehicle , it's shape and speed. 
+vType elements define vehicle types by properties such as shape and maximum speed.
+Here we can set a list of parmeters about the vehicle.
+ The route ID defines a route that a vehicle is going to take by a sequence of edges.
+ It means every vehicle has a fixed starting point and an ending point. At any point of time during the simulation, these attributes cannot be changed.
+ The vehicle ID basically defines which vehicle takes which route. 
+ Similarly, one can set the attributes like departure time and colour.
+ This route file appears as an XML formatted file which is loaded at the simulation run.
+ %the sumocfg calls during simulation run.
+ But this can be edited and regenerated for use in other type of networks and graphs.
+
+\subsection{Modified Route file}
+If there is no route file or the user would like to create a customized one where many vehicles have similar properties, it's easier to create it programmatically than manually.
+ An example of how to create a route file with many vehicles, where lots of them have same routes is shown in this method \textit{generate\_routefile}. 
+ Note, that this is not a method included in our interface, but an example of how to facilitate creating a route file, which is a prerequistite to use our interface.
+%We also have the option have a creating a modified route file from our own program. 
+%In our program we have a function called generate routefile which creates the route  file at run time.
+To get a valid route file, we have to make sure of three things: 1) defining proper parameters for creating a new vehicle. 2) routes assigned to vehicles must be defined before. 3) the routes assigned should contain edges already defined in the SUMO net file. In this way, we can make sure that SUMO recognises the routes defined by the user and correctly illustrates simulation of vehicles.
+ 
+ \subsection{Steps to Create a New Route}
+ In order to create a route that is non-existent in a SUMO network we have to follow certain steps:
+ \begin{itemize}
+ \item Create a new connection in NETEDIT and make sure the new connection does not violate the already existing connections.
+ \item After the new connection is created, check in the route file whether the new connection has been created with a specific edge ID and lane ID.
+ \item Once you have the edge ID and the lane ID you can make the new route in the route file providing the initial starting point as the edge ID and the final destination point as the other edge ID.
+ \end {itemize}
+ \subsection{Controlling Traffic}
+Controlling traffic is an optional functionality that has been implemented as part of our program.
+ In SUMO, there is a way to control traffic through the TraCI protocol.
+ TraCI defines a set of rules, that forces all vehicles in a scenario to obey traffic rules.
+ So, a default SUMO scenario obeys traffic rules.
+  But there is a way in which a user can set traffic control in a scenario.
+ This is done by importing the TraCI module in your program and then calling a function at the junction (point of traffic control). This function is a piece of code which controls the traffic at this junction.
+ There is a function in our example code called \textit{control\_traffic} which allows the user to do this functionality for the default scenario.
+ But it should be noted that the function has to be modified for other scenarios.

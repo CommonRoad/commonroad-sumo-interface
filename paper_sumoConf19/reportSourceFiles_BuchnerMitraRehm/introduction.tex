@@ -1,0 +1,23 @@
+This project is about integrating the Simulation of Urban MObility (SUMO) into the CommonRoad framework. CommonRoad is a project to create composable benchmarks for motion planning on roads providing a XML format for the definiton of scenarios, vehicle models and several cost functions to compare given motion plans. It comes with a python framework including a XML file writer and reader and helper functions to use the scenarios for motion planning. This framework is referred to as \textit{CommonRoad framwork} here. \par 
+
+The primary goal is to test motion planning algorithms with realistic feedback from the surrounding traffic.
+Up to now the trajectories of surrounding obstacle vehicles are hardcoded and have to be calculated in advance. Therefore only small scenarios are possible to create, meaning that the motion planning algorithm can only be run for short time slots.
+
+The second goal is to enable a faster and easier implementation of new scenarios using the graphical network editor NETEDIT which comes with SUMO.
+%Every trajectory of the obstacle vehicles has to be calculated in advance.
+ \par 
+SUMO is a simulation tool developed by DLR \cite{behrisch2011sumo}. It was mainly developed to simulate traffic scenarios to evaluate infrastructural issues.
+The goal of SUMO is to test traffic solution with respect to effectiveness for the traffic flow.
+For example traffic light control algorithms can be evaluated and improved before implementing them in the real world.
+The vehicles can react on their environment and are simulated in this environment.
+This behaviour is also desired for testing motion planning algorithms implemented with the CommonRoad framework. 
+This project is about creating an interface which allows getting simulation results for surrounding traffic. For each time step the position, orientation, speed and acceleration of the ego vehicle can be forwarded to the SUMO simulation which then calculates the surrounding vehicles with respect to the set ego vehicle. 
+The data flow between SUMO and the CommonRoad framework via our interface is visualized in figure \ref{fig:dataflow}. The road network of SUMO is converted once to the CommonRoad framework. In every planning step, the surrounding traffic is simulated in SUMO and the scenario in CommonRoad is updated accordingly. To close the loop, the ego vehicle trajectory is forwarded from the CommonRoad framework to the SUMO simulation.
+
+\begin{figure}[h]
+	\begin{center}
+		\includegraphics[width=\linewidth]{./images/dataflow.png}
+	\end{center}
+	\caption{Data flow when running motion planning algorithm in closed loop with SUMO simulation.}
+	\label{fig:dataflow}
+\end{figure}

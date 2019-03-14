@@ -1,6 +1,6 @@
 \subsection{Synchronization of the Host Vehicles}
 %
-For exposing the movements of the host vehicles to other traffic participants, their states must be transfered to the simulation in SUMO at every time step. Since SUMO is not designed for the concept of a host vehicle, we create vehicles in the simulation whose states are overwritten at every time step using the TraCI commands \texttt{moveToXY} for position and corresponding commands for velocity and acceleration.
+For exposing the movements of the host vehicles to other traffic participants, their states must be transfered to the simulation in SUMO at every time step. Since SUMO is not designed for the concept of a host vehicle, we create vehicles in the simulation whose states are overwritten at every time step using the TraCI commands \texttt{moveToXY} for the position and corresponding commands for velocity and orientation.
 
 One strength of SUMO are the integrated vehicle models, which implement the reactions of traffic participants on their surrounding vehicles. When performing a lane change, vehicles in the target lane are slowing down to maintain a safe distance, once they are notified about another vehicle's intent to change lanes. This behavior is implemented in the lane change models\cite{Erdmann2014}, but not compatible with the command \texttt{moveToXY} because other vehicles are not notified about the lane change and thus only react once the host vehicle has reached their lane.
 
