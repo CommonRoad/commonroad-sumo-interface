@@ -160,12 +160,13 @@ class SumoSimulation:
         else:
             traci.start([SUMO_BINARY, "-c", self.simulation_file, "--step-length", str(self.dt)])
 
-        traci.simulationStep()
         #TODO: init ego_vehicle list when only a SUMO file is defined (and no planning_problem_set is given)
         if planning_problem_set is not None:
             self.init_ego_vehicles_from_planning_problem_set(config, planning_problem_set)
         else:
             raise NotImplementedError('#TODO: init ego_vehicle list when only a SUMO file is defined (and no planning_problem_set is given)')
+
+        traci.simulationStep()
 
         self._get_sumo_update(self.current_time_step) ##this function updates the list for every vehicle pos, vel,acc.
 
@@ -175,6 +176,16 @@ class SumoSimulation:
         else:
             # retrieve arbitrary route id for initialization (will not be used by interface)
             generic_route_id = self.routedomain.getIDList()[0]
+
+        if not 'default_width' in config:
+            width = 2.0
+        else:
+            width = config['default_width']
+
+        if not 'default_length' in config:
+            length = 5.0
+        else:
+            length = config['default_length']
 
         # create ego vehicle for each plannning problem
         for planning_problem in planning_problem_set.planning_problem_dict.values():
@@ -186,7 +197,7 @@ class SumoSimulation:
             self.ids_cr2sumo['ego_vehicle'][cr_id] = sumo_id
             self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
 
-            self.add_ego_vehicle(EgoVehicle(cr_id,planning_problem.initial_state,config['default_width'],config['default_length'],planning_problem))
+            self.add_ego_vehicle(EgoVehicle(cr_id,planning_problem.initial_state,width,length,planning_problem))
 
     def add_ego_vehicle(self, ego_vehicle):
         self.ego_vehicles[ego_vehicle.id] = ego_vehicle
