@@ -6,7 +6,7 @@ import matplotlib.animation as manimation
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from sumo_simulation import SumoSimulation
 import ego_trajectories
-from var_dict import *
+from pathConfig import *
 from params import draw_params_scenario
 
 scenarios = {'traci_tls':0, 'three_lane_crossing':1}
@@ -61,7 +61,7 @@ writer = FFMpegWriter(fps=fps, metadata=metadata)
 fig = plt.figure()
 
 ###Andong: call this method to initialize self.scenario
-k = sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step)
+k = sumo_sim.commonroad_scenario_at_time_step(sumo_sim._current_time_step)
 
 
 egos = sumo_sim.get_all_ego_vehicles()
@@ -70,13 +70,13 @@ with writer.saving(fig, filename, 100):
     for i in range(step_stop):
         print(i)
         sumo_sim.next_step()
-        current_step = sumo_sim.get_current_step()
+        current_step = sumo_sim.current_time_step()
         #if not simple_ego_trajectory is None:
         #    ego_information = simple_ego_trajectory(sumo_sim, current_step)
         #    sumo_sim.forward_ego(ego_information)
         if step_start <= i < step_stop:
             plt.cla()
-            draw_object(sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step), draw_params=draw_params_scenario)
+            draw_object(sumo_sim.commonroad_scenario_at_time_step(sumo_sim._current_time_step), draw_params=draw_params_scenario)
             plt.gca().set_aspect('equal')
             plt.xlim(xlim) # (400, 1100)
             plt.ylim(ylim) # (440, 540)

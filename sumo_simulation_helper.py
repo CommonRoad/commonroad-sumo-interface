@@ -273,14 +273,6 @@ class RouteError(Exception):
         return repr('There is no route-file.')
 
 
-class EgoForwardingArgumentError(Exception):
-    """ Exception raised if ego information has wrong number of arguments"""
-    def __init__(self, num_args):
-        self.num_args = num_args
-
-    def __str__(self):
-        return repr('Ego information has wrong number of arguments. Should have 5 or 6, but got %s.'% self.num_args)
-
 
 class OutOfLanelet(Exception):
     """ Exception raised if the position of the ego vehicle is outside all lanelets """

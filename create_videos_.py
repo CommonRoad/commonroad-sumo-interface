@@ -6,7 +6,7 @@ import matplotlib.animation as manimation
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from sumo_simulation import SumoSimulation
 import ego_trajectories
-from var_dict import *
+from pathConfig import *
 
 scenarios = {'traci_tls':0}
 

@@ -18,4 +18,10 @@
         <no-step-log value="true"/>
     </report>
 
+    <processing>
+        <time-to-teleport value="-1"/>
+        <lanechange.duration value="10"/>
+        <lanechange.smooth-change value="1"/>
+    </processing>
+
 </configuration>

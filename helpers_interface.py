@@ -1,6 +1,6 @@
 import math
 import random
-
+import numpy as np
 import traci
 
 
@@ -32,12 +32,12 @@ def generate_routefile(num_timesteps, route_file):
 
     with open(route_file, "w") as routes:
         print("""<routes>
-        <vType id="typeWE" accel="0.8" decel="4.5" sigma="0.5" length="5" minGap="2.5" maxSpeed="16.67" guiShape="passenger"/>
-        <vType id="typeNS" accel="0.8" decel="4.5" sigma="0.5" length="7" minGap="3" maxSpeed="25" guiShape="bus"/>
-        <vType id="typeEgo" accel="0.0" decel="0.0" sigma="0.0" length="3" minGap="2" maxSpeed="0" guiShape="bus/flexible"/>
+        <vType id="typeWE" accel="4.0" decel="4.5" sigma="0.5" length="5" minGap="2.5" maxSpeed="16.67" guiShape="passenger" lcStrategic="2.0"/>
+        <vType id="typeNS" accel="4.0" decel="4.5" sigma="0.5" length="5.5" minGap="3" maxSpeed="25" guiShape="bus" lcStrategic="2.0"/>
+        <vType id="typeEgo" accel="0.0" decel="0.0" sigma="0.0" length="5.5" minGap="2" maxSpeed="0" guiShape="bus/flexible"/>
         <route id="3000" edges="51o 1i 2o 52i" />
         <route id="2000" edges="52o 2i 1o 51i" />
-        <route id="1000" edges="54o 4i 3o 53i" />
+        <route id="1000" edges="4i 3o 53i" />
         <route id="4000" edges="53o 3i 4o 54i" />
         <route id="5000" edges="51o 1i 3o 53i" />""", file=routes)
         vehnr = 0
@@ -45,28 +45,29 @@ def generate_routefile(num_timesteps, route_file):
         print('<vehicle id="ego%i" type="typeEgo" route="5000" depart="%i" color="1,1,0" />' % (10, 0), file=routes)
         vehnr += 1
         for i in range(num_timesteps):
-            if random.uniform(0, 1) < pwe:
-                # 'straight' route from left to right
-                print('    <vehicle id="3000%i" type="typeWE" route="3000" depart="%i" />' % (vehnr, i),
-                      file=routes)
-                vehnr += 1
-            if random.uniform(0, 1) < pew:
-                print('    <vehicle id="2000%i" type="typeWE" route="2000" depart="%i" />' % (vehnr, i),
-                      file=routes)
-                vehnr += 1
-            if random.uniform(0, 1) < pns:
-                print('    <vehicle id="1000%i" type="typeNS" route="1000" depart="%i" color="1,0,0"/>' % (
-                    vehnr, i), file=routes)
-                vehnr += 1
-            if random.uniform(0, 1) < psn:
-                print(
-                    '    <vehicle id="4000%i" type="typeNS" route="4000" depart="%i" color="0,1,0"/>' % (vehnr, i),
-                    file=routes)
-                vehnr += 1
-            if random.uniform(0, 1) < pr:
-                print('    <vehicle id="5000%i" type="typeWE" route="5000" depart="%i" />' % (vehnr, i),
-                      file=routes)
-                vehnr += 1
+            for j in range(1):
+                if random.uniform(0, 1) < pwe:
+                    # 'straight' route from left to right
+                    print('    <vehicle id="3000%i" type="typeWE" route="1000" depart="%i" departLane="free" lcStrategic="2.0"/>' % (vehnr, i),
+                          file=routes)
+                    vehnr += 1
+                if random.uniform(0, 1) < pew:
+                    print('    <vehicle id="2000%i" type="typeWE" route="1000" depart="%i" departLane="free" lcStrategic="2.0"/>' % (vehnr, i),
+                          file=routes)
+                    vehnr += 1
+                if random.uniform(0, 1) < pns:
+                    print('    <vehicle id="1000%i" type="typeNS" route="1000" depart="%i" departLane="free" lcStrategic="2.0" color="1,0,0"/>' % (
+                        vehnr, i), file=routes)
+                    vehnr += 1
+                if random.uniform(0, 1) < psn:
+                    print(
+                        '    <vehicle id="4000%i" type="typeNS" route="1000" depart="%i" departLane="free" lcStrategic="2.0" color="0,1,0"/>' % (vehnr, i),
+                        file=routes)
+                    vehnr += 1
+                if random.uniform(0, 1) < pr:
+                    print('    <vehicle id="5000%i" type="typeWE" route="1000" depart="%i" departLane="free" lcStrategic="2.0"/>' % (vehnr, i),
+                          file=routes)
+                    vehnr += 1
 
         print("</routes>", file=routes)
 
@@ -84,35 +85,54 @@ def simple_ego_trajectory(sumo_sim, step):
     #accel = 0
     
     ###Andong: newly created for demo in SUMO paper
-    init_x = 123
-    init_y = 508.355
+    init_x = 505.0
+    init_y = 990.0
     #v = 10
-    v = 14
-    v2 = 10
-    accel = 0
+    v = 9.8
+    v2 = 5
+    accel = -2.9
+    accel2= 1.3
+    ori = np.deg2rad(-90.0)
+    x = init_x
+    step0=0
+    step1=60
+    step2=73
+    if step > step0:
+        y = init_y - v * (step-step0)*dt
+    else:
+        y = init_y
 
-    if step>=0 and step < 10:
-        x = init_x + v * step * dt
-        y = 508.355
-        ori = 0
+    if step > step1:
+        y = y - accel/2 * ((step-step1)*dt)**2
+        if step < step2:
+            x = x - accel2/2 * ((step-step1)*dt)**2
+            ori = np.arctan2(-(v-accel*(step-step1)*dt),-accel2 * ((step-step1)*dt))
+        else:
+            x = x + accel2 / 2 * ((step - step2) * dt) ** 2 - accel2/2 * ((step2-step1)*dt)**2
+            ori = np.arctan2(-(v-accel*(step-step1)*dt),accel2 * ((step-step2)*dt) - accel2 * ((step2-step1)*dt))
 
-    if step>=10 and step <= 45:
-        x = 151 + v* (step-10)*dt - 0.5*2*(step-10)*dt*(step-10)*dt 
-        y = 508.355
-        ori = 0
-
-    if step > 45 and step <= 230:
-        x = 200 
-        y = 508.355
-        ori = 0
-    if step>230 and step<300:
-        x = 200 + (step-230) * dt * v2 
-        y = 508.355
-        ori = 0
-    if step>300:
-        x = 200 + 70 * dt * v2 
-        y = 508.355
-        ori = 0
+            # if step>=0 and step < 10:
+    #     x = init_x + v * step * dt
+    #     y = 508.355
+    #     ori = 0
+    #
+    # if step>=10 and step <= 45:
+    #     x = 151 + v* (step-10)*dt - 0.5*2*(step-10)*dt*(step-10)*dt
+    #     y = 508.355
+    #     ori = 0
+    #
+    # if step > 45 and step <= 230:
+    #     x = 200
+    #     y = 508.355
+    #     ori = 0
+    # if step>230 and step<300:
+    #     x = 200 + (step-230) * dt * v2
+    #     y = 508.355
+    #     ori = 0
+    # if step>300:
+    #     x = 200 + 70 * dt * v2
+    #     y = 508.355
+    #     ori = 0
     ###Change_end
 
 

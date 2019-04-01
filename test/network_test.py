@@ -1,4 +1,4 @@
-from var_dict import *
+from pathConfig import *
 from sumo_roadnet import RoadConverter
 import subprocess
 from threading import Thread

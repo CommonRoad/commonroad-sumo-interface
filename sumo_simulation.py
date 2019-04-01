@@ -14,7 +14,7 @@ from commonroad.geometry.shape import Rectangle
 from commonroad.prediction.prediction import TrajectoryPrediction
 from sumo_roadnet import RoadConverter
 from sumo_simulation_helper import *
-from var_dict import SUMO_BINARY, SUMO_GUI_BINARY
+from pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
 import params
 
 from sumo_simulation_helper import initialize_id_dicts

@@ -36,29 +36,26 @@ in order obtain a continuous transition. This is achieved by the third order pol
 where the constant $c$ is chosen to normalize the overall distance, i.e such that:
 \[ \int_{x_0}^{x_e} s(x_e)d x = D .\]
 
-In the discretized representation with a duration of
-\[ n = \texttt{gLaneChangeDuration} \]
-time steps. Let us write the explicit normalized version of the stated problem. 
-There are $n$ steps; during step $k$, the lateral distance we want to travel is:
-\[ d_n(k) = D\cdot \frac{k^2(n+1-k)^2}{S_n} \]
-where:
+Let us write the discretized representation with a duration of $ n = \texttt{gLaneChangeDuration} $ time steps. At the $k$th time step, the lateral distance we want to travel is
+\[ d(k) = D\cdot \frac{k^2(n+1-k)^2}{S_n} \]
+where
 \begin{align*}
   S_n &= \sum_{k=1}^{n}k^2(n+1-k)^2 \\
-  &= \frac{n\left(n+1\right)\left(n^3 + 4n^2 + 6n + 4 \right)}{30} 
+  &= \frac{n\left(n+1\right)\left(n^3 + 4n^2 + 6n + 4 \right)}{30}.
 \end{align*}
 
-For comparison, the current SUMO implementation computes $d_n(k)$ as follows:
-\[ d_n(k) = \frac{D}{n} \]
+For comparison, the current SUMO implementation computes $d(k)$ as follows:
+\[ d(k) = \frac{D}{n} \]
 
 \begin{frame}{} 
   \begin{figure}
     \centering
     \subfloat[]{%
-    	\includegraphics[height=4.5cm]{images/orig}%
+    	\includegraphics[height=4cm]{images/orig}%
     }
     \hfill
 	 \subfloat[]{%
-    	\includegraphics[height=4.5cm]{images/cont10}%
+    	\includegraphics[height=4cm]{images/cont10}%
 	 }
     \caption{Continuous lane change compared to previous implementation in SUMO}
   \end{figure}
@@ -67,12 +64,12 @@ For comparison, the current SUMO implementation computes $d_n(k)$ as follows:
 \subsection{Implementation}
 
 The distance $D$ between the center lines of two lane is known, as well as the global 
-$n$ variable, therefore we can precompute the interval splits $d_n(k)$ for 
+$n$ variable, therefore we can precompute the interval splits $d(k)$ for 
 $k=\{1,2,\dots n\}$. At every time step, we keep track of the current step $k$, 
 as the lane change procedure goes on.
 
 In the base case where there is no lateral speed constraint, calling the function
-\texttt{computeSpeedLat} will return $d_n(k)$ and increment the current step
+\texttt{computeSpeedLat} will return $d(k)$ and increment the current step
 $ k\rightarrow k+1$ accordingly.
 
 If the vehicle has a lateral speed limit
@@ -80,10 +77,10 @@ If the vehicle has a lateral speed limit
 we know that, during a given time step, the maximum lateral distance that the vehicle
 can undergo is $d_v = l\cdot \Delta t$. In this case, 
 the function \texttt{computeSpeedLat} should return the relative lateral distance
-\[ d_s = \min(d_v, d_n(k) + d_n(k+1)) \]
+\[ d_s = \min(d_v, d(k) + d(k+1)) \]
 and update the step $k$ accordingly. That is, if the overall lane completion change
 went past the $k$th mark, then increment $k\rightarrow k+1$. Otherwise, if we are still in 
-the $k$th step (possibly because $d_n(k)$ is much larger than $d_v$), then 
+the $k$th step (possibly because $d(k)$ is much larger than $d_v$), then 
 $k$ is kept the same.
 
 

@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from sumo_roadnet import RoadConverter
-from var_dict import *
+from pathConfig import *
 
 net_file = os.path.join(PROJECT_DIR, '/home/stefanie/PycharmProjects/CoInCiDE/sumo-interface/scenarios'
                                      '/sumolympics/sumolympics.net.xml')
