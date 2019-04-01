@@ -1,0 +1,639 @@
+<routes>
+        <vType id="typeWE" accel="4.0" decel="4.5" sigma="0.5" length="5" minGap="2.5" maxSpeed="16.67" guiShape="passenger" lcStrategic="2.0"/>
+        <vType id="typeNS" accel="4.0" decel="4.5" sigma="0.5" length="5.5" minGap="3" maxSpeed="25" guiShape="bus" lcStrategic="2.0"/>
+        <vType id="typeEgo" accel="0.0" decel="0.0" sigma="0.0" length="5.5" minGap="2" maxSpeed="0" guiShape="bus/flexible"/>
+        <route id="3000" edges="51o 1i 2o 52i" />
+        <route id="2000" edges="52o 2i 1o 51i" />
+        <route id="1000" edges="4i 3o 53i" />
+        <route id="4000" edges="53o 3i 4o 54i" />
+        <route id="5000" edges="51o 1i 3o 53i" />
+<vehicle id="ego10" type="typeEgo" route="5000" depart="0" color="1,1,0" />
+    <vehicle id="20001" type="typeWE" route="1000" depart="0" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="10002" type="typeNS" route="1000" depart="0" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="40003" type="typeNS" route="1000" depart="0" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="50004" type="typeWE" route="1000" depart="0" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="10005" type="typeNS" route="1000" depart="1" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="40006" type="typeNS" route="1000" depart="1" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="50007" type="typeWE" route="1000" depart="1" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="30008" type="typeWE" route="1000" depart="2" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="10009" type="typeNS" route="1000" depart="2" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400010" type="typeNS" route="1000" depart="2" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500011" type="typeWE" route="1000" depart="2" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200012" type="typeWE" route="1000" depart="3" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100013" type="typeNS" route="1000" depart="3" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="500014" type="typeWE" route="1000" depart="3" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100015" type="typeNS" route="1000" depart="4" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400016" type="typeNS" route="1000" depart="4" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="300017" type="typeWE" route="1000" depart="5" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200018" type="typeWE" route="1000" depart="5" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100019" type="typeNS" route="1000" depart="5" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="500020" type="typeWE" route="1000" depart="5" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100021" type="typeNS" route="1000" depart="6" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="500022" type="typeWE" route="1000" depart="6" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="500023" type="typeWE" route="1000" depart="7" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200024" type="typeWE" route="1000" depart="8" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100025" type="typeNS" route="1000" depart="8" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400026" type="typeNS" route="1000" depart="8" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500027" type="typeWE" route="1000" depart="8" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300028" type="typeWE" route="1000" depart="9" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200029" type="typeWE" route="1000" depart="9" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100030" type="typeNS" route="1000" depart="9" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400031" type="typeNS" route="1000" depart="9" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500032" type="typeWE" route="1000" depart="9" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300033" type="typeWE" route="1000" depart="10" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200034" type="typeWE" route="1000" depart="10" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100035" type="typeNS" route="1000" depart="10" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="500036" type="typeWE" route="1000" depart="10" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200037" type="typeWE" route="1000" depart="11" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400038" type="typeNS" route="1000" depart="11" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500039" type="typeWE" route="1000" depart="11" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100040" type="typeNS" route="1000" depart="12" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400041" type="typeNS" route="1000" depart="12" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500042" type="typeWE" route="1000" depart="12" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200043" type="typeWE" route="1000" depart="13" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100044" type="typeNS" route="1000" depart="13" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400045" type="typeNS" route="1000" depart="13" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500046" type="typeWE" route="1000" depart="13" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300047" type="typeWE" route="1000" depart="14" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400048" type="typeNS" route="1000" depart="14" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500049" type="typeWE" route="1000" depart="14" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300050" type="typeWE" route="1000" depart="15" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100051" type="typeNS" route="1000" depart="15" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400052" type="typeNS" route="1000" depart="15" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500053" type="typeWE" route="1000" depart="15" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200054" type="typeWE" route="1000" depart="16" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100055" type="typeNS" route="1000" depart="16" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="500056" type="typeWE" route="1000" depart="16" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300057" type="typeWE" route="1000" depart="17" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100058" type="typeNS" route="1000" depart="17" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400059" type="typeNS" route="1000" depart="17" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500060" type="typeWE" route="1000" depart="17" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300061" type="typeWE" route="1000" depart="18" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400062" type="typeNS" route="1000" depart="18" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500063" type="typeWE" route="1000" depart="18" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300064" type="typeWE" route="1000" depart="19" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100065" type="typeNS" route="1000" depart="19" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="500066" type="typeWE" route="1000" depart="19" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300067" type="typeWE" route="1000" depart="20" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400068" type="typeNS" route="1000" depart="20" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500069" type="typeWE" route="1000" depart="20" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200070" type="typeWE" route="1000" depart="21" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100071" type="typeNS" route="1000" depart="21" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400072" type="typeNS" route="1000" depart="21" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="200073" type="typeWE" route="1000" depart="22" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100074" type="typeNS" route="1000" depart="22" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400075" type="typeNS" route="1000" depart="22" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="200076" type="typeWE" route="1000" depart="23" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400077" type="typeNS" route="1000" depart="23" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500078" type="typeWE" route="1000" depart="23" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400079" type="typeNS" route="1000" depart="24" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500080" type="typeWE" route="1000" depart="24" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300081" type="typeWE" route="1000" depart="25" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200082" type="typeWE" route="1000" depart="25" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="500083" type="typeWE" route="1000" depart="25" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300084" type="typeWE" route="1000" depart="26" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200085" type="typeWE" route="1000" depart="26" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="500086" type="typeWE" route="1000" depart="26" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200087" type="typeWE" route="1000" depart="27" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400088" type="typeNS" route="1000" depart="27" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500089" type="typeWE" route="1000" depart="27" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100090" type="typeNS" route="1000" depart="28" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="500091" type="typeWE" route="1000" depart="28" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300092" type="typeWE" route="1000" depart="29" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="400093" type="typeNS" route="1000" depart="29" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500094" type="typeWE" route="1000" depart="29" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="100095" type="typeNS" route="1000" depart="30" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="400096" type="typeNS" route="1000" depart="30" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="500097" type="typeWE" route="1000" depart="30" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="300098" type="typeWE" route="1000" depart="31" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="200099" type="typeWE" route="1000" depart="31" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000100" type="typeNS" route="1000" depart="31" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000101" type="typeNS" route="1000" depart="31" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000102" type="typeWE" route="1000" depart="31" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000103" type="typeWE" route="1000" depart="32" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000104" type="typeNS" route="1000" depart="32" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000105" type="typeWE" route="1000" depart="32" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000106" type="typeWE" route="1000" depart="33" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000107" type="typeWE" route="1000" depart="33" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000108" type="typeNS" route="1000" depart="33" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000109" type="typeWE" route="1000" depart="33" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000110" type="typeNS" route="1000" depart="34" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000111" type="typeNS" route="1000" depart="34" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000112" type="typeWE" route="1000" depart="34" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000113" type="typeWE" route="1000" depart="35" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000114" type="typeWE" route="1000" depart="35" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000115" type="typeNS" route="1000" depart="35" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000116" type="typeNS" route="1000" depart="35" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000117" type="typeWE" route="1000" depart="35" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000118" type="typeNS" route="1000" depart="36" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000119" type="typeWE" route="1000" depart="36" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000120" type="typeWE" route="1000" depart="37" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000121" type="typeNS" route="1000" depart="37" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000122" type="typeNS" route="1000" depart="37" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000123" type="typeWE" route="1000" depart="37" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000124" type="typeWE" route="1000" depart="38" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000125" type="typeNS" route="1000" depart="38" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000126" type="typeWE" route="1000" depart="38" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000127" type="typeNS" route="1000" depart="39" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000128" type="typeWE" route="1000" depart="39" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000129" type="typeNS" route="1000" depart="40" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000130" type="typeWE" route="1000" depart="40" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000131" type="typeWE" route="1000" depart="41" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000132" type="typeWE" route="1000" depart="41" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000133" type="typeNS" route="1000" depart="41" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000134" type="typeNS" route="1000" depart="41" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="3000135" type="typeWE" route="1000" depart="42" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000136" type="typeNS" route="1000" depart="42" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000137" type="typeNS" route="1000" depart="42" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="4000138" type="typeNS" route="1000" depart="43" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000139" type="typeWE" route="1000" depart="43" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000140" type="typeNS" route="1000" depart="44" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000141" type="typeNS" route="1000" depart="44" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000142" type="typeWE" route="1000" depart="44" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000143" type="typeNS" route="1000" depart="45" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="3000144" type="typeWE" route="1000" depart="46" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000145" type="typeWE" route="1000" depart="46" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000146" type="typeNS" route="1000" depart="46" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000147" type="typeNS" route="1000" depart="46" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000148" type="typeWE" route="1000" depart="46" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000149" type="typeWE" route="1000" depart="47" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000150" type="typeNS" route="1000" depart="47" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000151" type="typeNS" route="1000" depart="47" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000152" type="typeWE" route="1000" depart="47" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000153" type="typeNS" route="1000" depart="48" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000154" type="typeWE" route="1000" depart="48" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000155" type="typeWE" route="1000" depart="49" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000156" type="typeNS" route="1000" depart="49" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000157" type="typeNS" route="1000" depart="49" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000158" type="typeWE" route="1000" depart="49" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000159" type="typeWE" route="1000" depart="50" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000160" type="typeNS" route="1000" depart="50" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000161" type="typeNS" route="1000" depart="50" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="2000162" type="typeWE" route="1000" depart="51" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000163" type="typeNS" route="1000" depart="51" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000164" type="typeNS" route="1000" depart="51" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="1000165" type="typeNS" route="1000" depart="52" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000166" type="typeNS" route="1000" depart="52" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000167" type="typeWE" route="1000" depart="52" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000168" type="typeNS" route="1000" depart="53" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000169" type="typeWE" route="1000" depart="53" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000170" type="typeWE" route="1000" depart="54" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000171" type="typeWE" route="1000" depart="54" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000172" type="typeWE" route="1000" depart="55" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000173" type="typeWE" route="1000" depart="55" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000174" type="typeNS" route="1000" depart="55" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000175" type="typeNS" route="1000" depart="55" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000176" type="typeWE" route="1000" depart="55" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000177" type="typeWE" route="1000" depart="56" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000178" type="typeNS" route="1000" depart="56" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000179" type="typeWE" route="1000" depart="56" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000180" type="typeNS" route="1000" depart="57" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000181" type="typeNS" route="1000" depart="57" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000182" type="typeWE" route="1000" depart="57" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000183" type="typeWE" route="1000" depart="58" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000184" type="typeNS" route="1000" depart="58" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000185" type="typeWE" route="1000" depart="58" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000186" type="typeWE" route="1000" depart="59" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000187" type="typeNS" route="1000" depart="59" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000188" type="typeNS" route="1000" depart="59" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000189" type="typeWE" route="1000" depart="59" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000190" type="typeNS" route="1000" depart="60" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000191" type="typeWE" route="1000" depart="60" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000192" type="typeWE" route="1000" depart="61" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000193" type="typeWE" route="1000" depart="61" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000194" type="typeNS" route="1000" depart="61" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000195" type="typeWE" route="1000" depart="61" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000196" type="typeWE" route="1000" depart="62" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000197" type="typeNS" route="1000" depart="62" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000198" type="typeNS" route="1000" depart="62" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000199" type="typeWE" route="1000" depart="62" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000200" type="typeWE" route="1000" depart="63" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000201" type="typeNS" route="1000" depart="63" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000202" type="typeWE" route="1000" depart="64" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000203" type="typeWE" route="1000" depart="65" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000204" type="typeWE" route="1000" depart="65" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000205" type="typeWE" route="1000" depart="66" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000206" type="typeNS" route="1000" depart="66" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000207" type="typeWE" route="1000" depart="66" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000208" type="typeWE" route="1000" depart="67" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000209" type="typeNS" route="1000" depart="67" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000210" type="typeWE" route="1000" depart="67" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000211" type="typeWE" route="1000" depart="68" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000212" type="typeNS" route="1000" depart="68" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000213" type="typeNS" route="1000" depart="68" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000214" type="typeWE" route="1000" depart="68" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000215" type="typeNS" route="1000" depart="69" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000216" type="typeNS" route="1000" depart="69" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000217" type="typeWE" route="1000" depart="69" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000218" type="typeNS" route="1000" depart="70" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="3000219" type="typeWE" route="1000" depart="71" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000220" type="typeNS" route="1000" depart="71" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000221" type="typeNS" route="1000" depart="71" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000222" type="typeWE" route="1000" depart="71" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000223" type="typeWE" route="1000" depart="72" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000224" type="typeNS" route="1000" depart="72" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000225" type="typeWE" route="1000" depart="72" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000226" type="typeWE" route="1000" depart="73" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000227" type="typeNS" route="1000" depart="73" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="4000228" type="typeNS" route="1000" depart="74" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000229" type="typeWE" route="1000" depart="74" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000230" type="typeWE" route="1000" depart="75" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000231" type="typeNS" route="1000" depart="75" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000232" type="typeNS" route="1000" depart="75" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000233" type="typeWE" route="1000" depart="75" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000234" type="typeWE" route="1000" depart="76" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000235" type="typeNS" route="1000" depart="76" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000236" type="typeNS" route="1000" depart="76" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000237" type="typeWE" route="1000" depart="76" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000238" type="typeWE" route="1000" depart="77" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000239" type="typeWE" route="1000" depart="77" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000240" type="typeNS" route="1000" depart="77" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000241" type="typeWE" route="1000" depart="77" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000242" type="typeNS" route="1000" depart="78" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000243" type="typeNS" route="1000" depart="78" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000244" type="typeWE" route="1000" depart="78" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000245" type="typeWE" route="1000" depart="79" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000246" type="typeWE" route="1000" depart="79" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000247" type="typeNS" route="1000" depart="79" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000248" type="typeNS" route="1000" depart="79" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000249" type="typeWE" route="1000" depart="79" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000250" type="typeWE" route="1000" depart="80" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000251" type="typeNS" route="1000" depart="80" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000252" type="typeWE" route="1000" depart="80" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000253" type="typeWE" route="1000" depart="81" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000254" type="typeWE" route="1000" depart="81" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000255" type="typeNS" route="1000" depart="81" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000256" type="typeNS" route="1000" depart="81" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000257" type="typeWE" route="1000" depart="81" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000258" type="typeNS" route="1000" depart="82" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000259" type="typeWE" route="1000" depart="82" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000260" type="typeWE" route="1000" depart="83" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000261" type="typeWE" route="1000" depart="83" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000262" type="typeNS" route="1000" depart="83" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000263" type="typeWE" route="1000" depart="83" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000264" type="typeNS" route="1000" depart="84" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000265" type="typeNS" route="1000" depart="84" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000266" type="typeWE" route="1000" depart="84" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000267" type="typeWE" route="1000" depart="85" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000268" type="typeNS" route="1000" depart="85" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000269" type="typeNS" route="1000" depart="85" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000270" type="typeWE" route="1000" depart="85" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000271" type="typeWE" route="1000" depart="86" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000272" type="typeWE" route="1000" depart="86" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000273" type="typeNS" route="1000" depart="86" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000274" type="typeWE" route="1000" depart="86" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000275" type="typeWE" route="1000" depart="87" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000276" type="typeWE" route="1000" depart="87" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000277" type="typeNS" route="1000" depart="87" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000278" type="typeWE" route="1000" depart="87" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000279" type="typeNS" route="1000" depart="88" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000280" type="typeWE" route="1000" depart="88" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000281" type="typeNS" route="1000" depart="89" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000282" type="typeWE" route="1000" depart="89" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000283" type="typeNS" route="1000" depart="90" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000284" type="typeNS" route="1000" depart="90" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000285" type="typeWE" route="1000" depart="90" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000286" type="typeNS" route="1000" depart="91" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000287" type="typeNS" route="1000" depart="91" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000288" type="typeWE" route="1000" depart="91" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000289" type="typeWE" route="1000" depart="92" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000290" type="typeWE" route="1000" depart="92" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000291" type="typeNS" route="1000" depart="92" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000292" type="typeNS" route="1000" depart="92" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000293" type="typeWE" route="1000" depart="92" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000294" type="typeWE" route="1000" depart="93" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000295" type="typeWE" route="1000" depart="93" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000296" type="typeNS" route="1000" depart="93" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000297" type="typeWE" route="1000" depart="93" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000298" type="typeNS" route="1000" depart="94" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000299" type="typeNS" route="1000" depart="94" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000300" type="typeWE" route="1000" depart="94" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000301" type="typeWE" route="1000" depart="95" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000302" type="typeWE" route="1000" depart="96" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000303" type="typeWE" route="1000" depart="96" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000304" type="typeNS" route="1000" depart="96" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000305" type="typeNS" route="1000" depart="96" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000306" type="typeWE" route="1000" depart="96" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000307" type="typeWE" route="1000" depart="97" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000308" type="typeNS" route="1000" depart="97" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000309" type="typeWE" route="1000" depart="97" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000310" type="typeWE" route="1000" depart="98" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000311" type="typeWE" route="1000" depart="98" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000312" type="typeNS" route="1000" depart="98" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000313" type="typeNS" route="1000" depart="98" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000314" type="typeWE" route="1000" depart="98" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000315" type="typeWE" route="1000" depart="99" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000316" type="typeNS" route="1000" depart="99" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000317" type="typeNS" route="1000" depart="99" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000318" type="typeWE" route="1000" depart="99" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000319" type="typeWE" route="1000" depart="100" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000320" type="typeNS" route="1000" depart="100" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000321" type="typeNS" route="1000" depart="100" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000322" type="typeWE" route="1000" depart="100" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000323" type="typeWE" route="1000" depart="101" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000324" type="typeNS" route="1000" depart="101" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000325" type="typeNS" route="1000" depart="101" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000326" type="typeWE" route="1000" depart="101" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000327" type="typeWE" route="1000" depart="102" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000328" type="typeWE" route="1000" depart="102" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000329" type="typeNS" route="1000" depart="102" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000330" type="typeWE" route="1000" depart="102" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000331" type="typeWE" route="1000" depart="103" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000332" type="typeNS" route="1000" depart="103" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000333" type="typeNS" route="1000" depart="103" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000334" type="typeWE" route="1000" depart="103" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000335" type="typeWE" route="1000" depart="104" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000336" type="typeNS" route="1000" depart="104" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000337" type="typeWE" route="1000" depart="104" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000338" type="typeNS" route="1000" depart="105" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000339" type="typeNS" route="1000" depart="105" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000340" type="typeWE" route="1000" depart="105" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000341" type="typeWE" route="1000" depart="106" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000342" type="typeNS" route="1000" depart="106" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000343" type="typeNS" route="1000" depart="106" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000344" type="typeWE" route="1000" depart="106" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000345" type="typeWE" route="1000" depart="107" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000346" type="typeNS" route="1000" depart="107" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000347" type="typeWE" route="1000" depart="107" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000348" type="typeNS" route="1000" depart="108" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000349" type="typeNS" route="1000" depart="108" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000350" type="typeWE" route="1000" depart="108" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000351" type="typeNS" route="1000" depart="109" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000352" type="typeNS" route="1000" depart="109" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000353" type="typeWE" route="1000" depart="109" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000354" type="typeNS" route="1000" depart="110" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000355" type="typeNS" route="1000" depart="110" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000356" type="typeWE" route="1000" depart="110" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000357" type="typeWE" route="1000" depart="111" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000358" type="typeNS" route="1000" depart="111" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000359" type="typeWE" route="1000" depart="111" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000360" type="typeWE" route="1000" depart="112" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000361" type="typeNS" route="1000" depart="112" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000362" type="typeNS" route="1000" depart="112" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000363" type="typeWE" route="1000" depart="112" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000364" type="typeWE" route="1000" depart="113" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000365" type="typeNS" route="1000" depart="113" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000366" type="typeWE" route="1000" depart="113" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000367" type="typeWE" route="1000" depart="114" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000368" type="typeWE" route="1000" depart="114" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000369" type="typeNS" route="1000" depart="115" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000370" type="typeNS" route="1000" depart="115" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000371" type="typeWE" route="1000" depart="115" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000372" type="typeWE" route="1000" depart="116" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000373" type="typeNS" route="1000" depart="116" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000374" type="typeWE" route="1000" depart="116" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000375" type="typeWE" route="1000" depart="117" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000376" type="typeWE" route="1000" depart="117" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000377" type="typeNS" route="1000" depart="117" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000378" type="typeWE" route="1000" depart="117" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000379" type="typeWE" route="1000" depart="118" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000380" type="typeNS" route="1000" depart="118" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000381" type="typeNS" route="1000" depart="118" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000382" type="typeWE" route="1000" depart="118" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000383" type="typeNS" route="1000" depart="119" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000384" type="typeNS" route="1000" depart="119" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="3000385" type="typeWE" route="1000" depart="120" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000386" type="typeNS" route="1000" depart="120" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000387" type="typeNS" route="1000" depart="120" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000388" type="typeWE" route="1000" depart="120" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000389" type="typeWE" route="1000" depart="121" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000390" type="typeNS" route="1000" depart="121" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000391" type="typeWE" route="1000" depart="121" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000392" type="typeWE" route="1000" depart="122" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000393" type="typeNS" route="1000" depart="122" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000394" type="typeNS" route="1000" depart="122" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000395" type="typeWE" route="1000" depart="122" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000396" type="typeNS" route="1000" depart="123" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000397" type="typeNS" route="1000" depart="123" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000398" type="typeWE" route="1000" depart="123" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000399" type="typeWE" route="1000" depart="124" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000400" type="typeWE" route="1000" depart="124" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000401" type="typeNS" route="1000" depart="124" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000402" type="typeNS" route="1000" depart="124" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000403" type="typeWE" route="1000" depart="124" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000404" type="typeWE" route="1000" depart="125" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000405" type="typeNS" route="1000" depart="125" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000406" type="typeNS" route="1000" depart="125" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000407" type="typeWE" route="1000" depart="125" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000408" type="typeNS" route="1000" depart="126" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000409" type="typeNS" route="1000" depart="126" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000410" type="typeWE" route="1000" depart="126" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000411" type="typeWE" route="1000" depart="127" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000412" type="typeWE" route="1000" depart="127" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000413" type="typeNS" route="1000" depart="127" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000414" type="typeNS" route="1000" depart="127" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000415" type="typeWE" route="1000" depart="127" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000416" type="typeNS" route="1000" depart="128" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000417" type="typeWE" route="1000" depart="128" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000418" type="typeNS" route="1000" depart="129" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000419" type="typeNS" route="1000" depart="129" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000420" type="typeWE" route="1000" depart="129" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000421" type="typeWE" route="1000" depart="130" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000422" type="typeWE" route="1000" depart="130" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000423" type="typeNS" route="1000" depart="130" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000424" type="typeWE" route="1000" depart="130" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000425" type="typeWE" route="1000" depart="131" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000426" type="typeNS" route="1000" depart="131" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000427" type="typeWE" route="1000" depart="131" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000428" type="typeWE" route="1000" depart="132" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000429" type="typeNS" route="1000" depart="132" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000430" type="typeWE" route="1000" depart="132" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000431" type="typeNS" route="1000" depart="133" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000432" type="typeNS" route="1000" depart="133" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000433" type="typeWE" route="1000" depart="133" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000434" type="typeNS" route="1000" depart="134" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000435" type="typeWE" route="1000" depart="134" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000436" type="typeNS" route="1000" depart="135" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000437" type="typeWE" route="1000" depart="135" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000438" type="typeWE" route="1000" depart="136" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000439" type="typeNS" route="1000" depart="136" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000440" type="typeNS" route="1000" depart="136" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000441" type="typeWE" route="1000" depart="136" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000442" type="typeNS" route="1000" depart="137" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000443" type="typeNS" route="1000" depart="137" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000444" type="typeWE" route="1000" depart="137" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000445" type="typeWE" route="1000" depart="138" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000446" type="typeWE" route="1000" depart="138" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000447" type="typeNS" route="1000" depart="139" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000448" type="typeWE" route="1000" depart="139" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000449" type="typeNS" route="1000" depart="140" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000450" type="typeWE" route="1000" depart="140" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000451" type="typeWE" route="1000" depart="141" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000452" type="typeNS" route="1000" depart="141" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000453" type="typeNS" route="1000" depart="141" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000454" type="typeWE" route="1000" depart="141" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000455" type="typeNS" route="1000" depart="142" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000456" type="typeWE" route="1000" depart="142" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000457" type="typeWE" route="1000" depart="143" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000458" type="typeWE" route="1000" depart="143" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000459" type="typeNS" route="1000" depart="143" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000460" type="typeNS" route="1000" depart="143" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000461" type="typeWE" route="1000" depart="143" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000462" type="typeWE" route="1000" depart="144" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000463" type="typeNS" route="1000" depart="144" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="1000464" type="typeNS" route="1000" depart="145" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000465" type="typeNS" route="1000" depart="145" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000466" type="typeWE" route="1000" depart="145" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000467" type="typeNS" route="1000" depart="146" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000468" type="typeWE" route="1000" depart="146" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000469" type="typeWE" route="1000" depart="147" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000470" type="typeNS" route="1000" depart="147" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000471" type="typeNS" route="1000" depart="147" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000472" type="typeWE" route="1000" depart="147" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000473" type="typeNS" route="1000" depart="148" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000474" type="typeNS" route="1000" depart="148" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000475" type="typeWE" route="1000" depart="148" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000476" type="typeNS" route="1000" depart="149" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000477" type="typeNS" route="1000" depart="149" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000478" type="typeWE" route="1000" depart="149" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000479" type="typeWE" route="1000" depart="150" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000480" type="typeNS" route="1000" depart="150" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000481" type="typeNS" route="1000" depart="150" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="1000482" type="typeNS" route="1000" depart="151" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000483" type="typeNS" route="1000" depart="151" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000484" type="typeWE" route="1000" depart="151" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000485" type="typeNS" route="1000" depart="152" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000486" type="typeWE" route="1000" depart="152" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000487" type="typeWE" route="1000" depart="153" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000488" type="typeNS" route="1000" depart="153" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="2000489" type="typeWE" route="1000" depart="154" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000490" type="typeNS" route="1000" depart="154" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000491" type="typeNS" route="1000" depart="154" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000492" type="typeWE" route="1000" depart="154" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000493" type="typeWE" route="1000" depart="155" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000494" type="typeNS" route="1000" depart="155" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000495" type="typeWE" route="1000" depart="155" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000496" type="typeWE" route="1000" depart="156" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000497" type="typeNS" route="1000" depart="156" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000498" type="typeWE" route="1000" depart="156" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000499" type="typeNS" route="1000" depart="157" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000500" type="typeNS" route="1000" depart="157" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000501" type="typeWE" route="1000" depart="157" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000502" type="typeWE" route="1000" depart="158" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000503" type="typeWE" route="1000" depart="159" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000504" type="typeNS" route="1000" depart="159" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000505" type="typeWE" route="1000" depart="159" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000506" type="typeWE" route="1000" depart="160" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000507" type="typeWE" route="1000" depart="160" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000508" type="typeNS" route="1000" depart="160" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000509" type="typeWE" route="1000" depart="160" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000510" type="typeWE" route="1000" depart="161" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000511" type="typeNS" route="1000" depart="161" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000512" type="typeNS" route="1000" depart="161" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000513" type="typeWE" route="1000" depart="161" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000514" type="typeWE" route="1000" depart="162" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000515" type="typeNS" route="1000" depart="162" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000516" type="typeNS" route="1000" depart="162" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000517" type="typeWE" route="1000" depart="162" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000518" type="typeWE" route="1000" depart="163" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000519" type="typeNS" route="1000" depart="163" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000520" type="typeNS" route="1000" depart="163" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000521" type="typeWE" route="1000" depart="163" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000522" type="typeWE" route="1000" depart="164" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000523" type="typeWE" route="1000" depart="165" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000524" type="typeNS" route="1000" depart="165" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000525" type="typeNS" route="1000" depart="165" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000526" type="typeWE" route="1000" depart="165" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000527" type="typeWE" route="1000" depart="166" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000528" type="typeNS" route="1000" depart="166" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000529" type="typeNS" route="1000" depart="166" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000530" type="typeWE" route="1000" depart="166" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000531" type="typeNS" route="1000" depart="167" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000532" type="typeNS" route="1000" depart="167" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="3000533" type="typeWE" route="1000" depart="168" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000534" type="typeWE" route="1000" depart="168" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000535" type="typeWE" route="1000" depart="169" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000536" type="typeNS" route="1000" depart="169" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000537" type="typeNS" route="1000" depart="169" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000538" type="typeWE" route="1000" depart="169" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000539" type="typeWE" route="1000" depart="170" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000540" type="typeNS" route="1000" depart="170" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000541" type="typeNS" route="1000" depart="170" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="1000542" type="typeNS" route="1000" depart="171" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000543" type="typeNS" route="1000" depart="171" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000544" type="typeWE" route="1000" depart="171" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000545" type="typeWE" route="1000" depart="172" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000546" type="typeWE" route="1000" depart="172" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000547" type="typeWE" route="1000" depart="173" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000548" type="typeNS" route="1000" depart="173" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000549" type="typeNS" route="1000" depart="173" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000550" type="typeWE" route="1000" depart="173" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000551" type="typeNS" route="1000" depart="174" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000552" type="typeNS" route="1000" depart="174" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000553" type="typeWE" route="1000" depart="174" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000554" type="typeWE" route="1000" depart="175" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000555" type="typeNS" route="1000" depart="175" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000556" type="typeWE" route="1000" depart="175" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000557" type="typeWE" route="1000" depart="176" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000558" type="typeWE" route="1000" depart="176" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000559" type="typeNS" route="1000" depart="176" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="2000560" type="typeWE" route="1000" depart="177" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000561" type="typeNS" route="1000" depart="177" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000562" type="typeNS" route="1000" depart="177" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000563" type="typeWE" route="1000" depart="177" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000564" type="typeWE" route="1000" depart="178" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000565" type="typeNS" route="1000" depart="178" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000566" type="typeWE" route="1000" depart="178" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000567" type="typeWE" route="1000" depart="179" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000568" type="typeWE" route="1000" depart="179" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000569" type="typeNS" route="1000" depart="179" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000570" type="typeNS" route="1000" depart="179" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000571" type="typeWE" route="1000" depart="179" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000572" type="typeWE" route="1000" depart="180" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000573" type="typeNS" route="1000" depart="180" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000574" type="typeWE" route="1000" depart="180" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000575" type="typeNS" route="1000" depart="181" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000576" type="typeWE" route="1000" depart="181" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000577" type="typeNS" route="1000" depart="182" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000578" type="typeNS" route="1000" depart="182" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000579" type="typeWE" route="1000" depart="182" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000580" type="typeWE" route="1000" depart="183" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000581" type="typeNS" route="1000" depart="183" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000582" type="typeWE" route="1000" depart="183" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000583" type="typeWE" route="1000" depart="184" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000584" type="typeWE" route="1000" depart="185" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000585" type="typeWE" route="1000" depart="185" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000586" type="typeNS" route="1000" depart="185" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000587" type="typeNS" route="1000" depart="185" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000588" type="typeWE" route="1000" depart="185" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000589" type="typeWE" route="1000" depart="186" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000590" type="typeNS" route="1000" depart="186" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000591" type="typeNS" route="1000" depart="186" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000592" type="typeWE" route="1000" depart="186" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000593" type="typeWE" route="1000" depart="187" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000594" type="typeWE" route="1000" depart="188" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000595" type="typeNS" route="1000" depart="188" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000596" type="typeWE" route="1000" depart="188" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000597" type="typeWE" route="1000" depart="189" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000598" type="typeNS" route="1000" depart="189" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000599" type="typeWE" route="1000" depart="189" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000600" type="typeWE" route="1000" depart="190" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000601" type="typeWE" route="1000" depart="191" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000602" type="typeNS" route="1000" depart="191" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000603" type="typeNS" route="1000" depart="191" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000604" type="typeWE" route="1000" depart="191" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000605" type="typeWE" route="1000" depart="192" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000606" type="typeWE" route="1000" depart="193" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000607" type="typeWE" route="1000" depart="193" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000608" type="typeNS" route="1000" depart="193" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="3000609" type="typeWE" route="1000" depart="194" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000610" type="typeWE" route="1000" depart="194" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="5000611" type="typeWE" route="1000" depart="194" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000612" type="typeWE" route="1000" depart="195" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="4000613" type="typeNS" route="1000" depart="195" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000614" type="typeWE" route="1000" depart="195" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="3000615" type="typeWE" route="1000" depart="196" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000616" type="typeNS" route="1000" depart="196" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000617" type="typeNS" route="1000" depart="196" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000618" type="typeWE" route="1000" depart="196" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000619" type="typeNS" route="1000" depart="197" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000620" type="typeNS" route="1000" depart="197" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="5000621" type="typeWE" route="1000" depart="197" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000622" type="typeWE" route="1000" depart="198" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000623" type="typeNS" route="1000" depart="198" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="4000624" type="typeNS" route="1000" depart="198" departLane="free" lcStrategic="2.0" color="0,1,0"/>
+    <vehicle id="3000625" type="typeWE" route="1000" depart="199" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="2000626" type="typeWE" route="1000" depart="199" departLane="free" lcStrategic="2.0"/>
+    <vehicle id="1000627" type="typeNS" route="1000" depart="199" departLane="free" lcStrategic="2.0" color="1,0,0"/>
+    <vehicle id="5000628" type="typeWE" route="1000" depart="199" departLane="free" lcStrategic="2.0"/>
+</routes>
