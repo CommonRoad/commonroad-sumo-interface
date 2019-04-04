@@ -14,3 +14,6 @@ PROJECT_DIR = '/home/user/project/'
 
 # by default port 8873 is used, you can modify the port number
 TRACI_PORT = 8873
+
+# default files (no adaption required)
+DEFAULT_CFG_FILE = 'config/.sumo.cfg'

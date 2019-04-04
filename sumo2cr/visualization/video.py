@@ -1,0 +1,93 @@
+from commonroad.visualization.draw_dispatch_cr import draw_object
+from matplotlib import pyplot as plt, animation as manimation
+from params import draw_params_obstacle, draw_params_ego
+from pathConfig import FFMPEG_PATH
+import warnings
+import os
+import time
+from sumo2cr.interface.sumo_simulation import SumoSimulation
+
+def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scenario_name:str, out_folder:str=None):
+    """
+    record the simulated process according to the begin and end step
+
+    :param sumo_sim: the sumo simulation instance
+    :param video_start: starting step of the recorded video
+    :param video_stop: stopping step of the recorded video
+    :param scenario_name: name of the scenario where simulation happen
+    :param out_folder: folder for video output
+    :return:
+    """
+    if video_start < 1 or video_end > sumo_sim.current_time_step:
+        warnings.warn('<create_video>: Requesting time interval [{},{}] that has not been simulated yet. Choose from interval [1,{}]'
+                      .format(video_start,video_end,sumo_sim.current_time_step),stacklevel=2)
+        return
+
+    if out_folder is None:
+        out_folder = os.path.join(os.path.dirname(__file__), 'videos/')
+
+    timestamp = time.strftime("%Y-%m-%d-%H%M%S")
+    video_file_name = out_folder + str(scenario_name) +'_' + timestamp + '.mp4'
+
+    # Prerequisite: 'ffmpeg' must be installed and its path has to be written to FFMPEG_PATH in var_dict.py
+    chosen_sumo_delay = 100  # in ms take probably 100 ms in combi with 0.4, 250 steps good; departs: 0,5,10
+    frames_per_second = 1/(sumo_sim.dt)
+
+    plt.rcParams['animation.ffmpeg_path'] = FFMPEG_PATH
+    FFMpegWriter = manimation.writers['ffmpeg']
+    metadata = dict(title='Simulation Movie')
+    writer = FFMpegWriter(fps=frames_per_second, metadata=metadata)
+
+    fig = plt.figure(figsize=(25, 10))
+
+    with writer.saving(fig, video_file_name, 100):
+
+        for i in range (video_start, video_end):
+            # add time interval to params
+            draw_params_ego.update({'time_begin': i, 'time_end': video_end})
+            draw_params_obstacle.update({'time_begin': i, 'time_end': video_end+20})
+
+            print(i)
+            plt.cla()
+
+            draw_object(sumo_sim.commonroad_scenario_at_time_step(i), draw_params=draw_params_obstacle)
+            # draw ego vehicles
+            draw_object(sumo_sim.get_ego_obstacles(i), draw_params=draw_params_ego)
+
+            #add title and timestep to movie
+            plt.title("Scenario {}, t = {:.2f} s".format(scenario_name,float(i)*sumo_sim.dt), fontdict=None, loc='center', pad=None) #**kwargs)
+            plt.text(x=20, y=5, s="Current Time Step:"+str(i))
+            plt.gca().set_aspect('equal')
+
+            if (sumo_sim.conf.plot_auto == False):
+                plt.xlim(sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2) # 400,1100 // (490, 520) sumo paper vertical//(0, 400) paralle bremsen
+                plt.ylim(sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2)   # 440. 540   // (920, 1000) sumo paper vertical // (450, 550) bremsen
+            else:
+                plt.autoscale()
+            #only for paper
+            #plt.savefig(PROJECT_DIR+'/sumo-interface/videos/bremsen_lane_change/'+str(current_step)+'.svg')
+            writer.grab_frame()
+
+
+def create_plot(sumo_sim, scenario_name):
+    """
+    create a plot of the current simulation
+    :param sumo_sim: instance of simulation
+    :param scenario_name: name of the scenario where simulation happen
+
+    :return:
+    """
+    #plt.figure(figsize=(25, 10))
+    plt.title(str(scenario_name), fontdict=None, loc='center', pad=None) #**kwargs)
+    plt.text(x=20, y=5, s="Current Time Step:"+str(sumo_sim.current_time_step))
+    #draw_params = {'scenario': {'dynamic_obstacle': {'occupancy': {'draw_occupancies': 1}}}}
+    draw_params = {'scenario': {'static_obstacle':{'shape':{'circle':{'facecolor': '#3399ff', 'edgecolor': '#0066cc'}}}}}
+    draw_object(sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step,show_ego=True),
+                draw_params=draw_params)
+    if (sumo_sim.plot_auto == False):
+        plt.xlim(sumo_sim.plot_x1, sumo_sim.plot_x2) # 400,1100 // (490, 520) sumo paper vertical//(0, 400) paralle bremsen
+        plt.ylim(sumo_sim.plot_y1, sumo_sim.plot_y2)   # 440. 540   // (920, 1000) sumo paper vertical // (450, 550) bremsen
+    else:
+        plt.autoscale()
+    plt.gca().set_aspect('equal')
+    plt.show()# set fps

@@ -7,7 +7,7 @@
         <route id="1000" edges="4i 3o 53i" />
         <route id="4000" edges="53o 3i 4o 54i" />
         <route id="5000" edges="51o 1i 3o 53i" />
-<vehicle id="ego10" type="typeEgo" route="5000" depart="0" color="1,1,0" />
+<vehicle id="egoVehicle10" type="typeEgo" route="5000" depart="0" color="1,1,0" />
     <vehicle id="20001" type="typeWE" route="1000" depart="0" departLane="free" lcStrategic="2.0"/>
     <vehicle id="10002" type="typeNS" route="1000" depart="0" departLane="free" lcStrategic="2.0" color="1,0,0"/>
     <vehicle id="40003" type="typeNS" route="1000" depart="0" departLane="free" lcStrategic="2.0" color="0,1,0"/>

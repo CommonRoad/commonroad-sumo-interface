@@ -1,12 +1,13 @@
 from collections import defaultdict
 import logging
-import random
 
 import matplotlib.pyplot as plt
 
 from commonroad.scenario.lanelet import *
 from commonroad.visualization.draw_dispatch_cr import draw_object
-from sumo_simulation_helper import *
+from sumo2cr.maps.util import get_external_left_right_bounds, get_middle_left_right_bounds, calculate_angle, \
+    adjacents_on_same_edge
+from sumo2cr.interface.util import *
 import sumolib_net
 import params
 
@@ -296,9 +297,9 @@ class RoadConverter:
         for e in net.getEdges():
             for l in e.getLanes():
                 if e.isSpecial():
-                    self._create_cr_id('lane_special', l.getID())
+                    self._create_cr_id('laneSpecial', l.getID())
                 else:
-                    self._create_cr_id('lane_ext', l.getID())
+                    self._create_cr_id('laneExt', l.getID())
 
     def _create_cr_id(self, type, sumo_id):
         """
