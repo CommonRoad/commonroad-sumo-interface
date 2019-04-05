@@ -17,7 +17,7 @@ class RoadConverter:
 
     def __init__(self, sumo_net_file):
         self.lanelet_network = None
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(params.id_convention)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(params.ID_DICT)
 
         if not os.path.isfile(sumo_net_file):
             raise FileNotFoundError(sumo_net_file)

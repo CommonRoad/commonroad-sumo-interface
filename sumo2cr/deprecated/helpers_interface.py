@@ -72,7 +72,7 @@ def generate_routefile(num_timesteps, route_file):
         print("</routes>", file=routes)
 
 
-def simple_ego_trajectory(initial_state,dt):
+def dummy_planner(initial_state, dt):
     """ returns ego vehicle information for a simple straight trajectory for the scenario traci_tls """
     #init_x = 5
     #init_y = 508.355

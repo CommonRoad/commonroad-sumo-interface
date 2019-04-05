@@ -1,7 +1,7 @@
 
-ego_id_start = 'egoVehicle'
+EGO_ID_START = 'egoVehicle'
 
-id_convention={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
+ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
 
 # Minimum angle that is seen as 180°. Used in convert_lanelet_net to detect points on straight line at the end of
 # internal junctions. Due to very short road lanes (e.g. length = 0.1) and coordinate accuracy of only two digits

@@ -24,7 +24,10 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scena
         return
 
     if out_folder is None:
-        out_folder = os.path.join(os.path.dirname(__file__), 'videos/')
+        out_folder = os.path.join(os.path.dirname(__file__), '../..', 'videos/')
+
+    if not os.path.isdir(out_folder):
+        raise ValueError('out_folder {} does not exist.'.format(out_folder))
 
     timestamp = time.strftime("%Y-%m-%d-%H%M%S")
     video_file_name = out_folder + str(scenario_name) +'_' + timestamp + '.mp4'
@@ -38,8 +41,8 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scena
     metadata = dict(title='Simulation Movie')
     writer = FFMpegWriter(fps=frames_per_second, metadata=metadata)
 
-    fig = plt.figure(figsize=(25, 10))
-
+    fig = plt.figure(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
+    plt.ioff()
     with writer.saving(fig, video_file_name, 100):
 
         for i in range (video_start, video_end):
@@ -52,7 +55,8 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scena
 
             draw_object(sumo_sim.commonroad_scenario_at_time_step(i), draw_params=draw_params_obstacle)
             # draw ego vehicles
-            draw_object(sumo_sim.get_ego_obstacles(i), draw_params=draw_params_ego)
+            ego_veh = sumo_sim.get_ego_obstacles(i)
+            draw_object(ego_veh, draw_params=draw_params_ego)
 
             #add title and timestep to movie
             plt.title("Scenario {}, t = {:.2f} s".format(scenario_name,float(i)*sumo_sim.dt), fontdict=None, loc='center', pad=None) #**kwargs)
@@ -66,6 +70,7 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scena
                 plt.autoscale()
             #only for paper
             #plt.savefig(PROJECT_DIR+'/sumo-interface/videos/bremsen_lane_change/'+str(current_step)+'.svg')
+            plt.draw()
             writer.grab_frame()
 
 

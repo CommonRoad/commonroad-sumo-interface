@@ -61,7 +61,7 @@ sumo_sim.initialize()#commonroad_lanelet_network=lanelet_network)
 isrunning = True
 while isrunning:
     choice = input("Run next simulation step(y)? Show scenario(d)? Net Only (r)? Video? (v) Stop simulation?(x)")
-    sumo_sim.next_steps()
+    sumo_sim.simulate_step()
     sumo_sim.commonroad_scenario_at_time_step(sumo_sim._current_time_step)
     if choice == 'y':
         number = input("What number of time steps? [1]")
@@ -76,11 +76,11 @@ while isrunning:
             # if you want e.g. to control the traffic light you can send additional TraCI commands
             # control_traffic_light('0')
             current_step = sumo_sim.current_time_step()
-            ego_trajectories = simple_ego_trajectory(sumo_sim, current_step)
+            ego_trajectories = dummy_planner(sumo_sim, current_step)
             # cr_scenario = sumo_sim.next_step()
             sumo_sim.forward_ego_vehicles(ego_trajectories)
             cr_scenario = sumo_sim.commonroad_scenario_at_time_step(sumo_sim._current_time_step) ##Andong: update the scenario according to sumo
-            sumo_sim.next_steps() ##update in sumo, current timestep +1
+            sumo_sim.simulate_step() ##update in sumo, current timestep +1
 
     elif choice == 'd':
         print(sumo_sim._current_time_step)
@@ -120,7 +120,7 @@ while isrunning:
 
             for i in range(video_steps):
                 print(sumo_sim._current_time_step)
-                sumo_sim.next_steps()
+                sumo_sim.simulate_step()
                 #control_traffic_light('0')
                 current_step = sumo_sim.current_time_step() ###Andong: changed from sumo_sim.get_step()
                 #ego_trajectories = simple_ego_trajectory(sumo_sim, current_step)

@@ -81,13 +81,13 @@
         <lane id=":1_0_0" index="0" speed="15.28" length="0.10" shape="10.00,511.65 10.00,511.65"/>
     </edge>
     <edge id=":1_1" function="internal">
-        <lane id=":1_1_0" index="0" speed="15.28" length="3.21" width="5.40" shape="10.00,511.65 8.35,510.55 7.80,509.45"/>
+        <lane id=":1_1_0" index="0" speed="15.28" length="3.21" shape="10.00,511.65 8.35,510.55 7.80,509.45"/>
     </edge>
     <edge id=":1_4" function="internal">
-        <lane id=":1_4_0" index="0" speed="15.28" length="3.21" width="5.40" shape="7.80,509.45 8.35,508.35 10.00,507.25"/>
+        <lane id=":1_4_0" index="0" speed="15.28" length="3.21" shape="7.80,509.45 8.35,508.35 10.00,507.25"/>
     </edge>
     <edge id=":1_2" function="internal">
-        <lane id=":1_2_0" index="0" speed="15.28" length="1.10" width="5.40" shape="10.00,508.35 10.00,507.25"/>
+        <lane id=":1_2_0" index="0" speed="15.28" length="1.10" shape="10.00,508.35 10.00,507.25"/>
     </edge>
     <edge id=":1_3" function="internal">
         <lane id=":1_3_0" index="0" speed="15.28" length="2.41" shape="10.00,508.35 11.24,509.18 11.65,510.00"/>
@@ -165,7 +165,7 @@
     </edge>
 
     <edge id="1i" from="1" to="0" priority="78">
-        <lane id="1i_0" index="0" speed="19.44" length="488.65" width="5.40" shape="10.00,507.25 498.65,507.25"/>
+        <lane id="1i_0" index="0" speed="19.44" length="488.65" shape="10.00,507.25 498.65,507.25"/>
     </edge>
     <edge id="1o" from="0" to="1" priority="46">
         <lane id="1o_0" index="0" speed="11.11" length="488.65" shape="498.65,511.65 10.00,511.65"/>
