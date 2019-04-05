@@ -31,15 +31,14 @@ while isrunning:
             simulation_steps = conf.simulation_steps
         
         for i in range(simulation_steps):
-            egos = sumo_sim.ego_vehicles
+            ego_vehicles = sumo_sim.ego_vehicles
             cr_scenario = sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step)
             if not dummy_mode:
                 # plan trajectories for ego vehicles
-                for id, ego_vehicle in egos.items():
+                for id, ego_vehicle in ego_vehicles.items():
                     current_state = ego_vehicle.current_state
                     ego_trajectory = dummy_planner(current_state, sumo_sim.dt) # works only for traci_tls scenario
                     ego_vehicle.add_planned_trajectory(ego_trajectory)
-                sumo_sim.forward_ego_vehicles(egos)
 
             sumo_sim.simulate_step()
             

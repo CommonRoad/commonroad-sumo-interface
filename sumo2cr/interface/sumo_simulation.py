@@ -15,7 +15,7 @@ from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
 import params
-from sumo2cr.config.default import SumoCommonRoadConfig
+from config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type
 
@@ -136,9 +136,14 @@ class SumoSimulation:
 
     def simulate_step(self):
         """ execute next simulation step in SUMO"""
+        if not self._dummy_ego_simulation and len(self.ego_vehicles)>0:
+            self.forward_ego_vehicles(self.ego_vehicles)
+
+        # simulate sumo scenario
         for i in range(self.delta_steps):
             traci.simulationStep()
 
+        # get updated obstacles
         self._current_time_step += 1
         self._get_sumo_update()
 

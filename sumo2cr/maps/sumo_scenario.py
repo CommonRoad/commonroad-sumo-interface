@@ -12,7 +12,7 @@ from commonroad.scenario.trajectory import State
 from commonroad.common.util import Interval
 from commonroad.common.file_reader import CommonRoadFileReader
 
-from sumo2cr.config.default import SumoCommonRoadConfig as conf
+from config.default import SumoCommonRoadConfig as conf
 
 if 'SUMO_HOME' in os.environ:
     tools = os.path.join(os.environ['SUMO_HOME'], 'tools')

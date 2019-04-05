@@ -9,9 +9,6 @@ SUMO_BINARY = '/home/user/sumo/bin/sumo'
 
 FFMPEG_PATH = '/usr/bin/ffmpeg'
 
-# set your project directory to the directory where this project as well as the commonroad root repository is located
-PROJECT_DIR = '/home/user/project/'
-
 # by default port 8873 is used, you can modify the port number
 TRACI_PORT = 8873
 
