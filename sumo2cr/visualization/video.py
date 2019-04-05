@@ -1,20 +1,19 @@
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from matplotlib import pyplot as plt, animation as manimation
-from params import draw_params_obstacle, draw_params_ego
+from config.plot_params import draw_params_obstacle, draw_params_ego
 from pathConfig import FFMPEG_PATH
 import warnings
 import os
 import time
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 
-def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scenario_name:str, out_folder:str=None):
+def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str=None):
     """
     record the simulated process according to the begin and end step
 
     :param sumo_sim: the sumo simulation instance
     :param video_start: starting step of the recorded video
     :param video_stop: stopping step of the recorded video
-    :param scenario_name: name of the scenario where simulation happen
     :param out_folder: folder for video output
     :return:
     """
@@ -30,10 +29,9 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scena
         raise ValueError('out_folder {} does not exist.'.format(out_folder))
 
     timestamp = time.strftime("%Y-%m-%d-%H%M%S")
-    video_file_name = out_folder + str(scenario_name) +'_' + timestamp + '.mp4'
+    video_file_name = out_folder + str(sumo_sim.scenarios.scenario_name) +'_' + timestamp + '.mp4'
 
     # Prerequisite: 'ffmpeg' must be installed and its path has to be written to FFMPEG_PATH in var_dict.py
-    chosen_sumo_delay = 100  # in ms take probably 100 ms in combi with 0.4, 250 steps good; departs: 0,5,10
     frames_per_second = 1/(sumo_sim.dt)
 
     plt.rcParams['animation.ffmpeg_path'] = FFMPEG_PATH
@@ -59,7 +57,7 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, scena
             draw_object(ego_veh, draw_params=draw_params_ego)
 
             #add title and timestep to movie
-            plt.title("Scenario {}, t = {:.2f} s".format(scenario_name,float(i)*sumo_sim.dt), fontdict=None, loc='center', pad=None) #**kwargs)
+            plt.title("Scenario {}, t = {:.2f} s".format(sumo_sim.scenarios.scenario_name,float(i)*sumo_sim.dt), fontdict=None, loc='center', pad=None) #**kwargs)
             plt.text(x=20, y=5, s="Current Time Step:"+str(i))
             plt.gca().set_aspect('equal')
 

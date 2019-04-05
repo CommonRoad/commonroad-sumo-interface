@@ -3,14 +3,14 @@ from config.default import SumoCommonRoadConfig
 
 class Conf(SumoCommonRoadConfig):
     #simulation
-    dt = 0.2 # length of simulation step
+    dt = 0.1 # length of simulation step
     delta_steps = 2 # number of substeps simulated in SUMO during every dt
     command_line_input = False  # if true, ignore the simulation_step and ask in command line
-    simulation_steps = 50
+    simulation_steps = 100
 
     # plotting
     video_start = 1
-    video_end = 50
+    video_end = 100
     scenario_name = 'traci_tls'
     with_gui = False
     plot_auto = False  #plot_x1,plot_x2, plot_y1, plot_y2 only works if plot_auto is False
@@ -23,6 +23,6 @@ class Conf(SumoCommonRoadConfig):
     time_step = 100
 
     # ego vehicle
-    presimulation_steps = 20
+    presimulation_steps = 40
     ego_veh_width = 1.8
     ego_veh_length = 5.0

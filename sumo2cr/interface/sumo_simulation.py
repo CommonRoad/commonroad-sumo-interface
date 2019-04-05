@@ -14,7 +14,7 @@ from sumo2cr.interface.ego_vehicle import EgoVehicle
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
-import params
+from config import plot_params
 from config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type
@@ -40,7 +40,7 @@ class SumoSimulation:
         self.vehicledomain = traci._vehicle.VehicleDomain()
         self.routedomain = traci._route.RouteDomain()
         self._current_time_step = 0
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(params.ID_DICT)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(plot_params.ID_DICT)
         self.obstacle_shapes: Dict[int,Rectangle] = {}
         self.scenarios = ScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
@@ -90,9 +90,9 @@ class SumoSimulation:
                 cr_id = self.cr_scenario.generate_object_id()
                 sumo_id = self._create_sumo_id()
                 self.vehicledomain.add(sumo_id,generic_route_id)
-                self.ids_sumo2cr[params.EGO_ID_START][sumo_id] = cr_id
+                self.ids_sumo2cr[plot_params.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
-                self.ids_cr2sumo[params.EGO_ID_START][cr_id] = sumo_id
+                self.ids_cr2sumo[plot_params.EGO_ID_START][cr_id] = sumo_id
                 self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
                 self._add_ego_vehicle(
                     EgoVehicle(cr_id, planning_problem.initial_state, width, length, planning_problem))
@@ -173,8 +173,8 @@ class SumoSimulation:
                 state = self._get_vehicle_state_from_sumo(veh_id)
                 if veh_id not in self.ids_sumo2cr['all_ids']:
                     # add new vehicle
-                    if veh_id.startswith(params.EGO_ID_START) and not self._silent:
-                        cr_id = self._create_cr_id(params.EGO_ID_START, veh_id)
+                    if veh_id.startswith(plot_params.EGO_ID_START) and not self._silent:
+                        cr_id = self._create_cr_id(plot_params.EGO_ID_START, veh_id)
                         if self._dummy_ego_simulation:
                             state.time_step = step -1
                         else:
@@ -269,7 +269,7 @@ class SumoSimulation:
         """
         :return: dictionary with all current ego vehicle ids and corresponding sumo ids
         """
-        return self.ids_cr2sumo[params.EGO_ID_START]
+        return self.ids_cr2sumo[plot_params.EGO_ID_START]
 
     def _create_sumo_id(self)->int:
         """

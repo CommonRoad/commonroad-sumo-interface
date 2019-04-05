@@ -68,7 +68,7 @@ while isrunning:
             video_start = conf.video_start
             video_end = conf.video_end
 
-        create_video (sumo_sim, video_start, video_end, conf.scenario_name)
+        create_video (sumo_sim, video_start, video_end)
 
     elif choice == 'x':
         sumo_sim.stop()

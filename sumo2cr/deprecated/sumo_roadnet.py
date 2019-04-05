@@ -9,7 +9,7 @@ from sumo2cr.maps.util import get_external_left_right_bounds, get_middle_left_ri
     adjacents_on_same_edge
 from sumo2cr.interface.util import *
 import sumolib_net
-import params
+from config import plot_params
 
 
 class RoadConverter:
@@ -17,7 +17,7 @@ class RoadConverter:
 
     def __init__(self, sumo_net_file):
         self.lanelet_network = None
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(params.ID_DICT)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(plot_params.ID_DICT)
 
         if not os.path.isfile(sumo_net_file):
             raise FileNotFoundError(sumo_net_file)
@@ -199,7 +199,7 @@ class RoadConverter:
                                 first_seg_2 = np.array(lane_shape)[1] - np.array(lane_shape)[0]
                                 angle = calculate_angle(last_seg_1, first_seg_2, 'deg')
                                 # put together central points to create one curved lane
-                                if angle > params.straight_angle_dwell:
+                                if angle > plot_params.straight_angle_dwell:
                                     center = np.concatenate((internal_center_points[id][:-1], np.array(lane_shape)[1:]))
                                 else:
                                     center = np.concatenate((internal_center_points[id], np.array(lane_shape)[1:]))

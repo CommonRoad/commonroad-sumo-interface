@@ -14,7 +14,7 @@ from lxml import etree
 from opendrive2lanelet.io.extended_file_writer import ExtendedCommonRoadFileWriter
 from opendrive2lanelet.network import Network
 from opendrive2lanelet.opendriveparser.parser import parse_opendrive
-from params import EGO_ID_START
+from config.plot_params import EGO_ID_START
 
 
 def unit_normal(point1, point2):

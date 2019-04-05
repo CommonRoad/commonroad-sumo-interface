@@ -3,11 +3,6 @@ EGO_ID_START = 'egoVehicle'
 
 ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
 
-# Minimum angle that is seen as 180°. Used in convert_lanelet_net to detect points on straight line at the end of
-# internal junctions. Due to very short road lanes (e.g. length = 0.1) and coordinate accuracy of only two digits
-# the deviation of the angle is much higher as machine precision.
-straight_angle_dwell = 175
-
 # visualization parameter
 basic_shape_parameters_obs = {'opacity': 1.0,
                                    'facecolor': '#1d7eea',

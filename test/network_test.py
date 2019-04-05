@@ -1,5 +1,4 @@
-from pathConfig import *
-from sumo_roadnet import RoadConverter
+from sumo2cr.deprecated.sumo_roadnet import RoadConverter
 import subprocess
 from threading import Thread
 import queue

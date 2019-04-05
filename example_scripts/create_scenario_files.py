@@ -3,12 +3,10 @@ matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 from typing import List
 from commonroad.visualization.draw_dispatch_cr import draw_object
-from sumo_roadnet import RoadConverter
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from commonroad.common.util import Interval
 from commonroad.scenario.trajectory import State
 
-from scenarios.cross_example_map.scenario_config import Conf as conf
 net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/cross_example_map/cross_example_map.net.xml"
 
 # parameters
