@@ -1,8 +1,8 @@
 \section{Continuous Lane Change in SUMO}
 
-This section suggests an improvement for lane changes in SUMO. 
+This section suggests an improvement for lane change handling in SUMO. 
 The previous implementation uses either instantaneous lane changes or a linear lateral motion, where the lateral speed of the vehicle is assumed to be constant throughout the lane change maneuver. Furthermore, a sub-lane model which enables lateral discretization of lanes was introduced in \cite{Semrau2016}. However, this functionality 
-comes at the cost of increased complexity of both, models and simulation and is not completely compatible with all other functions of SUMO.
+comes at the cost of increased functional complexity and is not completely compatible with the other functions of SUMO.
 The behavior we are suggesting is to use the continuous lane change and with a more realistic continuous acceleration.
 
 \subsection{Theoretical Overview}
@@ -29,23 +29,32 @@ x&= \texttt{myLaneChangeCompletion}
 where \texttt{myLaneChangeCompletion} denotes the longitudinal distance traveled since starting the lane change.
 At the start point $ x_0 $ and end point $ x_e $ we enforce the boundary conditions
 \begin{equation}
-s(x_0) = 0, s(x_f) = 0, s'(x_0) = 0, s'(x_f) = 0 
+s(x_0) = 0, s(x_e) = 0, s'(x_0) = 0, s'(x_e) = 0 
 \end{equation} 
 in order obtain a continuous transition. This is achieved by the third order polynomial
-\[s(x) = c x^2(x_e-x)^2 \]
+\[s(x) = c (x-x_0)^2(x_e-x)^2 \]
 where the constant $c$ is chosen to normalize the overall distance, i.e such that:
-\[ \int_{x_0}^{x_e} s(x_e)d x = D .\]
+\[ \int_{x_0}^{x_e} s(x)d x = D .\]
 
-Let us write the discretized representation with a duration of $ n = \texttt{gLaneChangeDuration} $ time steps. At the $k$th time step, the lateral distance we want to travel is
-\[ d(k) = D\cdot \frac{k^2(n+1-k)^2}{S_n} \]
-where
+In the discretized representation the overall duration is
+\[ n = \texttt{gLaneChangeDuration} \]
+time steps. To simplify things, take $x_0 = 0$ and $x_e = n+1$; this yields meaningful results
+for $s(x), x\in \{1,\cdots, n\}$. Let us write the explicit normalized version of the stated problem. 
+There are $n$ steps; during step $k$, the lateral distance we want to travel is:
+\[ s(k) = d_n(k) = D\cdot \frac{k^2(n+1-k)^2}{S_n} \]
+where:
 \begin{align*}
   S_n &= \sum_{k=1}^{n}k^2(n+1-k)^2 \\
   &= \frac{n\left(n+1\right)\left(n^3 + 4n^2 + 6n + 4 \right)}{30}.
 \end{align*}
 
-For comparison, the current SUMO implementation computes $d(k)$ as follows:
-\[ d(k) = \frac{D}{n} \]
+Notice also that the choice for the normalization constant 
+\[c = \frac{D}{S_n}\]
+in the definition of $d_n(k)$ fulfills the requirement:
+\[ \sum_{k=1}^{n}d_n(k) = D  \iff S_n = \sum_{k=1}^{n}k^2(n+1-k)^2\]
+
+For comparison, the current SUMO implementation computes $d_n(k)$ as follows:
+\[ d_n(k) = \frac{D}{n} \]
 
 \begin{frame}{} 
   \begin{figure}
@@ -77,13 +86,39 @@ If the vehicle has a lateral speed limit
 we know that, during a given time step, the maximum lateral distance that the vehicle
 can undergo is $d_v = l\cdot \Delta t$. In this case, 
 the function \texttt{computeSpeedLat} should return the relative lateral distance
-\[ d_s = \min(d_v, d(k) + d(k+1)) \]
+\[ d_s = \min(d_v, d(k)) \]
 and update the step $k$ accordingly. That is, if the overall lane completion change
 went past the $k$th mark, then increment $k\rightarrow k+1$. Otherwise, if we are still in 
 the $k$th step (possibly because $d(k)$ is much larger than $d_v$), then 
 $k$ is kept the same.
 
+Essentially this behavior acts like a step-by-step incremental approach to the lane
+change, which not only stays within the constraints, but also has 0 derivatives in
+both endpoints.
 
+\begin{algorithm}
+  \caption{Smooth Lane Change}
+  \label{algLC}
+  \begin{algorithmic} % enter the algorithmic environment
+    \REQUIRE $\{d(k)/D | 1\leq k\leq n\}$ precomputed (not dependent on $D$)
+    \REQUIRE $\{\sum_{i=1}^{k}d(k)/D | 1\leq k\leq n\}$ precomputed
+    \STATE $k = 1$ // current stage
+    \STATE $p = 0$ // completion percentage
+    \WHILE{$k <= n$}
+    \IF{$l$ is not set}
+    \STATE $k \Leftarrow k + 1$
+    \STATE $p \Leftarrow p + d_n(k-1)/D$
+    \RETURN $d_n(k-1)$
+    \ELSE
+    \STATE $d_s = \min(d_v\cdot \Delta t, d(k))$ // distance traveled at this timestep
+    \STATE $p \Leftarrow p + latS/D$
+    \IF{$p \geq \sum_{i=1}^{k}d(k)/D$}
+    \STATE $k \Leftarrow k+1$
+    \ENDIF
+    \ENDIF
+    \ENDWHILE
+  \end{algorithmic}
+\end{algorithm}
 
 %\begin{itemize}
 %  \item There is a number of other functions in the \texttt{MSAbstractLaneChange}
