@@ -14,7 +14,7 @@ from lxml import etree
 from opendrive2lanelet.io.extended_file_writer import ExtendedCommonRoadFileWriter
 from opendrive2lanelet.network import Network
 from opendrive2lanelet.opendriveparser.parser import parse_opendrive
-from config.plot_params import EGO_ID_START
+from config.default import EGO_ID_START
 
 
 def unit_normal(point1, point2):
@@ -263,12 +263,9 @@ def generate_rou_file(net_file:str, n_vehicles_max:int, departure_time: Interval
     scenario_name = get_scenario_name_from_netfile(net_file)
     rou_file = os.path.join(out_folder, scenario_name + '.rou.xml')
     trip_file = os.path.join(out_folder, scenario_name + '.trips.xml')
-    cfg_file = os.path.join(out_folder, scenario_name + '.sumo.cfg')
+
     # create route file
     step_per_departure = ((departure_time.end - departure_time.start) / n_vehicles_max)
-    print('python3', os.path.join(os.environ['SUMO_HOME'],'tools/randomTrips.py'), '-n', net_file,
-                    '-o', trip_file, '-r', rou_file, '-b', str(departure_time.start),
-                     '-e', str(departure_time.end), '-p', str(step_per_departure))
     try:
         out=subprocess.check_output(['python', os.path.join(os.environ['SUMO_HOME'],'tools/randomTrips.py'), '-n', net_file,
                         '-o', trip_file, '-r', rou_file, '-b', str(departure_time.start),

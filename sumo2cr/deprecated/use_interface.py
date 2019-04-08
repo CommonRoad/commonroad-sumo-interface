@@ -78,7 +78,7 @@ while isrunning:
             current_step = sumo_sim.current_time_step()
             ego_trajectories = dummy_planner(sumo_sim, current_step)
             # cr_scenario = sumo_sim.next_step()
-            sumo_sim.forward_ego_vehicles(ego_trajectories)
+            sumo_sim._send_ego_vehicles(ego_trajectories)
             cr_scenario = sumo_sim.commonroad_scenario_at_time_step(sumo_sim._current_time_step) ##Andong: update the scenario according to sumo
             sumo_sim.simulate_step() ##update in sumo, current timestep +1
 

@@ -2,6 +2,7 @@ import random
 import numpy as np
 import traci
 import copy
+from typing import List
 from commonroad.scenario.trajectory import State, Trajectory
 
 def generate_routefile(num_timesteps, route_file):
@@ -72,7 +73,7 @@ def generate_routefile(num_timesteps, route_file):
         print("</routes>", file=routes)
 
 
-def dummy_planner(initial_state, dt):
+def dummy_planner(initial_state, dt) -> List[State]:
     """ returns ego vehicle information for a simple straight trajectory for the scenario traci_tls """
     #init_x = 5
     #init_y = 508.355

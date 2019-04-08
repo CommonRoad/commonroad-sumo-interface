@@ -9,13 +9,13 @@ from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.trajectory import State, Trajectory
 
 
-class EgoVehicle():
+class EgoVehicle:
     """
     Interface object for ego vehicle.
     Intended use: Get current state with EgoVehicle.current_state() and set planned trajectory with
     EgoVehicle.set_planned_trajectory(planned_trajectory).
     """
-    def __init__(self, id, initial_state:State, width:float=2.0, length:float=5.0, planning_problem:PlanningProblem=None):
+    def __init__(self, id, initial_state:State, delta_steps: int, width:float=2.0, length:float=5.0, planning_problem:PlanningProblem=None):
         self.id = id
         self._width = width
         self._length = length
@@ -25,26 +25,31 @@ class EgoVehicle():
         self._driven_trajectory = None # returns trajectory object of driven
         self._planned_trajectories: Dict[List[State]] = {} # collects trajectories from planner for every time step
         self._current_time_step = initial_state.time_step
+        self.delta_steps = delta_steps
 
         if planning_problem is not None:
             assert self.initial_state == planning_problem.initial_state, '<sumo_simulation/ego_vehicle> planning problem\' initial_state must equal initial_state'
             self.planning_problem = planning_problem
 
-    def add_planned_trajectory(self, planned_state_list:List[State]):
+    def set_planned_trajectory(self, planned_state_list:List[State]) -> None:
         """
         Set planned trajectory beginning with current time step.
         :param planned_state_list:
         :param init_time_step:
         :return:
         """
-        assert len(planned_state_list),\
-            'planned_trajectory must contain at least 1 State, but contains {}'.format(len(planned_state_list))
+        assert len(planned_state_list) >= self.delta_steps,\
+            'planned_trajectory must contain at least {} states, but contains {}. (See delta_steps in config file)'\
+                .format(self.delta_steps,len(planned_state_list))
         assert self.current_time_step + 1 == planned_state_list[0].time_step,\
             'planned_trajectory must start at next time_step ({}) but starts at time_step {}'\
                 .format(self.current_time_step+1,planned_state_list[0].time_step)
-
         self._planned_trajectories[self.current_time_step] = planned_state_list
         self.add_state(planned_state_list[0])
+
+    def get_planned_trajectory(self) -> List[State]:
+        """Get planned trajectory from current time step"""
+        return self._planned_trajectories[self.current_time_step]
 
     def get_dynamic_obstacle(self,time_step: Union[int,None]=None) -> DynamicObstacle:
         """
@@ -65,8 +70,11 @@ class EgoVehicle():
         else:
             raise ValueError('time needs to be None or integer')
 
+    def get_planned_state(self, step: int=0):
+        return self._planned_trajectories[self.current_time_step-1][step]
+
     @property
-    def current_state(self):
+    def current_state(self) -> State:
         if self.current_time_step == self.initial_state.time_step:
             return self.initial_state
         else:

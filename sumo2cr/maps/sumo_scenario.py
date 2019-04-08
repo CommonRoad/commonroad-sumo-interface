@@ -9,6 +9,7 @@ from sumo2cr.interface.util import NetError
 from sumo2cr.maps.util import get_scenario_name_from_netfile, convert_net_to_cr, generate_rou_file
 from pathConfig import DEFAULT_CFG_FILE
 from commonroad.scenario.trajectory import State
+from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.util import Interval
 from commonroad.common.file_reader import CommonRoadFileReader
 
@@ -29,7 +30,7 @@ class ScenarioWrapper:
         self.sumo_cfg_file = None
         self.ego_start_time: int = 0
         self.sumo_net = None
-        self.lanelet_network = None
+        self.lanelet_network: LaneletNetwork = None
 
     def initialize(self,scenario_name:str,sumo_cfg_file:str,cr_map_file:str,ego_start_time:int=None):
         self.scenario_name = scenario_name
@@ -72,7 +73,7 @@ class ScenarioWrapper:
         net_file = sumo_scenario._get_net_file(sumo_cfg_file)
         scenario_name = get_scenario_name_from_netfile(net_file)
         generate_rou_file(net_file, n_vehicles_max, departure_interval_vehicles, n_ego_vehicles, departure_time_ego, ego_ids, out_folder)
-        cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/', scenario_name + '.cr.xml')
+        cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/', scenario_name, scenario_name + '.cr.xml')
 
         sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_file, ego_start_time)
         return sumo_scenario

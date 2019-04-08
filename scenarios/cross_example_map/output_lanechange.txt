@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on Fri Apr  5 20:49:21 2019 by Eclipse SUMO Version 6ab81e0
+<!-- generated on Mon Apr  8 14:47:55 2019 by Eclipse SUMO Version 6ab81e0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -29,7 +29,7 @@
     </report>
 
     <traci_server>
-        <remote-port value="37339"/>
+        <remote-port value="43163"/>
     </traci_server>
 
     <gui_only>
@@ -40,7 +40,8 @@
 -->
 
 <lanechanges>
-    <change id="39" type="DEFAULT_VEHTYPE" time="25.10" from="4i_0" to="4i_1" dir="1" speed="17.50" pos="96.84" reason="" leaderGap="None" leaderSecureGap="None" followerGap="None" followerSecureGap="None" origLeaderGap="185.61" origLeaderSecureGap="10.67"/>
-    <change id="40" type="DEFAULT_VEHTYPE" time="28.90" from="4i_0" to="4i_1" dir="1" speed="19.97" pos="115.08" reason="" leaderGap="44.68" leaderSecureGap="26.43" followerGap="None" followerSecureGap="None" origLeaderGap="241.94" origLeaderSecureGap="19.16"/>
-    <change id="40" type="DEFAULT_VEHTYPE" time="33.60" from="4i_1" to="4i_2" dir="1" speed="19.65" pos="208.74" reason="" leaderGap="21.44" leaderSecureGap="14.33" followerGap="None" followerSecureGap="None" origLeaderGap="32.94" origLeaderSecureGap="30.17"/>
+    <change id="49" type="DEFAULT_VEHTYPE" time="24.90" from="4i_0" to="4i_1" dir="1" speed="10.37" pos="33.72" reason="" leaderGap="29.34" leaderSecureGap="0.00" followerGap="318.68" followerSecureGap="13.31" origLeaderGap="29.07" origLeaderSecureGap="0.00"/>
+    <change id="28" type="DEFAULT_VEHTYPE" time="25.70" from="4i_0" to="4i_1" dir="1" speed="17.20" pos="132.70" reason="" leaderGap="17.42" leaderSecureGap="14.61" followerGap="40.54" followerSecureGap="21.67" origLeaderGap="49.36" origLeaderSecureGap="21.17"/>
+    <change id="28" type="DEFAULT_VEHTYPE" time="28.00" from="4i_1" to="4i_2" dir="1" speed="17.40" pos="172.53" reason="" leaderGap="None" leaderSecureGap="None" followerGap="None" followerSecureGap="None" origLeaderGap="18.62" origLeaderSecureGap="16.18"/>
+    <change id="49" type="DEFAULT_VEHTYPE" time="28.30" from="4i_1" to="4i_2" dir="1" speed="16.46" pos="80.34" reason="" leaderGap="91.64" leaderSecureGap="9.49" followerGap="None" followerSecureGap="None" origLeaderGap="52.33" origLeaderSecureGap="0.00"/>
 </lanechanges>

@@ -16,7 +16,7 @@ for t in range(conf.simulation_steps):
     for id, ego_vehicle in ego_vehicles.items():
         current_state = ego_vehicle.current_state
         #ego_trajectory =  # trajectory_planner(current_state) # provide trajectory as List[State]
-        ego_vehicle.add_planned_trajectory(ego_trajectory)
+        ego_vehicle.set_planned_trajectory(ego_trajectory)
 
     sumo_sim.simulate_step()
 

@@ -1,3 +1,6 @@
+"""
+Converts net.xml to Commonroad xml files and creates rou files for simulation.
+"""
 import matplotlib
 matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
@@ -8,8 +11,10 @@ from commonroad.common.util import Interval
 from commonroad.scenario.trajectory import State
 
 net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/cross_example_map/cross_example_map.net.xml"
+sumo_cfg_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/cross_example_map/cross_example_map.sumo.cfg"
 
 # parameters
+convert_map = False
 n_vehicles_max:int= 50
 n_ego_vehicles:int= 5
 ego_ids:List[int]=[]
@@ -18,8 +23,13 @@ ego_start_time:int=20
 departure_time_ego = 0
 departure_interval_vehicles = Interval(0,20)
 
-# generate commonroad map + rou file + trip file
-scenario = ScenarioWrapper.full_conversion_from_net(net_file, n_vehicles_max, n_ego_vehicles, ego_ids, initial_states, ego_start_time, departure_time_ego, departure_interval_vehicles)
+if convert_map:
+    # generate commonroad map + rou file + cfg file
+    scenario = ScenarioWrapper.full_conversion_from_net(net_file, n_vehicles_max, n_ego_vehicles, ego_ids, initial_states, ego_start_time, departure_time_ego, departure_interval_vehicles)
+else:
+    # generate rou file
+    scenario = ScenarioWrapper.recreate_route_file(sumo_cfg_file, n_vehicles_max, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles)
+
 plt.figure(figsize=(25, 25))
 draw_object(scenario.lanelet_network)
 plt.autoscale()

@@ -38,7 +38,7 @@ while isrunning:
                 for id, ego_vehicle in ego_vehicles.items():
                     current_state = ego_vehicle.current_state
                     ego_trajectory = dummy_planner(current_state, sumo_sim.dt) # works only for traci_tls scenario
-                    ego_vehicle.add_planned_trajectory(ego_trajectory)
+                    ego_vehicle.set_planned_trajectory(ego_trajectory)
 
             sumo_sim.simulate_step()
             

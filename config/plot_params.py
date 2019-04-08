@@ -1,19 +1,14 @@
-
-EGO_ID_START = 'egoVehicle'
-
-ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
-
 # visualization parameter
 basic_shape_parameters_obs = {'opacity': 1.0,
-                                   'facecolor': '#1d7eea',
-                                   'edgecolor': '#0066cc',
-                                   'zorder': 20}
+                               'facecolor': '#1d7eea',
+                               'edgecolor': '#0066cc',
+                               'zorder': 20}
 
 basic_shape_parameters_ego = {'opacity': 1.0,
-                                   'facecolor': '#d95558',
-                                   'edgecolor': '#831d20',
-                                   'linewidth': 0.5,
-                                   'zorder': 20}
+                               'facecolor': '#d95558',
+                               'edgecolor': '#831d20',
+                               'linewidth': 0.5,
+                               'zorder': 20}
 
 draw_params_obstacle = {'dynamic_obstacle': {
                             'draw_shape': True,

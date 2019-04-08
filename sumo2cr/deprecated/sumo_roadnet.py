@@ -1,6 +1,7 @@
 from collections import defaultdict
 import logging
 
+import config.default
 import matplotlib.pyplot as plt
 
 from commonroad.scenario.lanelet import *
@@ -17,7 +18,7 @@ class RoadConverter:
 
     def __init__(self, sumo_net_file):
         self.lanelet_network = None
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(plot_params.ID_DICT)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(config.default.ID_DICT)
 
         if not os.path.isfile(sumo_net_file):
             raise FileNotFoundError(sumo_net_file)
