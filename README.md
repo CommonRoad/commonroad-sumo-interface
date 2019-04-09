@@ -1,7 +1,7 @@
 # SUMO - CommonRoad Interface
 
 # Prerequisites
-Python >3.6 required. Install required packages:
+Python >=3.6 required. Install required packages:
 ```console
 cd sumo-interface
 pip install -r requirements.txt
