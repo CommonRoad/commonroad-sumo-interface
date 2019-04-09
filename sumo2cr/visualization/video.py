@@ -41,19 +41,26 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
 
     fig = plt.figure(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
     plt.ioff()
+
+    # if sumo_sim.conf.plot_auto is True:
+    #     plot_limits = None
+    # else:
+    #     plot_limits = [sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2, sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2]
+
     with writer.saving(fig, video_file_name, 100):
 
         for i in range (video_start, video_end):
             # add time interval to params
-            draw_params_ego.update({'time_begin': i, 'time_end': video_end})
-            draw_params_obstacle.update({'time_begin': i, 'time_end': video_end+20})
+            ego_veh = sumo_sim.get_ego_obstacles(i)
+            draw_params_ego.update({'time_begin': 0, 'time_end': video_end})
+            draw_params_obstacle.update({'time_begin': 0, 'time_end': video_end+20})
 
             print(i)
             plt.cla()
 
             draw_object(sumo_sim.commonroad_scenario_at_time_step(i), draw_params=draw_params_obstacle)
             # draw ego vehicles
-            ego_veh = sumo_sim.get_ego_obstacles(i)
+
             draw_object(ego_veh, draw_params=draw_params_ego)
 
             #add title and timestep to movie
@@ -62,8 +69,13 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
             plt.gca().set_aspect('equal')
 
             if (sumo_sim.conf.plot_auto == False):
-                plt.xlim(sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2) # 400,1100 // (490, 520) sumo paper vertical//(0, 400) paralle bremsen
-                plt.ylim(sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2)   # 440. 540   // (920, 1000) sumo paper vertical // (450, 550) bremsen
+                if sumo_sim.conf.focus_ego_vehicle is True and len(ego_veh) > 0:
+                    pos = ego_veh[0].initial_state.position
+                    plt.xlim(-sumo_sim.conf.window_width/2 + pos[0],sumo_sim.conf.window_width/2 + pos[0])  # 400,1100 // (490, 520) sumo paper vertical//(0, 400) paralle bremsen
+                    plt.ylim(-sumo_sim.conf.window_height/2 + pos[1], sumo_sim.conf.window_height/2 + pos[1])
+                else:
+                    plt.xlim(sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2) # 400,1100 // (490, 520) sumo paper vertical//(0, 400) paralle bremsen
+                    plt.ylim(sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2)   # 440. 540   // (920, 1000) sumo paper vertical // (450, 550) bremsen
             else:
                 plt.autoscale()
             #only for paper

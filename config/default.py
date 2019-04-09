@@ -21,6 +21,8 @@ class SumoCommonRoadConfig():
     plot_y2 = 1100
     figsize_x = 10
     figsize_y= 20
+    window_width = 150
+    window_height = 200
 
     # ego vehicle
     ego_veh_width = 2.0

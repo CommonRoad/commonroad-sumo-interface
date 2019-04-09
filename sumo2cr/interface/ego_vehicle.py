@@ -64,9 +64,14 @@ class EgoVehicle:
                                     initial_state=self.initial_state, prediction=self.driven_trajectory)
         elif isinstance(time_step,int):
             if time_step in self._state_dict:
+                if time_step in self._planned_trajectories:
+                    prediction = TrajectoryPrediction(Trajectory(time_step + 1, self._planned_trajectories[time_step]),
+                                         self.shape)
+                else:
+                    prediction = None
                 return DynamicObstacle(self.id, obstacle_type=ObstacleType.CAR,
                                 obstacle_shape=Rectangle(self.length, self.width, center=np.array([0, 0]), orientation=0.0),
-                                initial_state=self.get_state_at_timestep(time_step), prediction=TrajectoryPrediction(Trajectory(time_step+1,self._planned_trajectories[time_step]),self.shape))
+                                initial_state=self.get_state_at_timestep(time_step), prediction=prediction)
         else:
             raise ValueError('time needs to be None or integer')
 

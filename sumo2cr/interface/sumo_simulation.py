@@ -73,7 +73,7 @@ class SumoSimulation:
 
         # initializes vehicle positions (and ego vehicles, if defined in .rou file)
         # TODO: when planning problem is known, init ego_vehicles also from there
-        self.simulate_step()
+        #self.simulate_step()
         if self.planning_problem_set is not None:
             if len(self.ego_vehicles) > 0:
                 warnings.warn('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined through .rou file and planning problem. Is that intended?')
@@ -129,11 +129,11 @@ class SumoSimulation:
         self.scenarios.print_lanelet_net(with_lane_id=with_lane_id, with_succ_pred=with_succ_pred,
                                          with_adj=with_adj, with_speed=with_speed)
 
-    def commonroad_scenario_at_time_step(self, time_step, add_ego=False) -> Scenario:
+    def commonroad_scenario_at_time_step(self, time_step, add_ego=False, start_0=True) -> Scenario:
         """ creates a commonroad scenario at time_step. Initial time_step=0 for all obstacles."""
         self.cr_scenario = Scenario(self.dt, '1')
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
-        self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego))
+        self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
     def simulate_step(self) -> None:
@@ -167,6 +167,20 @@ class SumoSimulation:
 
         self._fetch_sumo_vehicles()
         self._silent = False
+
+        # when ego vehicles has not entered simulation: continue simulation
+        j = 0
+        while len(self.ego_vehicles)==0 and j<=self.conf.simulation_steps*self.conf.delta_steps:
+            j += 1
+            traci.simulationStep()
+
+            self._fetch_sumo_vehicles()
+
+        if len(self.ego_vehicles)==0:
+            warnings.warn('No ego vehicles entered simulation.',stacklevel=1)
+        elif j>1:
+            warnings.warn('Simulated {} more steps until ego vehicle entered simulation.'.format((j-1)/self.conf.delta_steps),
+                          stacklevel=1)
 
     def _fetch_sumo_vehicles(self):
         """ gets and stores all vehicle states from SUMO. Initializes ego vehicles when they enter simulation."""
@@ -216,11 +230,11 @@ class SumoSimulation:
         state = State(position=np.array(self.vehicledomain.getPosition(veh_id)),
                       orientation=math.radians(-self.vehicledomain.getAngle(veh_id) + 90),
                       velocity=self.vehicledomain.getSpeed(veh_id),
-                      acceleration=self.vehicledomain.getAccel(veh_id),
+                      acceleration=self.vehicledomain.getAcceleration(veh_id),
                       time_step=0)
         return state
 
-    def _get_cr_obstacles(self, time_step: int, add_ego=False) -> List[DynamicObstacle]:
+    def _get_cr_obstacles(self, time_step: int, add_ego=False, start_0=False) -> List[DynamicObstacle]:
         """
         Get all vehicles in commonroad format
         :param scenario:
@@ -231,7 +245,11 @@ class SumoSimulation:
         vehicle_dict: Dict[int,State] = self.obstacle_states[time_step]
         obstacles = []
         for veh_id, state in vehicle_dict.items():
-            state.time_step = time_step
+            if start_0:
+                state.time_step = 0
+            else:
+                state.time_step = time_step
+
             dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id, obstacle_type=ObstacleType.CAR,
                                                initial_state=state, obstacle_shape=self.obstacle_shapes[veh_id])
             obstacles.append(dynamic_obstacle)

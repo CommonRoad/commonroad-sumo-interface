@@ -179,7 +179,7 @@ def find_ego_ids_by_departure_time(rou_file, n_ego_vehicles, departure_time_ego,
         dep_times.append(int(float(veh[1])))
 
     if n_ego_vehicles > len(veh_ids):
-        warnings.warn('only {} vehicles in route file instead of {}'.format(len(veh_ids), n_ego_vehicles))
+        warnings.warn('only {} vehicles in route file instead of {}'.format(len(veh_ids), n_ego_vehicles),stacklevel=1)
         n_ego_vehicles = len(veh_ids)
 
     # check if specified ids exist
@@ -247,7 +247,7 @@ def convert_net_to_cr(net_file:str, out_folder:str=None) -> str:
     return cr_map_file
 
 
-def generate_rou_file(net_file:str, n_vehicles_max:int, departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, ego_ids=None, out_folder:str=None) -> str:
+def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, ego_ids=None, veh_per_second=None, out_folder:str=None) -> str:
     """
     Create route & trips files using randomTrips generator.
     :param net_file:
@@ -259,6 +259,12 @@ def generate_rou_file(net_file:str, n_vehicles_max:int, departure_time: Interval
     if out_folder is None:
         out_folder = os.path.dirname(net_file)
 
+    # vehicles per second
+    if veh_per_second is not None:
+        period = 1 / (veh_per_second * dt)
+    else:
+        period = 1
+
     # filenames
     scenario_name = get_scenario_name_from_netfile(net_file)
     rou_file = os.path.join(out_folder, scenario_name + '.rou.xml')
@@ -268,8 +274,11 @@ def generate_rou_file(net_file:str, n_vehicles_max:int, departure_time: Interval
     step_per_departure = ((departure_time.end - departure_time.start) / n_vehicles_max)
     try:
         out=subprocess.check_output(['python', os.path.join(os.environ['SUMO_HOME'],'tools/randomTrips.py'), '-n', net_file,
-                        '-o', trip_file, '-r', rou_file, '-b', str(departure_time.start),
-                         '-e', str(departure_time.end), '-p', str(step_per_departure)])
+                                    '-o', trip_file, '-r', rou_file, '-b', str(departure_time.start),
+                                    '-e', str(departure_time.end), '-p', str(step_per_departure),'--allow-fringe',
+                                     '--trip-attributes=departLane=\"free\" departSpeed=\"random\" departPos=\"base\"',
+                                     '--period',str(period)
+                                     ])
     except subprocess.CalledProcessError as e:
         raise RuntimeError("Command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
 
