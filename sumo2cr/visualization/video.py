@@ -7,7 +7,7 @@ import os
 import time
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 
-def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str=None):
+def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str=None, traj_samples=None):
     """
     record the simulated process according to the begin and end step
 
@@ -41,7 +41,7 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
 
     fig = plt.figure(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
     plt.ioff()
-
+    traj_sample_color = 'gray'
     # if sumo_sim.conf.plot_auto is True:
     #     plot_limits = None
     # else:
@@ -49,35 +49,50 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
 
     with writer.saving(fig, video_file_name, 100):
 
-        for i in range (video_start, video_end):
+        for t in range (video_start, video_end):
             # add time interval to params
-            ego_veh = sumo_sim.get_ego_obstacles(i)
+            ego_veh = sumo_sim.get_ego_obstacles(t)
             draw_params_ego.update({'time_begin': 0, 'time_end': video_end})
             draw_params_obstacle.update({'time_begin': 0, 'time_end': video_end+20})
 
-            print(i)
+            print(t)
             plt.cla()
 
-            draw_object(sumo_sim.commonroad_scenario_at_time_step(i), draw_params=draw_params_obstacle)
-            # draw ego vehicles
-
-            draw_object(ego_veh, draw_params=draw_params_ego)
-
-            #add title and timestep to movie
-            plt.title("Scenario {}, t = {:.2f} s".format(sumo_sim.scenarios.scenario_name,float(i)*sumo_sim.dt), fontdict=None, loc='center', pad=None) #**kwargs)
-            plt.text(x=20, y=5, s="Current Time Step:"+str(i))
-            plt.gca().set_aspect('equal')
-
+            # set plot limits
             if (sumo_sim.conf.plot_auto == False):
                 if sumo_sim.conf.focus_ego_vehicle is True and len(ego_veh) > 0:
                     pos = ego_veh[0].initial_state.position
-                    plt.xlim(-sumo_sim.conf.window_width/2 + pos[0],sumo_sim.conf.window_width/2 + pos[0])  # 400,1100 // (490, 520) sumo paper vertical//(0, 400) paralle bremsen
-                    plt.ylim(-sumo_sim.conf.window_height/2 + pos[1], sumo_sim.conf.window_height/2 + pos[1])
+                    plot_limits = [-sumo_sim.conf.window_width/2  + pos[0], sumo_sim.conf.window_width/2  + pos[0],
+                                   -sumo_sim.conf.window_height/2 + pos[1], sumo_sim.conf.window_height/2 + pos[1]]
+
                 else:
-                    plt.xlim(sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2) # 400,1100 // (490, 520) sumo paper vertical//(0, 400) paralle bremsen
-                    plt.ylim(sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2)   # 440. 540   // (920, 1000) sumo paper vertical // (450, 550) bremsen
+                    plot_limits = [sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2,
+                                   sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2]
             else:
+                plot_limits = None
+
+            draw_object(sumo_sim.commonroad_scenario_at_time_step(t), draw_params=draw_params_obstacle, plot_limits=plot_limits)
+
+            # draw ego vehicles
+            draw_object(ego_veh, draw_params=draw_params_ego)
+
+            # draw_sampled trajectories
+            if traj_samples is not None:
+                for traj in traj_samples[t]:
+                    plt.plot(traj.x, traj.y,
+                             color=traj_sample_color)
+
+            #add title and timestep to movie
+            plt.title("Scenario {}, t = {:.2f} s".format(sumo_sim.scenarios.scenario_name,float(t)*sumo_sim.dt), fontdict=None, loc='center', pad=None) #**kwargs)
+            plt.text(x=20, y=5, s="Current Time Step:"+str(t))
+            plt.gca().set_aspect('equal')
+
+            if plot_limits is None:
                 plt.autoscale()
+            else:
+                plt.xlim(plot_limits[0],plot_limits[1])
+                plt.ylim(plot_limits[2],plot_limits[3])
+
             #only for paper
             #plt.savefig(PROJECT_DIR+'/sumo-interface/videos/bremsen_lane_change/'+str(current_step)+'.svg')
             plt.draw()

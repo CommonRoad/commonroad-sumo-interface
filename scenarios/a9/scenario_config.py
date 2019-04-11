@@ -3,10 +3,10 @@ from config.default import SumoCommonRoadConfig
 
 class Conf(SumoCommonRoadConfig):
     #simulation
-    dt = 0.2 # length of simulation step
-    delta_steps = 2 # number of substeps simulated in SUMO during every dt
+    dt = 0.1 # length of simulation step
+    delta_steps = 1 # number of substeps simulated in SUMO during every dt
     command_line_input = False  # if true, ignore the simulation_step and ask in command line
-    simulation_steps = 30
+    simulation_steps = 100
 
     # plotting
     video_start = 1
@@ -21,8 +21,10 @@ class Conf(SumoCommonRoadConfig):
     plot_y2 = 600
     figsize_x = 15
     figsize_y= 20
+    window_width = 70
+    window_height = 70
 
     # ego vehicle
-    presimulation_steps = 30
-    ego_veh_width = 1.8
-    ego_veh_length = 5.0
+    presimulation_steps = 110
+    ego_veh_width = 1.674
+    ego_veh_length = 4.298

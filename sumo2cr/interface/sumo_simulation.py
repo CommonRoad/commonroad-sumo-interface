@@ -179,8 +179,7 @@ class SumoSimulation:
         if len(self.ego_vehicles)==0:
             warnings.warn('No ego vehicles entered simulation.',stacklevel=1)
         elif j>1:
-            warnings.warn('Simulated {} more steps until ego vehicle entered simulation.'.format((j-1)/self.conf.delta_steps),
-                          stacklevel=1)
+            warnings.warn('Simulated {} more steps until ego vehicle entered simulation.'.format((j-1)/self.conf.delta_steps), stacklevel=1)
 
     def _fetch_sumo_vehicles(self):
         """ gets and stores all vehicle states from SUMO. Initializes ego vehicles when they enter simulation."""

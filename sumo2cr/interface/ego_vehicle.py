@@ -35,15 +35,16 @@ class EgoVehicle:
         """
         Set planned trajectory beginning with current time step.
         :param planned_state_list:
-        :param init_time_step:
+        :param initial_time_step. If None, add at current time step
         :return:
         """
+
         assert len(planned_state_list) >= self.delta_steps,\
             'planned_trajectory must contain at least {} states, but contains {}. (See delta_steps in config file)'\
                 .format(self.delta_steps,len(planned_state_list))
-        assert self.current_time_step + 1 == planned_state_list[0].time_step,\
+        assert 1 == planned_state_list[0].time_step,\
             'planned_trajectory must start at next time_step ({}) but starts at time_step {}'\
-                .format(self.current_time_step+1,planned_state_list[0].time_step)
+                .format(1, planned_state_list[0].time_step)
         self._planned_trajectories[self.current_time_step] = planned_state_list
         self.add_state(planned_state_list[0])
 
@@ -65,7 +66,8 @@ class EgoVehicle:
         elif isinstance(time_step,int):
             if time_step in self._state_dict:
                 if time_step in self._planned_trajectories:
-                    prediction = TrajectoryPrediction(Trajectory(time_step + 1, self._planned_trajectories[time_step]),
+                    prediction = TrajectoryPrediction(Trajectory(self._planned_trajectories[time_step][0].time_step,
+                                                                 self._planned_trajectories[time_step]),
                                          self.shape)
                 else:
                     prediction = None
@@ -108,8 +110,7 @@ class EgoVehicle:
         return self.planning_problem.goal
 
     def add_state(self,state):
-        assert not state.time_step in self._state_dict, '<sumo_simulation/ego_vehicle> state already contanied in self._state_list'
-        self._state_dict[state.time_step] = state
+        self._state_dict[self._current_time_step+1] = state
         self._current_time_step += 1
 
     @property
@@ -118,8 +119,13 @@ class EgoVehicle:
         Returns trajectory prediction object for driven trajectory (mainly for plotting)
         :return:
         """
-        sorted_list = sorted(self._state_dict.keys())
-        state_list = [self._state_dict[key] for key in sorted_list]
+        state_dict_tmp ={}
+        for t, state in self._state_dict.items():
+            state_dict_tmp[t] = state
+            state_dict_tmp[t].time_step = t
+
+        sorted_list = sorted(state_dict_tmp.keys())
+        state_list = [state_dict_tmp[key] for key in sorted_list]
         return TrajectoryPrediction(Trajectory(self.initial_state.time_step+1, state_list),self.shape)
 
     @driven_trajectory.setter
