@@ -12,14 +12,14 @@ from commonroad.scenario.trajectory import State
 
 net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/cross_example_map/cross_example_map.net.xml"
 net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/simple_crossing/simple_crossing.net.xml"
-net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/a9/a9.net.xml"
+net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/tri_junction/tri_junction.net.xml"
 sumo_cfg_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/a9/a9.sumo.cfg"
 
 # parameters
 dt = 0.1
-convert_map = 0
+convert_map = 1
 n_vehicles_max:int= 30
-veh_per_second = 17
+veh_per_second = 50
 n_ego_vehicles:int= 1
 ego_ids:List[int]=[]
 initial_states:List[State]=[]

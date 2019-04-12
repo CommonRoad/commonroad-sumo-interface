@@ -220,7 +220,7 @@ class SumoSimulation:
                     for t in range(0,self.conf.delta_steps):
                         state_tmp = copy.deepcopy(state)
                         state_tmp.position = state.position + (t+1) * state.velocity * self.dt * np.array([np.cos(ori), np.sin(ori)])
-                        state_tmp.time_step = ego_veh.current_time_step + t +1
+                        state_tmp.time_step = t +1
                         state_list.append(state_tmp)
 
                     ego_veh.set_planned_trajectory(state_list)

@@ -5,6 +5,7 @@ ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
 
 
 class SumoCommonRoadConfig():
+    verbose = True
     # simulation
     dt = 0.2  # length of simulation step of the interface
     delta_steps = 2  # number of sub-steps simulated in SUMO during every dt
@@ -19,8 +20,8 @@ class SumoCommonRoadConfig():
     plot_x2 = 550
     plot_y1 = 650	   #plot_y1 and plot_y2 defines the range of plotted scnario in y axis
     plot_y2 = 1100
-    figsize_x = 10
-    figsize_y= 20
+    figsize_x = 15
+    figsize_y= 15
     window_width = 150
     window_height = 200
 
