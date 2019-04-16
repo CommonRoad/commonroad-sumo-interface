@@ -2,7 +2,7 @@ import matplotlib
 matplotlib.use('TkAgg')
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video, create_plot
-from commonroad.prediction.spot_prediction import SpotPrediction
+from spot_prediction import SpotPrediction
 from commonroad.scenario.scenario import Scenario
 from commonroad.common.util import AngleInterval, Interval
 from commonroad.geometry.shape import Rectangle
