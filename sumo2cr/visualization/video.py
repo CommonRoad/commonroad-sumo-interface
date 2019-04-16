@@ -3,7 +3,7 @@ from matplotlib import pyplot as plt, animation as manimation
 from config.plot_params import draw_params_obstacle, draw_params_ego
 from pathConfig import FFMPEG_PATH
 import warnings
-import os, sys
+import os, sys, numpy as np
 import time
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 
@@ -46,7 +46,7 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
     with writer.saving(fig, video_file_name, 100):
         for t in range (video_start, video_end):
             if sumo_sim.conf.verbose is True:
-                printProgressBar(t + 1, video_end-video_start+1, prefix = 'Writing video:', suffix = 'Complete')
+                _printProgressBar(t + 1, video_end - video_start + 1, prefix ='Writing video:', suffix ='Complete')
             plt.cla()
             create_plot(sumo_sim, t, traj_samples=traj_samples)
             writer.grab_frame()
@@ -74,25 +74,34 @@ def create_plot(sumo_sim: SumoSimulation, time_step:int=None, _draw_params_ego=N
     traj_sample_color = 'gray'
 
     ego_veh = sumo_sim.get_ego_obstacles(time_step)
+    scenario = sumo_sim.commonroad_scenario_at_time_step(time_step)
 
     # set plot limits
     if (sumo_sim.conf.plot_auto == False):
         if sumo_sim.conf.focus_ego_vehicle is True and len(ego_veh) > 0:
             pos = ego_veh[0].initial_state.position
+            # ori = sumo_sim.ego_vehicles[ego_veh[0].obstacle_id].initial_state.orientation# - np.deg2rad(90)
+            ori=0
+
             plot_limits = [-sumo_sim.conf.window_width / 2 + pos[0], sumo_sim.conf.window_width / 2 + pos[0],
                            -sumo_sim.conf.window_height / 2 + pos[1], sumo_sim.conf.window_height / 2 + pos[1]]
+            for ego_veh_i in ego_veh:
+                ego_veh_i.translate_rotate(-pos,-ori)
+                ego_veh_i.translate_rotate(pos, 0)
 
+            scenario.translate_rotate(-pos,-ori)
+            scenario.translate_rotate(pos, 0)
         else:
             plot_limits = [sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2,
                            sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2]
     else:
         plot_limits = None
 
-    draw_object(sumo_sim.commonroad_scenario_at_time_step(time_step), draw_params=_draw_params_obstacle, plot_limits=plot_limits)
+    draw_object(scenario, draw_params=_draw_params_obstacle, plot_limits=plot_limits)
 
     # draw ego vehicles
     draw_object(ego_veh, draw_params=_draw_params_ego)
-
+    # T = np.rot
     # draw_sampled trajectories
     if traj_samples is not None:
         for traj in traj_samples[time_step]:
@@ -115,7 +124,7 @@ def create_plot(sumo_sim: SumoSimulation, time_step:int=None, _draw_params_ego=N
     plt.draw()
 
 # Print iterations progress
-def printProgressBar (iteration, total, prefix = '', suffix = '', decimals = 1, length = 100, fill = '█'):
+def _printProgressBar (iteration, total, prefix ='', suffix ='', decimals = 1, length = 100, fill ='█'):
     """
     Call in a loop to create terminal progress bar
     @params:

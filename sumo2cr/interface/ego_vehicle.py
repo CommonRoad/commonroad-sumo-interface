@@ -1,7 +1,7 @@
 import warnings
 from typing import Dict, List, Union
 import numpy as np
-
+import copy
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.prediction.prediction import TrajectoryPrediction
@@ -77,8 +77,16 @@ class EgoVehicle:
         else:
             raise ValueError('time needs to be None or integer')
 
-    def get_planned_state(self, step: int=0):
-        return self._planned_trajectories[self.current_time_step-1][step]
+    def get_planned_state(self, delta_step: int=0):
+        planned_state:State = copy.deepcopy(self._planned_trajectories[self.current_time_step-1][0])
+        if self.delta_steps > 1:
+            # linear interpolation
+            for state in planned_state.attributes:
+                curr_state = getattr(self.get_state_at_timestep(self.current_time_step-1), state)
+                next_state = getattr(planned_state, state)
+                setattr(planned_state, state, curr_state + (delta_step+1)/self.delta_steps * (next_state-curr_state))
+
+        return planned_state
 
     @property
     def current_state(self) -> State:

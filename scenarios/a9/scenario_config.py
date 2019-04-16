@@ -6,7 +6,7 @@ class Conf(SumoCommonRoadConfig):
     dt = 0.1 # length of simulation step
     delta_steps = 1 # number of substeps simulated in SUMO during every dt
     command_line_input = False  # if true, ignore the simulation_step and ask in command line
-    simulation_steps = 100
+    simulation_steps = 70
 
     # plotting
     video_start = 1
