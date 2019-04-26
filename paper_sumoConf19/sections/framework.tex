@@ -1,23 +1,69 @@
 \section{Coupled Simulation}
 
-In this section we introduce the motion planning framework based on \crio\ for interfacing motion planners and present the realized interface to SUMO.
+We first introduce the motion planning framework based on \crio\ for interfacing motion planners and present the realized interface to SUMO afterwards.
 
 \subsection{\crio}
 
-\crio\ is a tool written in Python for reading \Cm\ \cite{Althoff2017a} scenario files and providing several functionalities for motion planning. It serves as an interface for arbitrary motion planners and can be used to generate solutions to CommonRoad benchmarks for motion planning of automated vehicles.
-\Cm\ scenarios consist of a map based on the lanelet format \cite{Bender2014} and a planning problem defined by a goal region for one or multiple, cooperating vehicles. Based on \crio\, we have developed a software framework for motion planning including a collision-checker, reachability analysis  \cite{soentges}, and set-based prediction of traffic participants \cite{Koschi2017a}. \todo{name more papers from group?}
+\crio\ is a tool written in Python for reading \Cm\ \cite{Althoff2017a} scenario files and providing several functionalities for motion planning. It serves as an interface for arbitrary motion planners to CommonRoad benchmarks. CommonRoad benchmarks for motion planning of automated vehicles consist of a map based on the lanelet format \cite{Bender2014}, static and dynamic obstacles, and a planning problem defined by an initial state and goal regions for one or multiple, cooperating vehicles. The same structure is represented in \crio\ scenario objects.\todo{insert diagram} Based on \crio\, we have developed a software framework for motion planning including a collision-checker\footnote{https://gitlab.lrz.de/tum-cps/commonroad-collision-checker}, reachability analysis \cite{soentges}, and set-based prediction of traffic participants \cite{Koschi2017a}. \todo{name more papers from group?}
 
-\subsection{Interface}
+\subsection{Map Conversion}
+
+Prior to the simulation, a common road network needs to be defined in \Cm\ .xml and SUMO .net.xml format. Road networks in SUMO are represented similar to OpenDRIVE \todo{insert source} by \textit{edges} and \textit{junctions}. Edges consist of one or multiple lanes defined by a polylines as a reference paths and a width. At junctions, edges are linked via \textit{connections}, that denote which outgoing lanes are reachable from which incoming lanes of respective edges.
+
+In contrast, lanelets in CommonRoad are defined by its left and right bound modeled by arrays of vertices. Lanelets are connected via successor-predecessor relations as well as adjacency relations. A lanelet is denoted as the successor of another lanelet, if the starting vertices of the successor coincides with the end vertices of the predecessor. Lanes of a road are implicitly defined by left and right adjacency relations of lanelets.
+%
+\begin{figure}[!htpb]
+	\centering
+	\footnotesize
+	\psfrag{a}[r][c]{initial occupancy}	
+	\psfrag{a}[c][c]{left bound}
+	\psfrag{b}[c][c]{right bound}
+	\psfrag{e}[c][c]{\shortstack{start points}}
+	\psfrag{f}[c][c]{\shortstack{end \\ points}}
+	\psfrag{g}[c][c]{\shortstack{driving \\ direction}}
+	\psfrag{h}[c][c]{\shortstack{point of \\ polyline}}
+	\psfrag{k}[l][c]{$\mathrm{lanelet}_1$}
+	\psfrag{m}[l][c]{$\mathrm{lanelet}_2$}
+	\psfrag{n}[l][c]{$\mathrm{lanelet}_3$}
+	\psfrag{o}[l][c]{$\mathrm{lanelet}_4$}
+	\psfrag{p}[l][c]{$\mathrm{lanelet}_5$}
+	\psfrag{q}[r][c]{$\mathrm{lane}_1$} 	
+	\psfrag{r}[r][c]{\shortstack{$\mathrm{lane}_{2,3}$}}%,\\$\mathrm{lane}_3$}}
+	\psfrag{s}[l][c]{$\mathrm{lane}_1$}
+	\psfrag{t}[l][c]{$\mathrm{lane}_2$}
+	\psfrag{u}[l][c]{$\mathrm{lane}_3$}
+	\psfrag{c}[c][c]{center line}
+	\psfrag{X}[c][c]{$\mathrm{x}$}
+	\psfrag{Y}[c][c]{$\mathrm{y}$}
+	\psfrag{U}[c][c]{$\mathrm{u}$}
+	\psfrag{W}[c][c]{$\mathrm{w}$}
+	\psfragfig[width=0.6\columnwidth]{./fig/lanelets_MA.eps}
+	\caption{Lanelet format}
+	\label{fig:lanelets}
+\end{figure}
+
+To represent the same road network in both formats, a conversion from SUMO to CommonRoad is performed by first converting SUMO to the similar OpenDRIVE \todo{opendrive} format using the tool netconvert from SUMO. From that format a map in \Cm\ format is created using our OpenDrive2Lanelet converter \cite{Althoff2018b}. Alternatively, OpenDRIVE maps can be used as a common basis for SUMO and CommonRoad maps. An example for a map conversion is shown in \cref{fig:tri_junction_sumo}. In the future, we will provide a converter from \Cm\ maps to SUMO as a third option.
+
+\begin{figure}[htbp]
+	\centering
+	\subfloat[SUMO]{\includegraphics[width=0.4\textwidth,trim={0cm -1cm 0 0cm},clip]{images/tri_junction_sumo}}
+	\hfil
+	\subfloat[CommonRoad]{\includegraphics[width=0.5\linewidth,trim={0.9cm 0.2cm 1cm 1cm},clip]{fig/tri_junction_cr}}
+	\caption{SUMO road network converted to CommonRoad map format}
+	\label{fig:tri_junction_sumo}
+\end{figure}
+
+
+\subsection{Vehicle Interface}
 \begin{figure}[!htbp]
 	\centering
-	\includegraphics[height=4cm]{fig/interface}%
+	\resizebox{.9\textwidth}{!}{\input{fig/interface_nofont.pdf_tex}}
 	\caption{Synchronization between SUMO and Motion Planning Framework}
 	\label{fig:flow}
 \end{figure}
-%
-To synchronize SUMO and \crio, we use an interface  with an internal structure shown in \cref{fig:flow}. Prior to the simulation, a common map needs to be available in the \Cm\ and SUMO format. This can be achieved by a common OpenDrive \todo{ref} map, which is converted to the similar SUMO format using netconvert and to \Cm\ format using our Opendrive2Lanelet converter \cite{Althoff2018b}. As a second option, we implemented a converter from \Cm\ maps to SUMO.
 
-During simulation, the states of traffic participants and the host vehicles are exchanged via commands from the TraCI API of SUMO. For considering collaborative planning scenarios as well, the interface can handle multiple host vehicles as well. While the host vehicles are simulated using a user defined vehicle model in the by the interface, all other vehicles are simulated in SUMO. The states of all vehicles in SUMO are read at every time step using the TraCI command \texttt{get\_all\_traffic\_partcipants} and transfered to a scenario object in \crio .
+To synchronize the simulations in SUMO and \crio, we use an interface  with an internal structure shown in \cref{fig:flow}. During the co-simulation, the states of traffic participants and the trajectories $ x_H(t) \in \mathbb{R}^n$ of host vehicles are exchanged via commands from the TraCI API of SUMO. For considering collaborative motion planning scenarios as well, the interface can handle multiple host vehicles. While the host vehicles are simulated using a user defined vehicle model by the interface, all other vehicles are simulated in SUMO. In SUMO, the states of traffic participants $ x_T(t) \in \mathbb{R}^4$ are defined by position, velocity and orientation. These states are read before planning every cycle with duration $ \Delta t_C \in \mathbb{R}^+$ of the motion planner using TraCI and converted to a \crio scenario object. This scenario object can  Note that SUMO can be simulated with smaller time steps $ \Delta t_S = \dfrac{\Delta t_C}{m} $, $ m\geq 1 $ to enhance accuracy.
+
 
 
 
