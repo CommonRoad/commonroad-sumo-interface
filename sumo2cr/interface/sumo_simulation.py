@@ -147,10 +147,27 @@ class SumoSimulation:
         for i in range(self.delta_steps):
             # send ego vehicles to SUMO
             if not self._dummy_ego_simulation and len(self.ego_vehicles) > 0:
+                #TODO: merge the functions _send_ego_vehicles and forward_info2sumo and call in correct order
                 self._send_ego_vehicles(self.ego_vehicles, i)
 
             # execute SUMO simulation step
             traci.simulationStep()
+
+            if EgoSyncConfig.debug_mode == True:
+                print('-------------------------------------------------------------------')
+                print('STEP: ' + str(step))
+                print('-----------')
+            traj_index = get_traj_index(current_time)
+            # Check if there is a lanelet change in the configured time window
+            lc_future_status, lc_future_timestamp = check_lanelets_future_change(lanelet_network,
+                                                                                 lanelet_check_time_window, traj_index)
+            # If there is a lanelet change, check whether the change is just started
+            lc_status = check_lc_start(self.vehicledomain, ego_id, lc_future_status, old_lateral_position)
+            old_lateral_position = self.vehicledomain.getLateralLanePosition(ego_id)
+            # Calculate the sync mechanism based on the future information
+            sync_mechanism = check_sync_mechanism(self.vehicledomain, ego_id, lc_status, traj_index)
+            # Execute MoveXY or SUMO lane change according to the sync mechanism
+            forward_info2sumo(self.vehicledomain, sync_mechanism, traj_index, ego_id)
 
         # get updated obstacles from sumo
         self._current_time_step += 1
@@ -352,6 +369,11 @@ class SumoSimulation:
     def check_lanelets_future_change(self,lanelet_network, time_window,traj_index):
         """
         Check the lanelet changes of the ego vehicle in the future time_window
+        :param lanelet_network: object of the lanelet network
+        :param time_window: the time of the window to check the lanelet change
+        :param traj_index: index of the planner planner output corresponds to the current time
+        :return: lc_status: status of the lanelet change in the next time_window
+        :return: lc_timestamp: timestamp of this change, not used till now and not tested
         """
         #TODO to be adjusted to use commonroad planner trajectory
         lc_status='NO_LC'
@@ -391,6 +413,11 @@ class SumoSimulation:
         change prediction. Note that checking the change of lateral position only is sensitive to the tiny changes, also
         at the boundaries of the lanes the lateral position sign is changed because it will be calculated relative to
         the new lane. So we check the future lanelet change to avoid these issues.
+        :param traci_vehdomain: traci vehicle domain
+        :param ego_id: id of the ego vehicle (string)
+        :param lc_future_status: future lanelet changes status
+        :param old_lateral_position: the ego vehicle lateral position in the last step
+        :return: retval: the status whether the ego vehicle starts a lane change or no
         """
         if lc_future_status=='RIGHT_LC' and old_lateral_position>traci_vehdomain.getLateralLanePosition(ego_id):
             retval='RIGHT_LC_STARTED'
@@ -406,6 +433,10 @@ class SumoSimulation:
         """
         Check the L2 distance between SUMO position and the planner position and return CONSISTENCY_ERROR if it is
         above the configured margin
+        :param traci_vehdomain: traci vehicle domain
+        :param ego_id: id of the ego vehicle (string)
+        :param traj_index: index of the planner planner output corresponds to the current time
+        :return: retval: the status whether there is consistency error between sumo and planner positions or no
         """
         #TODO to be adjusted to use commonroad planner trajectory
         retval='CONSISTENCY_NO_ERROR'
@@ -426,6 +457,11 @@ class SumoSimulation:
     def check_sync_mechanism(self,traci_vehdomain,ego_id,lc_status,traj_index):
         """
         Define the sync mechanism type that should be executed according to the ego vehicle motion
+        :param traci_vehdomain: traci vehicle domain
+        :param ego_id: id of the ego vehicle (string)
+        :param lc_status: status of the lanelet change in the next time_window
+        :param traj_index: index of the planner planner output corresponds to the current time
+        :return: retval: the sync mechanism that should be followed while communicating from the interface to sumo
         """
         if self.conf.force_movexy_sync==False:
             #Check the error between SUMO and CR positions
@@ -459,6 +495,10 @@ class SumoSimulation:
     def forward_info2sumo(self,traci_vehdomain,sync_mechanism,traj_index,ego_id):
         """
         Forward the information to sumo (either initiate moveToXY or changeLane) according to the sync mechanism
+        :param traci_vehdomain: traci vehicle domain
+        :param sync_mechanism: the sync mechanism that should be followed while communicating from the interface to sumo
+        :param traj_index: index of the planner planner output corresponds to the current time
+        :param ego_id: id of the ego vehicle (string)
         """
         #TODO to be adjusted to use commonroad planner trajectory
         if sync_mechanism=='SYNC_MOVE_XY':
