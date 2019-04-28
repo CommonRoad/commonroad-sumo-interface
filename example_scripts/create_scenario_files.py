@@ -13,7 +13,7 @@ from commonroad.scenario.trajectory import State
 net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/cross_example_map/cross_example_map.net.xml"
 net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/simple_crossing/simple_crossing.net.xml"
 net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/tri_junction/tri_junction.net.xml"
-sumo_cfg_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/a9/a9.sumo.cfg"
+# sumo_cfg_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/a9/a9.sumo.cfg"
 
 # parameters
 dt = 0.1
@@ -36,6 +36,9 @@ else:
 
 plt.figure(figsize=(25, 25))
 draw_object(scenario.lanelet_network)
+
 plt.autoscale()
 plt.axis('equal')
+plt.xlim([290,380])
+plt.ylim([195,250])
 plt.show()

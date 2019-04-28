@@ -18,12 +18,12 @@ from config.plot_params import draw_params_obstacle
 from reactive_planner import ReactivePlanner
 from commonroad_cc.collision_detection.pycrcc_collision_dispatch import create_collision_checker
 
+# from scenarios.a9.scenario_config import Conf as conf
 from scenarios.a9.scenario_config import Conf as conf
-# from scenarios.tri_junction.scenario_config import Conf as conf
-planning_horizon = 20#20
+planning_horizon = 25#20
 planning_horizon_spot=planning_horizon
 a_min_ego = -5
-a_max_ego = 3
+a_max_ego = 5
 
 dummy_ego_simulation=False
 DEBUG=False
@@ -91,11 +91,11 @@ class SumoSimulationPrediction(SumoSimulation):
                                 rect_length=self.conf.ego_veh_length, rect_width=self.conf.ego_veh_width)
         self.spot.setObstacles(self.cr_scenario)
         self.spot.setAmaxOfVehicles(5)
-        self.spot.setAmaxLongOfVehicles(0.05)
-        self.spot.setAminLongOfVehicles(-0.05)
+        self.spot.setAmaxLongOfVehicles(0.02)
+        self.spot.setAminLongOfVehicles(-0.02)
         self.spot.setComputeM1(True)
         self.spot.setComputeM2(True)
-        self.spot.setComputeM3(False)
+        self.spot.setComputeM3(True)
         self.spot.setOnlyInLaneOfVehicles(True)
 
         self.spot.calcOccupancies(num_threads=4,verbose=0)
@@ -141,11 +141,12 @@ for t in range(conf.simulation_steps):
                 ego_vehicle_planners[id].x_0 = current_state
                 ego_vehicle_planners[id].set_reference_lane(0)
                 ego_vehicle_planners[id].set_desired_speed(current_state.velocity)
+                # ego_vehicle_planners[id].set_desired_speed(5)
 
-            if t==20-18:
+            if t==20:
                 direction=-1
                 ego_vehicle_planners[id].set_reference_lane(direction)
-            elif t==50-18:
+            elif t==50:
                 direction=1
                 ego_vehicle_planners[id].set_reference_lane(direction)
             # else:

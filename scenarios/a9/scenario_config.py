@@ -6,10 +6,10 @@ class Conf(SumoCommonRoadConfig):
     dt = 0.1 # length of simulation step
     delta_steps = 1 # number of substeps simulated in SUMO during every dt
     command_line_input = False  # if true, ignore the simulation_step and ask in command line
-    simulation_steps = 70
+    simulation_steps = 100
 
     # plotting
-    video_start = 1
+    video_start = 20
     video_end = simulation_steps
     scenario_name = 'a9'
     with_sumo_gui = False
@@ -19,12 +19,12 @@ class Conf(SumoCommonRoadConfig):
     plot_x2 = 300
     plot_y1 = -10 #plot_y1 and plot_y2 defines the range of plotted scnario in y axis
     plot_y2 = 600
-    figsize_x = 15
-    figsize_y= 20
-    window_width = 70
-    window_height = 70
+    figsize_x = 70/13#15
+    figsize_y= 20/13#20
+    window_width = 70 #70
+    window_height = 19
 
     # ego vehicle
-    presimulation_steps = 110
+    presimulation_steps = 120
     ego_veh_width = 1.674
     ego_veh_length = 4.298

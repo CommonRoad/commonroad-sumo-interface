@@ -1,10 +1,13 @@
 \section{Evaluation}
 
-To demonstrate the presented combination of our motion planning framework with SUMO, by a highway scenario with multiple vehicles interacting with the host vehicle. The trajectory planner of the host vehicle is performing a ride with constant velocity for $ \SI{1.3}{\second} $ before executing a lane change combined with a braking maneuver with an acceleration of $a = \SI{-3.0}{\metre\per\second^{2}}$. The step size for the simulation in SUMO is chosen as $ \Delta t = \SI{0.15}{\second} $.
+We demonstrate the presented combination of our motion planning framework with SUMO by a highway scenario with multiple vehicles interacting with the host vehicle. We use a sampling-based motion planner \cite{Werling2012} which utilizes the CommonRoad collision-checker\footnote{https://gitlab.lrz.de/tum-cps/commonroad-collision-checker} and a constant velocity prediction for surrounding vehicles. As a time step length of $ t_C=t_S=\SI{0.1}{\second} $ is used and the planning horizon of the motion planner is $ \SI{2}{\second} $.
+
+The trajectory planner of the host vehicle is performing a ride with constant velocity for $ \SI{1.3}{\second} $ before executing a lane change combined with a braking maneuver with an acceleration of $a = \SI{-3.0}{\metre\per\second^{2}}$.
 
 \begin{figure}[!htbp]
 	\centering
-	\input{fig/eval.pdf_tex}%
+%	\input{fig/eval.pdf_tex}%
+	\includegraphics[width=\columnwidth]{fig/50.pdf}
 	\caption{Lane change in highway scenario at different time steps $ t $.}
 	\label{fig:eval}
 \end{figure}

@@ -99,7 +99,9 @@ class EgoVehicle:
         if time_step == self.initial_state.time_step:
             return self.initial_state
         else:
-            return self._state_dict[time_step]
+            state = self._state_dict[time_step]
+            state.time_step = 0
+            return state
 
     @current_state.setter
     def current_state(self,current_state):
