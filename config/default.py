@@ -34,3 +34,9 @@ class SumoCommonRoadConfig():
     with_sumo_gui = False
     command_line_input = False  # if true, ignore the simulation_step and ask in command line
 
+    #ego vehicle sync parameters
+    lanelet_check_time_window = 5 #Time window to detect the lanelet change in seconds
+    debug_mode = True #Flag enables debug messages in the console
+    protection_margin = 2 #The absolute margin allowed between the planner position and ego position in SUMO
+    consistency_window = 4 #Variable can be used  to force the consistency to certain number of steps
+    force_movexy_sync = False #Used to limit the sync mechanism only to movexy
