@@ -48,6 +48,7 @@ class EgoVehicle:
         self._planned_trajectories[self.current_time_step] = planned_state_list
         self.add_state(planned_state_list[0])
 
+    @property
     def get_planned_trajectory(self) -> List[State]:
         """Get planned trajectory from current time step"""
         return self._planned_trajectories[self.current_time_step]
@@ -78,11 +79,11 @@ class EgoVehicle:
             raise ValueError('time needs to be None or integer')
 
     def get_planned_state(self, delta_step: int=0):
-        planned_state:State = copy.deepcopy(self._planned_trajectories[self.current_time_step-1][0])
+        planned_state:State = copy.deepcopy(self._planned_trajectories[self.current_time_step][0])
         if self.delta_steps > 1:
             # linear interpolation
             for state in planned_state.attributes:
-                curr_state = getattr(self.get_state_at_timestep(self.current_time_step-1), state)
+                curr_state = getattr(self.current_state, state)
                 next_state = getattr(planned_state, state)
                 setattr(planned_state, state, curr_state + (delta_step+1)/self.delta_steps * (next_state-curr_state))
 
@@ -121,7 +122,6 @@ class EgoVehicle:
 
     def add_state(self,state):
         self._state_dict[self._current_time_step+1] = state
-        self._current_time_step += 1
 
     @property
     def driven_trajectory(self) -> TrajectoryPrediction:

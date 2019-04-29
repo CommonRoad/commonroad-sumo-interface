@@ -7,7 +7,7 @@ ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
 class SumoCommonRoadConfig():
     verbose = True
     # simulation
-    dt = 0.2  # length of simulation step of the interface
+    dt = 0.1  # length of simulation step of the interface
     delta_steps = 2  # number of sub-steps simulated in SUMO during every dt
     presimulation_steps = 10  # time step at which synchronization of ego vehicle starts
 
@@ -35,8 +35,9 @@ class SumoCommonRoadConfig():
     command_line_input = False  # if true, ignore the simulation_step and ask in command line
 
     #ego vehicle sync parameters
-    lanelet_check_time_window = 5 #Time window to detect the lanelet change in seconds
+    lanelet_check_time_window = int(2/dt) #Time window to detect the lanelet change in seconds
     debug_mode = True #Flag enables debug messages in the console
-    protection_margin = 2 #The absolute margin allowed between the planner position and ego position in SUMO
+    protection_margin = 2.0 #The absolute margin allowed between the planner position and ego position in SUMO
     consistency_window = 4 #Variable can be used  to force the consistency to certain number of steps
-    force_movexy_sync = False #Used to limit the sync mechanism only to movexy
+    lane_change_sync = True #Used to limit the sync mechanism only to movexy
+    lane_change_tol = 0.00 # tolerance for detecting start of lane change
