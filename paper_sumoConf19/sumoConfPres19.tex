@@ -1,0 +1,210 @@
+%------------------------------------------------------------------------
+% Presentation example for students by Markus Koschi
+%
+% compile with LaTeX + dvips + ps2pdf or 
+% compile with PdfLaTeX after removing all eps figures 
+
+%------------------------------------------------------------------------
+\documentclass[shortpres,aspectratio=43]{beamer}
+%\documentclass[shortpres,aspectratio=169]{beamer}
+\usetheme{CambridgeUS}
+
+
+\setbeamertemplate{footline}
+{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,left]{author in head/foot}%
+  \hspace*{4ex}\usebeamerfont{author in head/foot}\insertshortauthor%~~\beamer@ifempty{\insertshortinstitute}{}{(\insertshortinstitute)}
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+    %\usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
+    \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}\part{title}
+\beamertemplatenavigationsymbolsempty
+
+%color specification-----------------------------------------------------
+\definecolor{TUMblue}{RGB}{27, 94, 170}%{rgb}{0.00, 0.40, 0.74}
+\definecolor{TUMgray}{rgb}{0.85, 0.85, 0.86}
+\definecolor{TUMpantone285C}{rgb}{0.00, 0.45, 0.81}
+\definecolor{TUMpantone300C}{RGB}{27, 94, 170} %uncorrected TUMpantone300C
+\definecolor{lightblue}{RGB}{213,227,241}%{rgb}{0.7529,0.8118,0.9333}
+
+\setbeamercolor{block title}{fg=white, bg=TUMblue}
+\setbeamercolor{block body}{bg=lightblue}
+\setbeamertemplate{blocks}[rounded][shadow=true]
+
+%------------------------------------------------------------------------
+\setbeamercolor{frametitle}{bg=TUMblue, fg=white}
+\setbeamercolor{palette primary}{bg=TUMblue, fg=white}%{fg=TUMblue,bg=TUMgray}
+\setbeamercolor{palette secondary}{use=palette primary,bg=TUMblue, fg=white}
+\setbeamercolor{palette tertiary}{use=palette primary,fg=white, bg=TUMblue}
+\setbeamercolor{palette quaternary}{use=palette primary,fg=white, bg=TUMblue}
+
+\setbeamercolor{title}{bg=TUMblue,fg=white}
+\setbeamercolor{item projected}{use=item,fg=black,bg = lightblue}
+\setbeamercolor{block title}{fg=black, bg=lightblue}
+\setbeamercolor{block body}{bg=white}
+\setbeamertemplate{blocks}[rounded][shadow=true]
+
+%------------------------------------------------------------------------
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamercolor{bibliography item}{parent=palette primary}
+\setbeamercolor{bibliography entry author}{fg=TUMblue}
+
+%------------------------------------------------------------------------
+\usepackage{subfig}
+\usepackage{textpos} % for figure (logo) on slides
+\usepackage{psfrag} % for \psfrag in figures
+%\usepackage{algorithm,algpseudocode} % for algorithm environment
+%\usepackage{booktabs} % for rulers in tables
+\usepackage{units} % for units to values
+\usepackage{anyfontsize}
+%\usepackage{hyperref}
+\usepackage{graphicx}
+
+%-----------------------------------------------------------------------
+\newcommand{\at}{\fontfamily{ptm}\selectfont @}
+\newcommand{\ra}[1]{\renewcommand{\arraystretch}{#1}} %to change the row spacing in tables
+
+\newcommand\blfootnote[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}\footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+%-----------------------------------------------------------------------
+\title[Title]{Coupling SUMO with a Motion Planning Framework for Automated Vehicles}
+
+\author[Name]{Moritz Klischat, Octav Dragoi, Mostafa Eissa, Andong Tan, and Matthias Althoff}
+\institute[TU M\"unchen]{Technical University of Munich}
+
+\date{May~14,~2019}
+
+%---------------------------------------------------------------------
+\begin{document}
+
+%% TUM logo
+\addtobeamertemplate{frametitle}{}{%
+\begin{textblock*}{\textwidth}(.91\textwidth,-0.925cm) % for aspectratio=43
+\includegraphics[height=0.65cm]{./fig/TUM_Logo_weiss_e.eps} % for aspectratio=43
+%\begin{textblock*}{\textwidth}(.92\textwidth,-0.93cm) % for aspectratio=169
+%\includegraphics[height=0.7cm]{./fig/TUM_Logo_weiss_e.eps} % for aspectratio=169
+\end{textblock*}}
+
+
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+
+\section{1. Introduction}
+
+\begin{frame}{What is CommonRoad?}
+  Platform for motion planning algorithm testing.
+  \begin{itemize}
+    \item Scenario: a road network, obstacles, traffic rules, surrounding cars.
+    \item The algorithm controls an ``ego vehicle'', and CR scores it.
+    \item We have about $n$ scenarios currently, from different sources.
+  \end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{What is the main challenge?}
+  Automatic scenario generation - a programmatic way of generating traffic. 
+  \begin{itemize}
+    \item We can increase the number of scenarios by 100x.
+    \item More robust testing, more representative scores.
+  \end{itemize}
+  \vspace{10pt}
+  
+  SUMO can help!
+  \begin{itemize}
+    \item Populate arbitrary road networks with realistic traffic.
+  \end{itemize}
+
+\end{frame}
+
+\section{2. CommonRoad - SUMO Integration}
+
+\begin{frame}{Challenges}
+  Achieving a stable synchronization between SUMO and CommonRoad.
+  \begin{enumerate}
+    \item Convert the map formats and obstacle information.
+    \item Synchronize the ego vehicle position using TraCI.
+    \item Augment SUMO to allow more realistic movements.
+  \end{enumerate}
+\end{frame}
+
+%\begin{frame}{Outline}
+%\begin{enumerate}
+%\item Item
+%\vfill \item Item
+%\vfill \item Item
+%\vfill \item Item
+%\vfill \item Item
+%\end{enumerate} 
+%\end{frame}
+
+\begin{frame}{Map Conversion}
+  Not sure, should we even have a slide here, or skip this altogether?
+\end{frame}
+
+\begin{frame}{Framework Synchronization}
+  \begin{itemize}
+    \item TraCI forwards the ego vehicle position at every step.
+    \item Traffic information from SUMO goes back to CommonRoad.
+  \end{itemize}
+  \begin{figure}[!htbp]
+    \centering
+    \includegraphics[height=0.5\textheight]{./fig/interface}
+    \caption{Interface Data Flow}
+    \label{fig:interface}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{SUMO Proposed Changes}
+  \begin{itemize}
+    \item A method for executing smooth lane changes. 
+    \item Helpful for ego vehicle path planning.
+  \end{itemize}
+  \begin{figure}[!htbp]
+    \centering
+    \subfloat{%
+        \includegraphics[width=0.5\textwidth]{fig/orig}%
+    }
+    \hfill
+     \subfloat{%
+        \includegraphics[width=0.5\textwidth]{fig/cont10}%
+     }
+    \caption{Continuous vs. linear lane change}
+    \label{fig:lanechange}
+  \end{figure}
+\end{frame}
+
+
+\section{3. Results}
+
+\begin{frame}{Results}
+Something!
+
+\end{frame}
+
+\section{4. Conclusions}
+\begin{frame}{Conclusions}
+
+\begin{itemize}
+\item Item
+\vfill \item  Item
+\vfill \item  Item
+\end{itemize}
+
+\end{frame}
+\end{document}
