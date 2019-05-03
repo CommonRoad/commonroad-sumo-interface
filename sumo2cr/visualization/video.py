@@ -1,9 +1,9 @@
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from matplotlib import pyplot as plt, animation as manimation
 from config.plot_params import draw_params_obstacle, draw_params_ego
-from pathConfig import FFMPEG_PATH
+from pathConfig import FFMPEG_PATH, DEFAULT_OUTPUT_FOLDER
 import warnings
-import os, sys, numpy as np
+import os
 import time
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 
@@ -23,7 +23,7 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
         return
 
     if out_folder is None:
-        out_folder = os.path.join(os.path.dirname(__file__), '../..', 'videos/')
+        out_folder = os.path.join(os.path.dirname(__file__), '../..', DEFAULT_OUTPUT_FOLDER)
 
     if not os.path.isdir(out_folder):
         raise ValueError('out_folder {} does not exist.'.format(out_folder))
@@ -33,7 +33,7 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
     plot_dir = os.path.join(out_folder,timestamp)
     os.makedirs(plot_dir)
 
-    # Prerequisite: 'ffmpeg' must be installed and its path has to be written to FFMPEG_PATH in var_dict.py
+    # Prerequisite: 'ffmpeg' must be installed and its path has to be written to FFMPEG_PATH in pathConfig.py
     frames_per_second = 1/(sumo_sim.dt)
 
     plt.rcParams['animation.ffmpeg_path'] = FFMPEG_PATH

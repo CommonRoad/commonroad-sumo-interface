@@ -1,12 +1,11 @@
 from config.default import SumoCommonRoadConfig
 
-
 class Conf(SumoCommonRoadConfig):
     #simulation
     dt = 0.1 # length of simulation step
     delta_steps = 1 # number of substeps simulated in SUMO during every dt
     command_line_input = False  # if true, ignore the simulation_step and ask in command line
-    simulation_steps = 75
+    simulation_steps = 120
 
     # plotting
     video_start = 15
@@ -28,3 +27,11 @@ class Conf(SumoCommonRoadConfig):
     presimulation_steps = 120
     ego_veh_width = 1.674
     ego_veh_length = 4.298
+
+    #ego vehicle sync parameters
+    lanelet_check_time_window = int(2/dt) #Time window to detect the lanelet change in seconds
+    debug_mode = True #Flag enables debug messages in the console
+    protection_margin = 2.0 #The absolute margin allowed between the planner position and ego position in SUMO
+    consistency_window = 4 #Variable can be used  to force the consistency to certain number of steps
+    lane_change_sync = True #Used to limit the sync mechanism only to movexy
+    lane_change_tol = 0.00 # tolerance for detecting start of lane change

@@ -146,7 +146,7 @@ for t in range(conf.simulation_steps):
             if t==20:
                 direction=-1
                 ego_vehicle_planners[id].set_reference_lane(direction)
-            elif t==50:
+            elif t==52:
                 direction=1
                 ego_vehicle_planners[id].set_reference_lane(direction)
             # else:

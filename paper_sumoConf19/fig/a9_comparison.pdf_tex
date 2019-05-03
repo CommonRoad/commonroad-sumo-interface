@@ -1,0 +1,68 @@
+%% Creator: Inkscape inkscape 0.91, www.inkscape.org
+%% PDF/EPS/PS + LaTeX output extension by Johan Engelen, 2010
+%% Accompanies image file 'a9_comparison.pdf' (pdf, eps, ps)
+%%
+%% To include the image in your LaTeX document, write
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics{<filename>.pdf}
+%% To scale the image, write
+%%   \def\svgwidth{<desired width>}
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics[width=<desired width>]{<filename>.pdf}
+%%
+%% Images with a different path to the parent latex file can
+%% be accessed with the `import' package (which may need to be
+%% installed) using
+%%   \usepackage{import}
+%% in the preamble, and then including the image with
+%%   \import{<path to file>}{<filename>.pdf_tex}
+%% Alternatively, one can specify
+%%   \graphicspath{{<path to file>/}}
+%% 
+%% For more information, please see info/svg-inkscape on CTAN:
+%%   http://tug.ctan.org/tex-archive/info/svg-inkscape
+%%
+\begingroup%
+  \makeatletter%
+  \providecommand\color[2][]{%
+    \errmessage{(Inkscape) Color is used for the text in Inkscape, but the package 'color.sty' is not loaded}%
+    \renewcommand\color[2][]{}%
+  }%
+  \providecommand\transparent[1]{%
+    \errmessage{(Inkscape) Transparency is used (non-zero) for the text in Inkscape, but the package 'transparent.sty' is not loaded}%
+    \renewcommand\transparent[1]{}%
+  }%
+  \providecommand\rotatebox[2]{#2}%
+  \ifx\svgwidth\undefined%
+    \setlength{\unitlength}{422.66290283bp}%
+    \ifx\svgscale\undefined%
+      \relax%
+    \else%
+      \setlength{\unitlength}{\unitlength * \real{\svgscale}}%
+    \fi%
+  \else%
+    \setlength{\unitlength}{\svgwidth}%
+  \fi%
+  \global\let\svgwidth\undefined%
+  \global\let\svgscale\undefined%
+  \makeatother%
+  \begin{picture}(1,0.72720299)%
+    \put(0,0){\includegraphics[width=\unitlength,page=1]{a9_comparison.pdf}}%
+    \put(0.0030673,0.59750603){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$t=\SI{5.0}\second$}}}%
+    \put(0.0030673,0.43883307){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$t=\SI{5.7}\second$}}}%
+    \put(0.0030673,0.28016014){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$t=\SI{6.1}\second$}}}%
+    \put(0.0030673,0.12148713){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$t=\SI{9.4}\second$}}}%
+%    \put(0,0){\includegraphics[width=\unitlength,page=2]{a9_comparison.pdf}}%
+    \put(0.65582438,0.68654869){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{using \texttt{changeLane}}}}%
+    \put(0.19922776,0.68654869){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{using \texttt{moveToXY}}}}%
+    \put(0.3737671,0.02137325){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{predicted occupancy}}}%
+%    \put(0,0){\includegraphics[width=\unitlength,page=3]{a9_comparison.pdf}}%
+    \put(0.1374167,0.02137325){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{traffic participant}}}%
+%    \put(0,0){\includegraphics[width=\unitlength,page=4]{a9_comparison.pdf}}%
+    \put(0.63075073,0.02101354){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{host vehicle}}}%
+%    \put(0,0){\includegraphics[width=\unitlength,page=5]{a9_comparison.pdf}}%
+    \put(0.79881538,0.02101354){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{planned trajectory}}}%
+  \end{picture}%
+\endgroup%

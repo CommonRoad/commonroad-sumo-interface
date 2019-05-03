@@ -34,7 +34,7 @@ draw_params_ego = {'dynamic_obstacle': {
                             'draw_icon': False,
                             'draw_bounding_box': True,
                             'show_label': False,
-                            'trajectory_steps': 20,
+                            'trajectory_steps': 0,
                             'zorder': 20,
                             'shape': basic_shape_parameters_ego,
                             'occupancy': {

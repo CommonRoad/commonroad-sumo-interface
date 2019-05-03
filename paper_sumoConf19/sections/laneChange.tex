@@ -45,14 +45,14 @@ In the base case where no lateral speed constraint is given, calling the functio
 \texttt{computeSpeedLat} returns $v(t_k)$ and increment the current step
 $ k\rightarrow k+1$ accordingly as shown in \cref{alg:algLC}.
 %
-If the vehicle has a lateral speed limit $ v_{max} $, the velocity for the computation of $ d(t_k) $ is limited (c.f. line \ref{line:vmax}) and a second iterator $ l \in \mathbb{N} $ is introduced. $ l $ is only incremented after the traveled distance $ d(t_{k+1}) $ exceeds the distance without consideration of $ v_{max} $ at $ t_l $ (c.f. line \ref{line:l}).
+If the vehicle has a lateral speed limit $ v_{max} $, the velocity for the computation of $ d(t_k) $ is limited (c.f. line \ref{line:vmax}) and a second iterator $ l \in \mathbb{N} $ is introduced. $ l $ is only incremented after the traveled distance $ d(t_{k+1}) $ exceeds the distance without consideration of $ v_{max} $ at $ t_l $ (c.f. line \ref{line:l}). This leads to an increased lane change duration.
 
 
 \begin{algorithm}
   \caption{Smooth Lane Change}
   \label{alg:algLC}
   \begin{algorithmic}[1] % enter the algorithmic environment
-    \Require{total lateral distance $ D $}
+    \Require{total lateral distance $ D $, maximal velocity $ v_{max} $, }
     \State $k = 0$
     \State $l = 0$
     \While{$l <= n$}
