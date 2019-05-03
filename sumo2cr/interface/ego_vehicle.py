@@ -1,7 +1,7 @@
 import warnings
 from typing import Dict, List, Union
 import numpy as np
-
+import copy
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.prediction.prediction import TrajectoryPrediction
@@ -35,18 +35,20 @@ class EgoVehicle:
         """
         Set planned trajectory beginning with current time step.
         :param planned_state_list:
-        :param init_time_step:
+        :param initial_time_step. If None, add at current time step
         :return:
         """
+
         assert len(planned_state_list) >= self.delta_steps,\
             'planned_trajectory must contain at least {} states, but contains {}. (See delta_steps in config file)'\
                 .format(self.delta_steps,len(planned_state_list))
-        assert self.current_time_step + 1 == planned_state_list[0].time_step,\
+        assert 1 == planned_state_list[0].time_step,\
             'planned_trajectory must start at next time_step ({}) but starts at time_step {}'\
-                .format(self.current_time_step+1,planned_state_list[0].time_step)
+                .format(1, planned_state_list[0].time_step)
         self._planned_trajectories[self.current_time_step] = planned_state_list
         self.add_state(planned_state_list[0])
 
+    @property
     def get_planned_trajectory(self) -> List[State]:
         """Get planned trajectory from current time step"""
         return self._planned_trajectories[self.current_time_step]
@@ -65,7 +67,8 @@ class EgoVehicle:
         elif isinstance(time_step,int):
             if time_step in self._state_dict:
                 if time_step in self._planned_trajectories:
-                    prediction = TrajectoryPrediction(Trajectory(time_step + 1, self._planned_trajectories[time_step]),
+                    prediction = TrajectoryPrediction(Trajectory(self._planned_trajectories[time_step][0].time_step,
+                                                                 self._planned_trajectories[time_step]),
                                          self.shape)
                 else:
                     prediction = None
@@ -75,8 +78,16 @@ class EgoVehicle:
         else:
             raise ValueError('time needs to be None or integer')
 
-    def get_planned_state(self, step: int=0):
-        return self._planned_trajectories[self.current_time_step-1][step]
+    def get_planned_state(self, delta_step: int=0):
+        planned_state:State = copy.deepcopy(self._planned_trajectories[self.current_time_step][0])
+        if self.delta_steps > 1:
+            # linear interpolation
+            for state in planned_state.attributes:
+                curr_state = getattr(self.current_state, state)
+                next_state = getattr(planned_state, state)
+                setattr(planned_state, state, curr_state + (delta_step+1)/self.delta_steps * (next_state-curr_state))
+
+        return planned_state
 
     @property
     def current_state(self) -> State:
@@ -89,7 +100,9 @@ class EgoVehicle:
         if time_step == self.initial_state.time_step:
             return self.initial_state
         else:
-            return self._state_dict[time_step]
+            state = self._state_dict[time_step]
+            state.time_step = 0
+            return state
 
     @current_state.setter
     def current_state(self,current_state):
@@ -108,9 +121,7 @@ class EgoVehicle:
         return self.planning_problem.goal
 
     def add_state(self,state):
-        assert not state.time_step in self._state_dict, '<sumo_simulation/ego_vehicle> state already contanied in self._state_list'
-        self._state_dict[state.time_step] = state
-        self._current_time_step += 1
+        self._state_dict[self._current_time_step+1] = state
 
     @property
     def driven_trajectory(self) -> TrajectoryPrediction:
@@ -118,8 +129,13 @@ class EgoVehicle:
         Returns trajectory prediction object for driven trajectory (mainly for plotting)
         :return:
         """
-        sorted_list = sorted(self._state_dict.keys())
-        state_list = [self._state_dict[key] for key in sorted_list]
+        state_dict_tmp ={}
+        for t, state in self._state_dict.items():
+            state_dict_tmp[t] = state
+            state_dict_tmp[t].time_step = t
+
+        sorted_list = sorted(state_dict_tmp.keys())
+        state_list = [state_dict_tmp[key] for key in sorted_list]
         return TrajectoryPrediction(Trajectory(self.initial_state.time_step+1, state_list),self.shape)
 
     @driven_trajectory.setter

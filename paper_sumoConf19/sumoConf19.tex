@@ -23,7 +23,9 @@
 
 \usepackage{amsmath,amsfonts}
 \usepackage{psfrag}
-\usepackage{algorithmic}  %for algorithm environment
+\usepackage{auto-pst-pdf} 
+\usepackage{psfrag}
+\usepackage{algpseudocode}  %for algorithm environment
 \usepackage{algorithm}
 \usepackage{siunitx}
 \usepackage{subfig}
@@ -47,7 +49,7 @@
 %
 % \usepackage{rotating}
 % \usepackage{pdflscape}
-\newcommand{\crio}{CommonRoad\_IO}
+\newcommand{\crio}{CommonRoad\_io}
 \newcommand{\Cm}{CommonRoad}
 \graphicspath{{./fig/}}
 
@@ -65,8 +67,7 @@
 \author{
 Moritz Klischat
 \and Octav Dragoi
-\and Mostafa Eissa 
-\and Andong Tan
+\and Mostafa Eissa
 \and Matthias Althoff
 }
 
@@ -85,7 +86,7 @@ Moritz Klischat
 % EasyChair, this command is mandatory: a document without \authorrunning
 % will be rejected by EasyChair
 
-\authorrunning{Klischat, Dragoi, Eissa, Tan, Althoff}
+\authorrunning{Klischat, Dragoi, Eissa, Althoff}
 
 % \titlerunning{} has to be set to either the main title or its shorter
 % version for the running heads. When processed by
@@ -98,7 +99,7 @@ Moritz Klischat
 \maketitle
 
 	\begin{abstract}
-		Testing motion planning algorithms for automated vehicles in realistic simulation environments accelerates their development compared to performing only real test drives.		
+		Testing motion planning algorithms for automated vehicles in realistic simulation environments accelerates their development compared to performing only real world test drives.		
 		In this work we combine the open source microscopic traffic simulator SUMO to integrate automated vehicles. This is demonstrated by using our software framework \crio\ for motion planning.		
 		Since SUMO is originally not designed for simulating automated vehicles, this requires a dedicated interface to synchronize the trajectory of a controlled vehicle. Furthermore, we ensure realistic dynamic behavior of other traffic participants by extending the lane change model in SUMO to realize physically feasible lateral dynamics.
 		We demonstrate the presented combination of both frameworks by a highway scenario.

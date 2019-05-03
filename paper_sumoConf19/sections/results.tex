@@ -1,15 +1,21 @@
 \section{Evaluation}
 
-To demonstrate the presented combination of our motion planning framework with SUMO, by a highway scenario with multiple vehicles interacting with the host vehicle. The trajectory planner of the host vehicle is performing a ride with constant velocity for $ \SI{1.3}{\second} $ before executing a lane change combined with a braking maneuver with an acceleration of $a = \SI{-3.0}{\metre\per\second^{2}}$. The step size for the simulation in SUMO is chosen as $ \Delta t = \SI{0.15}{\second} $.
+We demonstrate the presented combination of our motion planning framework with SUMO by a highway scenario with multiple vehicles interacting with the host vehicle. We use a sampling-based motion planner \cite{Werling2012} which utilizes the CommonRoad collision-checker\footnote{https://gitlab.lrz.de/tum-cps/commonroad-collision-checker} and a constant velocity prediction for surrounding vehicles. As a time step length of $ t_C=t_S=\SI{0.1}{\second} $ is used and the planning horizon of the motion planner is $ \SI{2}{\second} $.
+
+
+
+The trajectory planner of the host vehicle is performing a ride with constant velocity when starting to perform a lane change to a free lane at $ t=\SI{5.2}{\second} $. To demonstrate the synchronization mechanism using \texttt{changeLane} presented in \cref{sec:host}, we compare the results of the scenario with inactive mechanism and with active \texttt{changeLane} mechanism in \cref{fig:eval}. When the mechanism is inactive, the vehicle in the rightmost lane starts an overtaking maneuver, even after the host vehicle clearly started a lane change. As a result, the host vehicle is forced to abort its lane change at $ t=\SI{6.1}{\second} $ in order to mitigate a collision with the prediction and only performs the lane change after letting the other vehicle pass.
+In contrast, the other vehicle does not perform a lane change when the when synchronizing the host vehicle using \texttt{changeLane}, because it is notified earlier.
+
+
 
 \begin{figure}[!htbp]
 	\centering
-	\input{fig/eval.pdf_tex}%
-	\caption{Lane change in highway scenario at different time steps $ t $.}
+	\resizebox{\textwidth}{!}{\input{fig/a9_comparison.pdf_tex}}
+	\caption{Comparison of a lane change passed through changeLane and moveToXY in highway scenario at different times $ t $.}
 	\label{fig:eval}
 \end{figure}
 
-As shown in \cref{fig:eval}, the host vehicle is overtaken by another vehicle in the beginning at $ t=\SI{1}{\second} $. During the lane change of this vehicle directly in front of the host vehicle, the continuous lateral movement can be observed due to the presented lane change model. When the host vehicle has slowed down on the neighboring lane at $ t=\SI{3.55}{\second} $, the following vehicle performs a braking maneuver in order to avoid a collision. In conclusion, this scenario demonstrates how a close interaction between the host and surrounding traffic participants can be simulated with SUMO.
 
 
 

@@ -14,3 +14,6 @@ TRACI_PORT = 8873
 
 # default files (no adaption required)
 DEFAULT_CFG_FILE = 'config/.sumo.cfg'
+
+#default output folder for videos
+DEFAULT_OUTPUT_FOLDER = 'videos/'
