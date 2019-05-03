@@ -74,16 +74,3 @@ for t in range(conf.simulation_steps):
 create_video(sumo_sim, conf.video_start, conf.video_end)
 ```
 By default, the videos are created in `\videos`.
-A running simulation file using a dummy trajectory planner can be found in `/example_scripts/interactive_interface.py`.
-
-# Trouble shooting:
-1. Cannot find proj:
-Proj installation using: sudo apt-get install libproj-dev.
-If this step is forgotten and sumo is installed, first install proj, and ./configure && make then, make install.
-2. sumo-gui not automatically installed:
-First install fox toolkit, than use
-~~~~
-./configure --enable-gui
-make && make install
-~~~~
-Otherwise the sumo-gui will not be installed.
