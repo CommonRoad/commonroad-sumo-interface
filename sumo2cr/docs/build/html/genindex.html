@@ -1,0 +1,492 @@
+
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Index &mdash; commonroad-sumo-interface 2019a documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+  <script type="text/javascript" src="_static/js/modernizr.min.js"></script>
+  
+    
+      <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+        <script type="text/javascript" src="_static/jquery.js"></script>
+        <script type="text/javascript" src="_static/underscore.js"></script>
+        <script type="text/javascript" src="_static/doctools.js"></script>
+        <script type="text/javascript" src="_static/language_data.js"></script>
+    
+    <script type="text/javascript" src="_static/js/theme.js"></script>
+
+    
+
+  
+  <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="_static/graphviz.css" type="text/css" />
+    <link rel="index" title="Index" href="#" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          
+
+          
+            <a href="index.html" class="icon icon-home"> commonroad-sumo-interface
+          
+
+          
+            
+            <img src="_static/commonroad_white150.png" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                2019a
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install/install.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#install-sumo">Install SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#integrating-the-sumo-interface-into-commonroad">1. Integrating the SUMO-interface into CommonRoad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#convert-maps">2. Convert maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#create-rou-xml-files">3. Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#configure-sumo-and-sumo-interface">4. Configure SUMO and sumo-interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/install.html#minimal-example-for-using-the-interface">Minimal example for using the interface:</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/index.html">Sumo2cr API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#modules">Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/interface.html">Interface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/interface.html#sumo-simulation">Sumo Simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/interface.html#ego-vehicle">Ego Vehicle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/interface.html#module-interface.util">Helper Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="api/maps.html">Maps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/maps.html#module-maps.sumo_scenario">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/maps.html#helper-functions">Helper functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="api/visualization.html">Video</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/visualization.html#video-creation">Video Creation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">commonroad-sumo-interface</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="index.html">Docs</a> &raquo;</li>
+        
+      <li>Index</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+
+<h1 id="index">Index</h1>
+
+<div class="genindex-jumpbox">
+ <a href="#_"><strong>_</strong></a>
+ | <a href="#A"><strong>A</strong></a>
+ | <a href="#C"><strong>C</strong></a>
+ | <a href="#D"><strong>D</strong></a>
+ | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
+ | <a href="#G"><strong>G</strong></a>
+ | <a href="#I"><strong>I</strong></a>
+ | <a href="#L"><strong>L</strong></a>
+ | <a href="#M"><strong>M</strong></a>
+ | <a href="#N"><strong>N</strong></a>
+ | <a href="#O"><strong>O</strong></a>
+ | <a href="#P"><strong>P</strong></a>
+ | <a href="#R"><strong>R</strong></a>
+ | <a href="#S"><strong>S</strong></a>
+ | <a href="#V"><strong>V</strong></a>
+ | <a href="#W"><strong>W</strong></a>
+ 
+</div>
+<h2 id="_">_</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/visualization.html#visualization.video._printProgressBar">_printProgressBar() (in module visualization.video)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="A">A</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.add_state">add_state() (interface.ego_vehicle.EgoVehicle method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="C">C</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.check_lanelets_future_change">check_lanelets_future_change() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.check_lc_start">check_lc_start() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.check_sync_mechanism">check_sync_mechanism() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.commonroad_scenario_at_time_step">commonroad_scenario_at_time_step() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+      <li><a href="api/maps.html#maps.util.convert_net_to_cr">convert_net_to_cr() (in module maps.util)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.util.cr2sumo">cr2sumo() (in module interface.util)</a>
+</li>
+      <li><a href="api/visualization.html#visualization.video.create_video">create_video() (in module visualization.video)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.current_state">current_state() (interface.ego_vehicle.EgoVehicle property)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.current_time_step">current_time_step() (interface.ego_vehicle.EgoVehicle property)</a>
+
+      <ul>
+        <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.current_time_step">(interface.sumo_simulation.SumoSimulation property)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="D">D</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/visualization.html#visualization.video.draw_plot">draw_plot() (in module visualization.video)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.driven_trajectory">driven_trajectory() (interface.ego_vehicle.EgoVehicle property)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="E">E</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.ego_vehicles">ego_vehicles() (interface.sumo_simulation.SumoSimulation property)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle">EgoVehicle (class in interface.ego_vehicle)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/maps.html#maps.util.find_ego_ids_by_departure_time">find_ego_ids_by_departure_time() (in module maps.util)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.forward_info2sumo">forward_info2sumo() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+      <li><a href="api/maps.html#maps.sumo_scenario.ScenarioWrapper.full_conversion_from_net">full_conversion_from_net() (maps.sumo_scenario.ScenarioWrapper class method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="G">G</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/maps.html#maps.sumo_scenario.ScenarioWrapper.generate_cfg_file">generate_cfg_file() (maps.sumo_scenario.ScenarioWrapper method)</a>
+</li>
+      <li><a href="api/interface.html#interface.util.generate_cr_id">generate_cr_id() (in module interface.util)</a>
+</li>
+      <li><a href="api/maps.html#maps.util.generate_rou_file">generate_rou_file() (in module maps.util)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.get_dynamic_obstacle">get_dynamic_obstacle() (interface.ego_vehicle.EgoVehicle method)</a>
+</li>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.get_ego_obstacles">get_ego_obstacles() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.get_planned_state">get_planned_state() (interface.ego_vehicle.EgoVehicle method)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.get_planned_trajectory">get_planned_trajectory() (interface.ego_vehicle.EgoVehicle property)</a>
+</li>
+      <li><a href="api/interface.html#interface.util.get_route_files">get_route_files() (in module interface.util)</a>
+</li>
+      <li><a href="api/maps.html#maps.util.get_scenario_name_from_netfile">get_scenario_name_from_netfile() (in module maps.util)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.get_state_at_timestep">get_state_at_timestep() (interface.ego_vehicle.EgoVehicle method)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.goal">goal() (interface.ego_vehicle.EgoVehicle property)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="I">I</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.init_ego_vehicles_from_planning_problem">init_ego_vehicles_from_planning_problem() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+      <li><a href="api/maps.html#maps.sumo_scenario.ScenarioWrapper.init_from_scenario">init_from_scenario() (maps.sumo_scenario.ScenarioWrapper class method)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.initial_state">initial_state() (interface.ego_vehicle.EgoVehicle property)</a>
+</li>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.initialize">initialize() (interface.sumo_simulation.SumoSimulation method)</a>
+
+      <ul>
+        <li><a href="api/maps.html#maps.sumo_scenario.ScenarioWrapper.initialize">(maps.sumo_scenario.ScenarioWrapper method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.util.initialize_id_dicts">initialize_id_dicts() (in module interface.util)</a>
+</li>
+      <li><a href="api/interface.html#module-interface.ego_vehicle">interface.ego_vehicle (module)</a>
+</li>
+      <li><a href="api/interface.html#module-interface.sumo_simulation">interface.sumo_simulation (module)</a>
+</li>
+      <li><a href="api/interface.html#module-interface.util">interface.util (module)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.length">length() (interface.ego_vehicle.EgoVehicle property)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="M">M</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/maps.html#module-maps.sumo_scenario">maps.sumo_scenario (module)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/maps.html#module-maps.util">maps.util (module)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="N">N</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.util.NetError">NetError (class in interface.util)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="O">O</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.util.OutOfLanelet">OutOfLanelet (class in interface.util)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="P">P</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.print_lanelet_net">print_lanelet_net() (interface.sumo_simulation.SumoSimulation method)</a>
+
+      <ul>
+        <li><a href="api/maps.html#maps.sumo_scenario.ScenarioWrapper.print_lanelet_net">(maps.sumo_scenario.ScenarioWrapper method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="R">R</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/maps.html#maps.sumo_scenario.ScenarioWrapper.recreate_route_file">recreate_route_file() (maps.sumo_scenario.ScenarioWrapper class method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.util.RouteError">RouteError (class in interface.util)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="S">S</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/maps.html#maps.sumo_scenario.ScenarioWrapper">ScenarioWrapper (class in maps.sumo_scenario)</a>
+</li>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.set_planned_trajectory">set_planned_trajectory() (interface.ego_vehicle.EgoVehicle method)</a>
+</li>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.simulate_step">simulate_step() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation.stop">stop() (interface.sumo_simulation.SumoSimulation method)</a>
+</li>
+      <li><a href="api/interface.html#interface.util.sumo2cr">sumo2cr() (in module interface.util)</a>
+</li>
+      <li><a href="api/interface.html#interface.sumo_simulation.SumoSimulation">SumoSimulation (class in interface.sumo_simulation)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/visualization.html#module-visualization.video">visualization.video (module)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="W">W</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/interface.html#interface.ego_vehicle.EgoVehicle.width">width() (interface.ego_vehicle.EgoVehicle property)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/maps.html#maps.util.write_ego_ids_to_rou_file">write_ego_ids_to_rou_file() (in module maps.util)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+
+
+           </div>
+           
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2019, Moritz Klischat
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/rtfd/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+  
+  
+    
+   
+
+</body>
+</html>
