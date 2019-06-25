@@ -26,6 +26,11 @@ from config import plot_params
 from config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type
+from commonroad.scenario.trajectory import State,Trajectory
+from commonroad.prediction.prediction import TrajectoryPrediction
+from commonroad.planning.planning_problem import PlanningProblemSet, PlanningProblem
+from commonroad.planning.goal import GoalRegion
+from commonroad.common.util import Interval
 
 logging.basicConfig(stream=sys.stderr, level=logging.CRITICAL)
 
@@ -72,6 +77,7 @@ class SumoSimulation:
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
         self.delta_steps = self.conf.delta_steps
+        self.sim_interval = Interval(conf.video_start, conf.video_end)
 
         if self.conf.with_sumo_gui:
             warnings.warn('Continuous lane change currently not implemented')
@@ -146,6 +152,16 @@ class SumoSimulation:
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
         self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
+
+    def commonroad_scenarios_all_time_steps(self) -> Union[Scenario, tuple]:
+        """ creates a commonroad scenario at time_step. Initial time_step=0 for all obstacles."""
+        self.cr_scenario = Scenario(self.dt, '1')
+        self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
+        obstacles = self._get_cr_obstacles_new()
+        #obstacles, planning_problem_set = self.create_panning_problem(obstacles)
+        self.cr_scenario.add_objects(obstacles)
+        return self.cr_scenario
+        #return self.cr_scenario, planning_problem_set
 
     def simulate_step(self) -> None:
         """ execute next simulation step (consisting of delta_steps sub-steps with dt_sumo=dt/delta_steps) in SUMO"""
@@ -239,6 +255,19 @@ class SumoSimulation:
 
                     ego_veh.set_planned_trajectory(state_list)
 
+    def _fetch_sumo_vehicles_new(self, step: int = None):
+        vehicle_ids = self.vehicledomain.getIDList()
+        if vehicle_ids:
+            for veh_id in vehicle_ids:
+                if veh_id in self.ids_sumo2cr['obstacleVehicle']:
+                    self.obstacle_states[step] = {}
+
+            for veh_id in vehicle_ids:
+                state = self._get_current_state_from_sumo(veh_id)
+                if veh_id in self.ids_sumo2cr['obstacleVehicle']:
+                    # get obstacle vehicle state
+                    self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
+
     def _get_current_state_from_sumo(self, veh_id: str) -> State:
         state = State(position=np.array(self.vehicledomain.getPosition(veh_id)),
                       orientation=math.radians(-self.vehicledomain.getAngle(veh_id) + 90),
@@ -271,6 +300,87 @@ class SumoSimulation:
             obstacles.extend(self.get_ego_obstacles(time_step))
 
         return obstacles
+
+    def _get_cr_obstacles_new(self) -> List[DynamicObstacle]:
+        """
+        For simulation time interval, get all obstacles in commonroad format and use one obstacle to create ego
+        :param scenario:
+        :return: obstacles: list of dynamic obstacles
+        :return: planning_problem_set: tuple of planning problem set
+        """
+        ### remove the Interval from variables ###
+
+        # get self.obstacle_states for all simulation_steps
+        for step in range(self.sim_interval.start, self.sim_interval.end):
+            self._fetch_sumo_vehicles_new(step)
+
+        # transform self.obstacle_states:Dict[time_step:[veh_id:State]] to veh_state:Dict[veh_id:[time_step:State]]
+        veh_state = {}
+        for time_steps, veh_dicts in self.obstacle_states.items():
+            for veh_id, state in veh_dicts.items():
+                veh_state[veh_id] = {}
+
+        for time_steps, veh_dicts in self.obstacle_states.items():
+            for veh_id, state in veh_dicts.items():
+                state.time_step = time_steps
+                veh_state[veh_id][time_steps] = state
+
+        # get cr obstacles
+        obstacles = []
+        for veh_id, time_dict in veh_state.items(): # loop for every obstacle
+            state_list=[]
+            for time_step, state in time_dict.items():
+                state_list.append(state)
+
+            obstacle_shape = self.obstacle_shapes[veh_id]
+            initial_state = state_list[0]
+
+            if self.sim_interval is not None:
+                if len(state_list) > 1:
+                    obstacle_trajectory = Trajectory(self.sim_interval.start, state_list[1:])
+                    obstacle_prediction = TrajectoryPrediction(obstacle_trajectory,obstacle_shape)
+                    dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id, obstacle_type=ObstacleType.CAR, # TODO: adapt the obstacle_type
+                                                       initial_state=initial_state, obstacle_shape=obstacle_shape,
+                                                       prediction=obstacle_prediction) # add a trajectory element
+                    obstacles.append(dynamic_obstacle)
+            else:
+                dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id, obstacle_type=ObstacleType.CAR,
+                                                   initial_state=initial_state, obstacle_shape=obstacle_shape)
+                obstacles.append(dynamic_obstacle)
+
+            #obstacles.append(dynamic_obstacle)
+        return obstacles
+
+    def create_panning_problem(self, obstacles:List[DynamicObstacle]) -> Union[List[DynamicObstacle], tuple]:
+        """
+        Define planning problem.
+        :param obstacles: commonroad scenarios converted by _get_cr_obstacles_new
+        :return: obstacles: list of dynamic obstacles without "ego vehicle"
+        :return: planning_problem_set: tuple of a planning problem set
+        """
+        # choose one obstacle as ego vehicle
+        index_ego = int(1 / 3 * len(obstacles)) # TODO: set as variable "ego_start_time"
+        ego = obstacles[index_ego]
+        del obstacles[index_ego]
+
+        # use the information of ego vehicle to define planning problem
+        planing_problem_id = 0  # or other choice
+        initial_state = ego.initial_state
+
+        goal_list = []
+
+        time_step_goal = int(4 / 5 * (
+                    self.sim_interval.end - self.sim_interval.start) + self.sim_interval.start)
+        for step in range(time_step_goal, self.sim_interval.end):
+            #TODO: don't know how to get lanelet/state_list to define GoalRegion
+            #goal = ego.prediction.occupancy_at_time_step(step)
+            goal = State(time_step = step)
+            goal_list.append(goal)
+        goal_region = GoalRegion(goal_list)
+        planning_problem = PlanningProblem(planing_problem_id, initial_state, goal_region)
+        planning_problem_set= PlanningProblemSet.add_planning_problem(planning_problem)
+
+        return obstacles, planning_problem_set
 
     def get_ego_obstacles(self, time_step: Union[int, None] = None) -> List[DynamicObstacle]:
         """

@@ -10,10 +10,9 @@ from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from commonroad.common.util import Interval
 from commonroad.scenario.trajectory import State
 
-net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/cross_example_map/cross_example_map.net.xml"
-net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/simple_crossing/simple_crossing.net.xml"
-net_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/tri_junction/tri_junction.net.xml"
-# sumo_cfg_file = "/home/klischat/GIT_REPOS/sumo-interface/scenarios/a9/a9.sumo.cfg"
+net_file = "/home/d/sumo-interface/scenarios/cross_example_map/cross_example_map.net.xml"
+
+sumo_cfg_file = "/home/d/sumo-interface/scenarios/cross_example_map/cross_example_map.sumo.cfg"
 
 # parameters
 dt = 0.1
