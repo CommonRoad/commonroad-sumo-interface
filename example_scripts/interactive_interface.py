@@ -6,7 +6,7 @@ from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video, create_plot
 from sumo2cr.deprecated.helpers_interface import dummy_planner
 
-# load config file for scenario
+# load configuration file for scenario
 # from scenarios.cross_example_map.scenario_config import Conf as conf
 from scenarios.traci_tls.scenario_config import Conf as conf
 dummy_mode = False  # enables dummy synchronization of ego vehicles without planner
