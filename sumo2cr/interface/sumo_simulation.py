@@ -13,8 +13,9 @@ import configuration.default
 import traci
 import numpy as np
 import copy
-from commonroad.scenario.trajectory import State
-from commonroad.planning.planning_problem import PlanningProblemSet
+import math
+from commonroad.scenario.trajectory import State,Trajectory
+from commonroad.planning.planning_problem import PlanningProblemSet, PlanningProblem
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.geometry.shape import Rectangle
@@ -26,11 +27,9 @@ from configuration import plot_params
 from configuration.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type
-from commonroad.scenario.trajectory import State,Trajectory
 from commonroad.prediction.prediction import TrajectoryPrediction
-from commonroad.planning.planning_problem import PlanningProblemSet, PlanningProblem
 from commonroad.planning.goal import GoalRegion
-from commonroad.common.util import Interval
+from commonroad.common.util import Interval, AngleInterval
 
 logging.basicConfig(stream=sys.stderr, level=logging.CRITICAL)
 
@@ -153,15 +152,22 @@ class SumoSimulation:
         self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
-    def commonroad_scenarios_all_time_steps(self) -> Union[Scenario, tuple]:
-        """ creates a commonroad scenario at time_step. Initial time_step=0 for all obstacles."""
+    def commonroad_scenarios_all_time_steps(self, planning_problem=True, lanelet=False) -> Union[Scenario, tuple]:
+        """
+        creates a commonroad scenario at time_step. Initial time_step=0 for all obstacles.
+        :param planning_problem: default true, return planning problem set together with cr scenarios
+        :param lanelet: default false, not define goal state in planning problem with lanelet
+        :return: Union(scenario, planning problem set)
+        """
         self.cr_scenario = Scenario(self.dt, '1')
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
         obstacles = self._get_cr_obstacles_new()
-        #obstacles, planning_problem_set = self.create_panning_problem(obstacles)
-        self.cr_scenario.add_objects(obstacles)
-        return self.cr_scenario
-        #return self.cr_scenario, planning_problem_set
+        if planning_problem:
+            obstacles, planning_problem_set = self.create_planning_problem(obstacles, lanelet)
+            self.cr_scenario.add_objects(obstacles)
+            return self.cr_scenario, planning_problem_set
+        else:
+            return self.cr_scenario
 
     def simulate_step(self) -> None:
         """ execute next simulation step (consisting of delta_steps sub-steps with dt_sumo=dt/delta_steps) in SUMO"""
@@ -255,19 +261,6 @@ class SumoSimulation:
 
                     ego_veh.set_planned_trajectory(state_list)
 
-    def _fetch_sumo_vehicles_new(self, step: int = None):
-        vehicle_ids = self.vehicledomain.getIDList()
-        if vehicle_ids:
-            for veh_id in vehicle_ids:
-                if veh_id in self.ids_sumo2cr['obstacleVehicle']:
-                    self.obstacle_states[step] = {}
-
-            for veh_id in vehicle_ids:
-                state = self._get_current_state_from_sumo(veh_id)
-                if veh_id in self.ids_sumo2cr['obstacleVehicle']:
-                    # get obstacle vehicle state
-                    self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
-
     def _get_current_state_from_sumo(self, veh_id: str) -> State:
         state = State(position=np.array(self.vehicledomain.getPosition(veh_id)),
                       orientation=math.radians(-self.vehicledomain.getAngle(veh_id) + 90),
@@ -308,11 +301,9 @@ class SumoSimulation:
         :return: obstacles: list of dynamic obstacles
         :return: planning_problem_set: tuple of planning problem set
         """
-        ### remove the Interval from variables ###
 
-        # get self.obstacle_states for all simulation_steps
         for step in range(self.sim_interval.start, self.sim_interval.end):
-            self._fetch_sumo_vehicles_new(step)
+            self.simulate_step()
 
         # transform self.obstacle_states:Dict[time_step:[veh_id:State]] to veh_state:Dict[veh_id:[time_step:State]]
         veh_state = {}
@@ -322,7 +313,7 @@ class SumoSimulation:
 
         for time_steps, veh_dicts in self.obstacle_states.items():
             for veh_id, state in veh_dicts.items():
-                state.time_step = time_steps
+                state.time_step = time_steps # =1,2,3,4,5...
                 veh_state[veh_id][time_steps] = state
 
         # get cr obstacles
@@ -335,50 +326,82 @@ class SumoSimulation:
             obstacle_shape = self.obstacle_shapes[veh_id]
             initial_state = state_list[0]
 
-            if self.sim_interval is not None:
-                if len(state_list) > 1:
+            if self.sim_interval is not None: # necessary?
+                if len(state_list) > 4 and initial_state.time_step == 0:
                     obstacle_trajectory = Trajectory(self.sim_interval.start, state_list[1:])
                     obstacle_prediction = TrajectoryPrediction(obstacle_trajectory,obstacle_shape)
                     dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id, obstacle_type=ObstacleType.CAR, # TODO: adapt the obstacle_type
                                                        initial_state=initial_state, obstacle_shape=obstacle_shape,
                                                        prediction=obstacle_prediction) # add a trajectory element
                     obstacles.append(dynamic_obstacle)
+                elif initial_state.time_step != 0:
+                    print('Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(veh_id))
+                else:
+                    print('Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(veh_id))
             else:
+                warnings.warn("Simulation interval is None")
                 dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id, obstacle_type=ObstacleType.CAR,
                                                    initial_state=initial_state, obstacle_shape=obstacle_shape)
                 obstacles.append(dynamic_obstacle)
 
-            #obstacles.append(dynamic_obstacle)
         return obstacles
 
-    def create_panning_problem(self, obstacles:List[DynamicObstacle]) -> Union[List[DynamicObstacle], tuple]:
+    def create_planning_problem(self, obstacles:List[DynamicObstacle], lanelet=False) -> Union[List[DynamicObstacle], tuple]:
         """
         Define planning problem.
+        Note: only consider generating one planning problem.
         :param obstacles: commonroad scenarios converted by _get_cr_obstacles_new
+        :param lanelet: default False, which means the goal state in the planning problem is not defined by lanelet
         :return: obstacles: list of dynamic obstacles without "ego vehicle"
         :return: planning_problem_set: tuple of a planning problem set
         """
         # choose one obstacle as ego vehicle
-        index_ego = int(1 / 3 * len(obstacles)) # TODO: set as variable "ego_start_time"
+        index_ego = int(1 / 4 * len(obstacles)) # TODO: set as variable "ego_start_time"
         ego = obstacles[index_ego]
         del obstacles[index_ego]
 
-        # use the information of ego vehicle to define planning problem
+        #### define planning problem id ###
         planing_problem_id = 0  # or other choice
-        initial_state = ego.initial_state
 
-        goal_list = []
+        ### define initialState ###
+        initial_pos = ego.initial_state.position
+        initial_v = ego.initial_state.velocity
+        initial_orientation = ego.initial_state.orientation
+        initial_yaw_rate = Interval(-0.01, 0.01) #TODO: verify whether makes sense
+        initial_slip_angle = Interval(-0.01, 0.01) #TODO: change based on lanelet direction?
+        initial_time_step = ego.initial_state.time_step
+        initial_state = State(position=initial_pos, velocity=initial_v, orientation=initial_orientation,
+                              yaw_rate=initial_yaw_rate, slip_angle=initial_slip_angle, time_step=initial_time_step)
 
-        time_step_goal = int(4 / 5 * (
-                    self.sim_interval.end - self.sim_interval.start) + self.sim_interval.start)
-        for step in range(time_step_goal, self.sim_interval.end):
-            #TODO: don't know how to get lanelet/state_list to define GoalRegion
-            #goal = ego.prediction.occupancy_at_time_step(step)
-            goal = State(time_step = step)
-            goal_list.append(goal)
-        goal_region = GoalRegion(goal_list)
+        ### define goalState ###
+        # define goalState using the final state
+        last_state = ego.prediction.trajectory.final_state
+        goal_center = last_state.position
+        goal_orientation = last_state.orientation
+
+        goal_state = last_state
+        goal_state.position = Rectangle(length=6, width=2, center=goal_center, orientation=goal_orientation) # TODO: set length and width according to different demand
+        goal_state.orientation = AngleInterval(goal_orientation-0.17, goal_orientation+0.17)  #Invertal(-10°, +10°)
+        goal_state.velocity = Interval(0, 30) # TODO: set velocity according to lanelet velocity limit (least & largest) and
+        goal_state.time_step = Interval(goal_state.time_step-2, goal_state.time_step+2) #TODO: set time_step imterval according to simulation time?
+        # TODO: verify --> no accelaration allowed?
+
+        goal_state = State(time_step=goal_state.time_step, position=goal_state.position,
+                           orientation=goal_state.orientation, velocity=goal_state.velocity)
+        state_list = [goal_state]
+        goal_region = GoalRegion(state_list)
+
+        # define goalState using the final lanelet
+        if lanelet:
+            lanelet_network = self.scenarios.lanelet_network
+            lanelet_of_goal_position = lanelet_network.find_lanelet_by_position([goal_center])[0] #list
+            goal_lanelet = {0 : lanelet_of_goal_position}
+            goal_region = GoalRegion(state_list, goal_lanelet)
+
+        ### combine elements of a planning problem and generate planning problem set ###
         planning_problem = PlanningProblem(planing_problem_id, initial_state, goal_region)
-        planning_problem_set= PlanningProblemSet.add_planning_problem(planning_problem)
+        planning_problem_set = PlanningProblemSet()
+        planning_problem_set.add_planning_problem(planning_problem)
 
         return obstacles, planning_problem_set
 

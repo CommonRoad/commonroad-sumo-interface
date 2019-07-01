@@ -79,7 +79,7 @@ class ScenarioWrapper:
         return sumo_scenario
 
     @classmethod
-    def full_conversion_from_net(cls, net_file: str, dt:float, n_vehicles_max:int, n_ego_vehicles:int, ego_ids:List[int]=[],
+    def full_conversion_from_net(cls, net_file: str, dt:float, n_vehicles_max:int, n_ego_vehicles:int, fringe_factor:float, ego_ids:List[int]=[],
                                  initial_states:List[State]=None, ego_start_time:int=0, departure_time_ego:int=0,
                                  departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps), veh_per_second=None,scenario_folder:str=None) -> 'ScenarioWrapper':
         """
@@ -105,7 +105,7 @@ class ScenarioWrapper:
 
         # create files
         cr_map_file = convert_net_to_cr(net_file, out_folder)
-        generate_rou_file(net_file, dt, n_vehicles_max, departure_interval_vehicles, n_ego_vehicles, departure_time_ego, ego_ids, veh_per_second, out_folder)
+        generate_rou_file(net_file, dt, n_vehicles_max, departure_interval_vehicles, n_ego_vehicles, departure_time_ego, fringe_factor, ego_ids, veh_per_second, out_folder)
         sumo_cfg_file = sumo_scenario.generate_cfg_file(scenario_name,out_folder)
 
         sumo_scenario.initialize(scenario_name,sumo_cfg_file,cr_map_file,ego_start_time)

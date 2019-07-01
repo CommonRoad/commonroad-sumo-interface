@@ -247,7 +247,7 @@ def convert_net_to_cr(net_file:str, out_folder:str=None) -> str:
     return cr_map_file
 
 
-def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, ego_ids=None, veh_per_second=None, out_folder:str=None) -> str:
+def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, fringe_factor:float, ego_ids=None, veh_per_second=None, out_folder:str=None) -> str:
     """
     Create route & trips files using randomTrips generator.
     :param net_file:
@@ -277,14 +277,14 @@ def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, departure_time
                                     '-o', trip_file, '-r', rou_file, '-b', str(departure_time.start),
                                     '-e', str(departure_time.end), '-p', str(step_per_departure),'--allow-fringe',
                                      '--trip-attributes=departLane=\"free\" departSpeed=\"random\" departPos=\"base\"',
-                                     '--period',str(period)
+                                     '--period',str(period),  '--fringe-factor', str(fringe_factor)
                                      ])
     except subprocess.CalledProcessError as e:
         raise RuntimeError("Command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
 
     # get ego ids and add EGO_ID_START prefix
-    ego_ids = find_ego_ids_by_departure_time(rou_file, n_ego_vehicles, departure_time_ego, ego_ids)
-    write_ego_ids_to_rou_file(rou_file, ego_ids)
+    #ego_ids = find_ego_ids_by_departure_time(rou_file, n_ego_vehicles, departure_time_ego, ego_ids)
+    #write_ego_ids_to_rou_file(rou_file, ego_ids)
 
     return rou_file
 
