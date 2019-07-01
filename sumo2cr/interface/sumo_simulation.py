@@ -9,7 +9,7 @@ if 'SUMO_HOME' in os.environ:
 else:
     sys.exit("please declare environment variable 'SUMO_HOME'")
 
-import configuration.default
+import config.default
 import traci
 import numpy as np
 import copy
@@ -23,8 +23,8 @@ from sumo2cr.interface.ego_vehicle import EgoVehicle
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
-from configuration import plot_params
-from configuration.default import SumoCommonRoadConfig
+from config import plot_params
+from config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type
 from commonroad.prediction.prediction import TrajectoryPrediction
@@ -47,7 +47,7 @@ class SumoSimulation:
         self.vehicledomain = traci._vehicle.VehicleDomain()
         self.routedomain = traci._route.RouteDomain()
         self._current_time_step = 0
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(configuration.default.ID_DICT)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(config.default.ID_DICT)
         self.obstacle_shapes: Dict[int,Rectangle] = {}
         self.scenarios = ScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
@@ -64,7 +64,7 @@ class SumoSimulation:
     def initialize(self, conf: Type[SumoCommonRoadConfig] = None) -> None:
         """
         Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
-        :param conf: configuration object. If None, use default configuration.
+        :param conf: config object. If None, use default config.
         :return:
         """
 
@@ -108,9 +108,9 @@ class SumoSimulation:
                 cr_id = self.cr_scenario.generate_object_id()
                 sumo_id = self._create_sumo_id()
                 self.vehicledomain.add(sumo_id,generic_route_id)
-                self.ids_sumo2cr[configuration.default.EGO_ID_START][sumo_id] = cr_id
+                self.ids_sumo2cr[config.default.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
-                self.ids_cr2sumo[configuration.default.EGO_ID_START][cr_id] = sumo_id
+                self.ids_cr2sumo[config.default.EGO_ID_START][cr_id] = sumo_id
                 self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
                 self._add_ego_vehicle(
                     EgoVehicle(cr_id, planning_problem.initial_state, self.conf.delta_steps, width, length, planning_problem))
@@ -227,9 +227,9 @@ class SumoSimulation:
                 state = self._get_current_state_from_sumo(veh_id)
                 if veh_id not in self.ids_sumo2cr['all_ids']:
                     # initializes new vehicle
-                    if veh_id.startswith(configuration.default.EGO_ID_START) and not self._silent:
+                    if veh_id.startswith(config.default.EGO_ID_START) and not self._silent:
                         # new ego vehicle
-                        cr_id = self._create_cr_id(configuration.default.EGO_ID_START, veh_id)
+                        cr_id = self._create_cr_id(config.default.EGO_ID_START, veh_id)
                         if self._dummy_ego_simulation:
                             state.time_step = step -1
                         else:
@@ -444,7 +444,7 @@ class SumoSimulation:
         """
         :return: dictionary with all current ego vehicle ids and corresponding sumo ids
         """
-        return self.ids_cr2sumo[configuration.default.EGO_ID_START]
+        return self.ids_cr2sumo[config.default.EGO_ID_START]
 
     def _create_sumo_id(self) -> int:
         """

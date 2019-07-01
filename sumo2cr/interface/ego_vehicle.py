@@ -40,7 +40,7 @@ class EgoVehicle:
         """
 
         assert len(planned_state_list) >= self.delta_steps,\
-            'planned_trajectory must contain at least {} states, but contains {}. (See delta_steps in configuration file)'\
+            'planned_trajectory must contain at least {} states, but contains {}. (See delta_steps in config file)'\
                 .format(self.delta_steps,len(planned_state_list))
         assert 1 == planned_state_list[0].time_step,\
             'planned_trajectory must start at next time_step ({}) but starts at time_step {}'\

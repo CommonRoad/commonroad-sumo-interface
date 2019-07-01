@@ -1,4 +1,4 @@
-from configuration.default import SumoCommonRoadConfig
+from config.default import SumoCommonRoadConfig
 
 
 class Conf(SumoCommonRoadConfig):
