@@ -1,6 +1,6 @@
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from matplotlib import pyplot as plt, animation as manimation
-from config.plot_params import draw_params_obstacle, draw_params_ego
+from sumo_config.plot_params import draw_params_obstacle, draw_params_ego
 from pathConfig import FFMPEG_PATH, DEFAULT_OUTPUT_FOLDER
 import warnings
 import os

@@ -13,7 +13,7 @@ class SumoCommonRoadConfig():
 
     # plotting
     video_start = 1
-    video_end = 100
+    video_end = 100  # TODO: calculate based on the road length and speed --> let the ego goal to be far enough from initial state
     scenario_name = '<scenario_name>'
     plot_auto = True  #plot_x1,plot_x2, plot_y1, plot_y2 only works if plot_auto is False
     plot_x1 = 450     #plot_x1 and plot_x2 defines the range of plotted scnario in x axis

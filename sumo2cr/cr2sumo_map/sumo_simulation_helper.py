@@ -159,8 +159,8 @@ def adjacents_on_same_edge(lane):
 
 def get_net_file(config_file):
     """
-    :param config_file: SUMO config file (.sumocfg)
-    :return: net-file specified in the config file
+    :param config_file: SUMO sumo_config file (.sumocfg)
+    :return: net-file specified in the sumo_config file
     """
     if not os.path.isfile(config_file):
         raise FileNotFoundError(config_file)
@@ -175,8 +175,8 @@ def get_net_file(config_file):
 
 def get_route_files(config_file):
     """
-    :param config_file: SUMO config file (.sumocfg)
-    :return: net-file and route-files specified in the config file
+    :param config_file: SUMO sumo_config file (.sumocfg)
+    :return: net-file and route-files specified in the sumo_config file
     """
     if not os.path.isfile(config_file):
         raise FileNotFoundError(config_file)

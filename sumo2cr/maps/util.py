@@ -14,7 +14,7 @@ from lxml import etree
 from opendrive2lanelet.io.extended_file_writer import ExtendedCommonRoadFileWriter
 from opendrive2lanelet.network import Network
 from opendrive2lanelet.opendriveparser.parser import parse_opendrive
-from config.default import EGO_ID_START
+from sumo_config.default import EGO_ID_START
 
 
 def unit_normal(point1, point2):
@@ -276,6 +276,7 @@ def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, departure_time
         out=subprocess.check_output(['python', os.path.join(os.environ['SUMO_HOME'],'tools/randomTrips.py'), '-n', net_file,
                                     '-o', trip_file, '-r', rou_file, '-b', str(departure_time.start),
                                     '-e', str(departure_time.end), '-p', str(step_per_departure),'--allow-fringe',
+                                     '--vehicle-class',str('passenger'),
                                      '--trip-attributes=departLane=\"free\" departSpeed=\"random\" departPos=\"base\"',
                                      '--period',str(period),  '--fringe-factor', str(fringe_factor)
                                      ])

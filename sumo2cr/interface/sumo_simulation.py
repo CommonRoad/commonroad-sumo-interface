@@ -9,7 +9,7 @@ if 'SUMO_HOME' in os.environ:
 else:
     sys.exit("please declare environment variable 'SUMO_HOME'")
 
-import config.default
+import sumo_config.default
 import traci
 import numpy as np
 import copy
@@ -23,8 +23,8 @@ from sumo2cr.interface.ego_vehicle import EgoVehicle
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
-from config import plot_params
-from config.default import SumoCommonRoadConfig
+from sumo_config import plot_params
+from sumo_config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type
 from commonroad.prediction.prediction import TrajectoryPrediction
@@ -46,7 +46,7 @@ class SumoSimulation:
         self.vehicledomain = traci._vehicle.VehicleDomain()
         self.routedomain = traci._route.RouteDomain()
         self._current_time_step = 0
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(config.default.ID_DICT)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(sumo_config.default.ID_DICT)
         self.obstacle_shapes: Dict[int,Rectangle] = {}
         self.scenarios = ScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
@@ -63,7 +63,7 @@ class SumoSimulation:
     def initialize(self, conf: Type[SumoCommonRoadConfig] = None) -> None:
         """
         Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
-        :param conf: config object. If None, use default config.
+        :param conf: sumo_config object. If None, use default sumo_config.
         :return:
         """
 
@@ -107,9 +107,9 @@ class SumoSimulation:
                 cr_id = self.cr_scenario.generate_object_id()
                 sumo_id = self._create_sumo_id()
                 self.vehicledomain.add(sumo_id,generic_route_id)
-                self.ids_sumo2cr[config.default.EGO_ID_START][sumo_id] = cr_id
+                self.ids_sumo2cr[sumo_config.default.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
-                self.ids_cr2sumo[config.default.EGO_ID_START][cr_id] = sumo_id
+                self.ids_cr2sumo[sumo_config.default.EGO_ID_START][cr_id] = sumo_id
                 self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
                 self._add_ego_vehicle(
                     EgoVehicle(cr_id, planning_problem.initial_state, self.conf.delta_steps, width, length, planning_problem))
@@ -160,6 +160,7 @@ class SumoSimulation:
         """
         self.cr_scenario = Scenario(self.dt, '1')
         self.cr_scenario.lanelet_network = lanelet_network # get lanelet from original cr file
+        #self.cr_scenario.lanelet_network = self.scenarios.lanelet_network # get lanelet from sumo generated scenarios
         obstacles = self._get_cr_obstacles_new()
         if planning_problem:
             obstacles, planning_problem_set = self.create_planning_problem(obstacles, planning_pro_with_lanelet)
@@ -226,9 +227,9 @@ class SumoSimulation:
                 state = self._get_current_state_from_sumo(veh_id)
                 if veh_id not in self.ids_sumo2cr['all_ids']:
                     # initializes new vehicle
-                    if veh_id.startswith(config.default.EGO_ID_START) and not self._silent:
+                    if veh_id.startswith(sumo_config.default.EGO_ID_START) and not self._silent:
                         # new ego vehicle
-                        cr_id = self._create_cr_id(config.default.EGO_ID_START, veh_id)
+                        cr_id = self._create_cr_id(sumo_config.default.EGO_ID_START, veh_id)
                         if self._dummy_ego_simulation:
                             state.time_step = step -1
                         else:
@@ -266,6 +267,10 @@ class SumoSimulation:
                       velocity=self.vehicledomain.getSpeed(veh_id),
                       acceleration=self.vehicledomain.getAcceleration(veh_id),
                       time_step=0)
+        # obstacle_shapes = Rectangle(self.vehicledomain.getLength(veh_id),
+        #                                         self.vehicledomain.getWidth(veh_id))
+        # state.position[0] = state.position[0] - (obstacle_shapes.length / 2) * math.cos(state.orientation)
+        # state.position[1] = state.position[1] - (obstacle_shapes.length / 2) * math.sin(state.orientation)
         return state
 
     def _get_cr_obstacles(self, time_step: int, add_ego=False, start_0=False) -> List[DynamicObstacle]:
@@ -320,9 +325,14 @@ class SumoSimulation:
         for veh_id, time_dict in veh_state.items(): # loop for every obstacle
             state_list=[]
             for time_step, state in time_dict.items():
+                state.position[0] = state.position[0] - (self.obstacle_shapes[veh_id].length / 2) * math.cos(state.orientation)
+                state.position[1] = state.position[1] - (self.obstacle_shapes[veh_id].length / 2) * math.sin(state.orientation)
                 state_list.append(state)
 
             obstacle_shape = self.obstacle_shapes[veh_id]
+            #print(obstacle_shape.center, obstacle_shape.length,obstacle_shape.width)
+            #obstacle_shape.center[0] = 0 - obstacle_shape.length/2
+            #print(obstacle_shape.center, obstacle_shape.length, obstacle_shape.width)
             initial_state = state_list[0]
 
             if self.sim_interval is not None: # necessary?
@@ -357,7 +367,6 @@ class SumoSimulation:
         ### choose one obstacle as ego vehicle ###
         #lanelet_network = self.scenarios.lanelet_network # read lanelet from cr file which is generated by sumo
         lanelet_network = self.cr_scenario.lanelet_network
-
         ego = None  # TODO: define a list of different ego choices and let user to choose a better one
         # TODO: better to know which is the main lane
         mapping= lanelet_network.map_obstacles_to_lanelets(obstacles) # return dict. Mapping all vehicles on one lane to its lane id.
@@ -400,6 +409,7 @@ class SumoSimulation:
         planing_problem_id = 0  # or other choice
 
         ### define initialState ###
+        # TODO: not start at lane change status?
         initial_pos = ego.initial_state.position
         initial_v = ego.initial_state.velocity
         initial_orientation = ego.initial_state.orientation
@@ -480,7 +490,7 @@ class SumoSimulation:
         """
         :return: dictionary with all current ego vehicle ids and corresponding sumo ids
         """
-        return self.ids_cr2sumo[config.default.EGO_ID_START]
+        return self.ids_cr2sumo[sumo_config.default.EGO_ID_START]
 
     def _create_sumo_id(self) -> int:
         """

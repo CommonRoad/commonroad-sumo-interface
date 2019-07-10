@@ -13,7 +13,7 @@ FFMPEG_PATH = '/usr/bin/ffmpeg'
 TRACI_PORT = 8873
 
 # default files (no adaption required)
-DEFAULT_CFG_FILE = 'configuration/.sumo.cfg'
+DEFAULT_CFG_FILE = 'sumo_config/.sumo.cfg'
 
 #default output folder for videos
 DEFAULT_OUTPUT_FOLDER = 'videos/'
