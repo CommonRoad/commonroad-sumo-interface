@@ -95,6 +95,42 @@ class SumoSimulation:
                 warnings.warn('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined through .rou file and planning problem. Is that intended?')
             self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
 
+    def initialize_new(self, conf: Type[SumoCommonRoadConfig] = None) -> None:
+        # only for cr_scenario automatic generation tool
+        """
+        Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
+        :param conf: sumo_config object. If None, use default sumo_config.
+        :return:
+        """
+
+        if conf is not None:
+            self.conf = conf
+
+        self.scenarios = ScenarioWrapper.init_from_scenario_new(self.conf.scenario_name)
+
+        self.dt = self.conf.dt
+        self.dt_sumo = self.conf.dt / self.conf.delta_steps
+        self.delta_steps = self.conf.delta_steps
+        self.sim_interval = Interval(conf.video_start, conf.video_end)
+
+        if self.conf.with_sumo_gui:
+            warnings.warn('Continuous lane change currently not implemented')
+            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+        else:
+            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+
+        # simulate until ego_time_start
+        self.__presimulation_silent(self.conf.presimulation_steps)
+
+        # initializes vehicle positions (and ego vehicles, if defined in .rou file)
+        # TODO: when planning problem is known, init ego_vehicles also from there
+        # self.simulate_step()
+        if self.planning_problem_set is not None:
+            if len(self.ego_vehicles) > 0:
+                warnings.warn(
+                    '<SumoSimulation/init_ego_vehicles> Ego vehicles are defined through .rou file and planning problem. Is that intended?')
+            self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
+
     def init_ego_vehicles_from_planning_problem(self, planning_problem_set: PlanningProblemSet):
         # retrieve arbitrary route id for initialization (will not be used by interface)
         generic_route_id = self.routedomain.getIDList()[0]

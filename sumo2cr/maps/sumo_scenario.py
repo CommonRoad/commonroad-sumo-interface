@@ -56,6 +56,20 @@ class ScenarioWrapper:
         return obj
 
     @classmethod
+    # only for cr_scenario automatic generation tool
+    def init_from_scenario_new(cls, map_name, scenario_name, ego_start_time=None) -> 'ScenarioWrapper':
+        obj = cls()
+        sumo_cfg_file = os.path.join(os.path.dirname(__file__), '../../../scenarios/',map_name, scenario_name, scenario_name + '.sumo.cfg')
+        cr_map_file = os.path.join(os.path.dirname(__file__), '../../../scenarios/',map_name, scenario_name, scenario_name + '.cr.xml')
+        if not os.path.exists(cr_map_file):
+            warnings.warn('<ScenarioWrapper/init_from_scenario> CR file {} does not exist. Converting from .net.xml file.'
+                          .format(cr_map_file),stacklevel=2)
+            net_file = obj._get_net_file(sumo_cfg_file)
+            convert_net_to_cr(net_file)
+        obj.initialize(scenario_name,sumo_cfg_file,cr_map_file,ego_start_time)
+        return obj
+
+    @classmethod
     def recreate_route_file(cls, sumo_cfg_file, dt:float, n_vehicles_max:int, n_ego_vehicles:int, ego_ids:List[int]=[], ego_start_time:int=0,
                             departure_time_ego:int=0, departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps),veh_per_second=None) -> 'ScenarioWrapper':
         """
