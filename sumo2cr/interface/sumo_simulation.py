@@ -412,8 +412,7 @@ class SumoSimulation:
         if planning_pro_per_scen > len(obstacles):
             #every obstacle is chosen once to be the ego vehicle
             num_planning_pro = len(obstacles)
-            print("Requested number of planning problems (number of the ego vehicles) is larger than the number of \
-            total vehicles. Only " + str(num_planning_pro) + " planning problems are created.")
+            print("Requested number of planning problems (number of the ego vehicles) is larger than the number of total vehicles. Only " + str(num_planning_pro) + " planning problems are created.")
             for _, obs in enumerate(obstacles):
                 obstacles_copy = deepcopy(obstacles)
                 ego = obs
@@ -451,7 +450,12 @@ class SumoSimulation:
                         obstacles_copy = deepcopy(obstacles)
                         if i == 0 or i == len(obs) - 1:
                             ego = veh
-                            obstacles_copy.remove(ego)
+                            for obstacle in obstacles_copy:
+                                while ego.obstacle_id == obstacle.obstacle_id:
+                                    try:
+                                        obstacles_copy.remove(obstacle)
+                                    except:
+                                        break
                             ego_list.append(ego)
                             obs_list.append(obstacles_copy)
                     if len(ego_list) >= num_planning_pro:
@@ -526,7 +530,8 @@ class SumoSimulation:
 
             goal_state = last_state
             goal_state.position = Rectangle(length=6, width=2, center=goal_center, orientation=goal_orientation) # TODO: set length and width according to different demand
-            goal_state.orientation = AngleInterval(goal_orientation-0.17, goal_orientation+0.17)  #Invertal(-10°, +10°) # TODO:set by users
+            #goal_state.orientation = AngleInterval(goal_orientation-0.17, goal_orientation+0.17)  #Invertal(-10°, +10°) # TODO:set by users
+            goal_state.orientation = AngleInterval(goal_orientation - 0.10, goal_orientation + 0.10)
             goal_state.velocity = Interval(0, 30) # TODO: set velocity according to lanelet velocity limit (least & largest) and
             goal_state.time_step = Interval(goal_state.time_step-2, goal_state.time_step+2) #TODO: set time_step imterval according to simulation time?
             # verified --> no accelaration allowed
@@ -543,7 +548,7 @@ class SumoSimulation:
             if planning_pro_with_lanelet:
                 # state.position = lanelet.convert_to_polygon()
                 lanelet_of_goal_position = lanelet_network.find_lanelet_by_position([goal_center])[0] #list of id
-                print(str(i+1) + "th" + "goal lanelet defined at lanelet " + str(lanelet_of_goal_position[0]))
+                print(str(i+1) + "th " + "goal lanelet defined at lanelet " + str(lanelet_of_goal_position[0]))
                 goal_lanelet = {0 : lanelet_of_goal_position}
                 state_list[0].position = lanelet_network.find_lanelet_by_id(lanelet_of_goal_position[0]).convert_to_polygon()
                 goal_region = GoalRegion(state_list, goal_lanelet)
