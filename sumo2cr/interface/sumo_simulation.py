@@ -417,7 +417,12 @@ class SumoSimulation:
             for _, obs in enumerate(obstacles):
                 obstacles_copy = deepcopy(obstacles)
                 ego = obs
-                obstacles_copy.remove(ego)
+                for obstacle in obstacles_copy:
+                    while ego.obstacle_id == obstacle.obstacle_id:
+                        try:
+                            obstacles_copy.remove(obstacle)
+                        except:
+                            break
                 ego_list.append(ego)
                 obs_list.append(obstacles_copy)
         else:
