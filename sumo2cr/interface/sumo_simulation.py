@@ -390,7 +390,6 @@ class SumoSimulation:
                 lane = lanelet_network.find_lanelet_by_id(lane_id)
                 obstacles_copy = deepcopy(obstacles)
                 for i, veh in enumerate(obs):
-
                     if len(lane.successor) != 0 and len(obs) >= 3:
                         if i > 0 and i < (len(obs)-1):
                             ego = obs[i]
@@ -403,6 +402,8 @@ class SumoSimulation:
                                         break
                             ego_list.append(ego)
                             obs_list.append(obstacles_copy)
+                if len(ego_list) >= num_planning_pro:
+                    break
             if len(ego_list) < num_planning_pro:
                 for lane_id, obs in mapping.items():
                     for i, veh in enumerate(obs):
@@ -412,7 +413,9 @@ class SumoSimulation:
                             obstacles_copy.remove(ego)
                             ego_list.append(ego)
                             obs_list.append(obstacles_copy)
-            if len(ego_list) >= num_planning_pro:
+                    if len(ego_list) >= num_planning_pro:
+                        break
+            if len(ego_list) > num_planning_pro:
                 ego_list = ego_list[0:num_planning_pro]
                 obs_list = obs_list[0:num_planning_pro]
 
