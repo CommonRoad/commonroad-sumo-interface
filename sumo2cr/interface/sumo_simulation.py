@@ -106,7 +106,7 @@ class SumoSimulation:
         if conf is not None:
             self.conf = conf
 
-        self.scenarios = ScenarioWrapper.init_from_scenario_new(self.conf.scenario_name, map_name)
+        self.scenarios = ScenarioWrapper.init_from_scenario_new(map_name, self.conf.scenario_name)
 
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
