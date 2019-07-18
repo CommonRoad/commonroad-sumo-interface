@@ -545,7 +545,7 @@ class SumoSimulation:
 
             # define goalState using the final lanelet
             #TODO: what if last state not on a lanelet --> define as state
-            if planning_pro_with_lanelet:
+            if planning_pro_with_lanelet is True:
                 # state.position = lanelet.convert_to_polygon()
                 lanelet_of_goal_position = lanelet_network.find_lanelet_by_position([goal_center])[0] #list of id
                 print(str(i+1) + "th " + "goal lanelet defined at lanelet " + str(lanelet_of_goal_position[0]))
