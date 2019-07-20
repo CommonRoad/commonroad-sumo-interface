@@ -53,7 +53,7 @@ extensions = [
     'sphinx.ext.inheritance_diagram',
     'sphinx.ext.doctest',
     'sphinx.ext.coverage',
-    'sphinx.ext.mathjax',
+    #'sphinx.ext.mathjax',
     'sphinx.ext.viewcode',
     'sphinx_automodapi.automodapi',
     'sphinx.ext.autodoc'

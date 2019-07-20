@@ -2,6 +2,23 @@ from collections import defaultdict
 import logging
 import math
 import sys, os
+import config.default
+import traci
+import numpy as np
+import copy
+from commonroad.scenario.trajectory import State
+from commonroad.planning.planning_problem import PlanningProblemSet
+from commonroad.scenario.scenario import Scenario
+from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
+from commonroad.geometry.shape import Rectangle
+from sumo2cr.interface.ego_vehicle import EgoVehicle
+from sumo2cr.maps.sumo_scenario import ScenarioWrapper
+from sumo2cr.interface.util import *
+from pathConfig import *
+from config.plot_params import plot_params
+from config.default import SumoCommonRoadConfig
+from sumo2cr.interface.util import initialize_id_dicts
+from typing import *#Dict, List, Union, Type
 
 __author__ = "Moritz Klischat, Mostafa Eissa"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -17,23 +34,6 @@ if 'SUMO_HOME' in os.environ:
 else:
     sys.exit("please declare environment variable 'SUMO_HOME' to point at the path of your SUMO installation.")
 
-import config.default
-import traci
-import numpy as np
-import copy
-from commonroad.scenario.trajectory import State
-from commonroad.planning.planning_problem import PlanningProblemSet
-from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
-from commonroad.geometry.shape import Rectangle
-from sumo2cr.interface.ego_vehicle import EgoVehicle
-from sumo2cr.maps.sumo_scenario import ScenarioWrapper
-from sumo2cr.interface.util import *
-from pathConfig import *
-from config import plot_params
-from config.default import SumoCommonRoadConfig
-from sumo2cr.interface.util import initialize_id_dicts
-from typing import *#Dict, List, Union, Type
 
 logging.basicConfig(stream=sys.stderr, level=logging.CRITICAL)
 

@@ -17,36 +17,33 @@
   
 
   
-  <script type="text/javascript" src="../_static/js/modernizr.min.js"></script>
-  
-    
-      <script type="text/javascript" id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
-        <script type="text/javascript" src="../_static/jquery.js"></script>
-        <script type="text/javascript" src="../_static/underscore.js"></script>
-        <script type="text/javascript" src="../_static/doctools.js"></script>
-        <script type="text/javascript" src="../_static/language_data.js"></script>
-    
-    <script type="text/javascript" src="../_static/js/theme.js"></script>
 
+  
+  
     
 
   
+
   <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-  <link rel="stylesheet" href="../_static/graphviz.css" type="text/css" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="prev" title="Maps" href="maps.html" /> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
 </head>
 
 <body class="wy-body-for-nav">
 
    
   <div class="wy-grid-for-nav">
+
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search">
           
 
           
@@ -105,11 +102,11 @@
 <li class="toctree-l3"><a class="reference internal" href="interface.html">Interface</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="interface.html#sumo-simulation">Sumo Simulation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="interface.html#ego-vehicle">Ego Vehicle</a></li>
-<li class="toctree-l4"><a class="reference internal" href="interface.html#module-interface.util">Helper Functions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="interface.html#helper-functions">Helper Functions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="maps.html">Maps</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="maps.html#module-maps.sumo_scenario">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="maps.html#scenario-wrapper">Scenario Wrapper</a></li>
 <li class="toctree-l4"><a class="reference internal" href="maps.html#helper-functions">Helper functions</a></li>
 </ul>
 </li>
@@ -190,68 +187,8 @@
   <div class="section" id="video">
 <h1>Video<a class="headerlink" href="#video" title="Permalink to this headline">¶</a></h1>
 <p>This module includes the interface for creating a video of the simulation in commonroad format.</p>
-<span class="target" id="module-visualization.video"></span><div class="section" id="video-creation">
+<div class="section" id="video-creation">
 <h2>Video Creation<a class="headerlink" href="#video-creation" title="Permalink to this headline">¶</a></h2>
-<dl class="function">
-<dt id="visualization.video.create_video">
-<code class="sig-prename descclassname">visualization.video.</code><code class="sig-name descname">create_video</code><span class="sig-paren">(</span><em class="sig-param">sumo_sim</em>, <em class="sig-param">video_start</em>, <em class="sig-param">video_end</em>, <em class="sig-param">out_folder</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/visualization/video.html#create_video"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#visualization.video.create_video" title="Permalink to this definition">¶</a></dt>
-<dd><p>Creates a video from the simulated scenario.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>sumo_sim</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">SumoSimulation</span></code>) – the sumo simulation instance</p></li>
-<li><p><strong>video_start</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – initial time step of the video</p></li>
-<li><p><strong>video_end</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – final step of the video</p></li>
-<li><p><strong>out_folder</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – folder for video output</p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="function">
-<dt id="visualization.video.draw_plot">
-<code class="sig-prename descclassname">visualization.video.</code><code class="sig-name descname">draw_plot</code><span class="sig-paren">(</span><em class="sig-param">sumo_sim</em>, <em class="sig-param">time_step=None</em>, <em class="sig-param">_draw_params_ego=None</em>, <em class="sig-param">_draw_params_obstacle=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/visualization/video.html#draw_plot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#visualization.video.draw_plot" title="Permalink to this definition">¶</a></dt>
-<dd><p>create a plot of the current simulation</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>sumo_sim</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">SumoSimulation</span></code>) – instance of simulation</p></li>
-<li><p><strong>time_step</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – the time step of the plot</p></li>
-<li><p><strong>_draw_params_ego</strong> – drawing parameters for ego vehicles</p></li>
-<li><p><strong>_draw_params_obstacle</strong> – drawing parameters for obstacles</p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="function">
-<dt id="visualization.video._printProgressBar">
-<code class="sig-prename descclassname">visualization.video.</code><code class="sig-name descname">_printProgressBar</code><span class="sig-paren">(</span><em class="sig-param">iteration</em>, <em class="sig-param">total</em>, <em class="sig-param">prefix=''</em>, <em class="sig-param">suffix=''</em>, <em class="sig-param">decimals=1</em>, <em class="sig-param">length=100</em>, <em class="sig-param">fill='█'</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/visualization/video.html#_printProgressBar"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#visualization.video._printProgressBar" title="Permalink to this definition">¶</a></dt>
-<dd><p>Call in a loop to create terminal progress bar</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>iteration</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Required  : current iteration</p></li>
-<li><p><strong>total</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Required  : total iterations</p></li>
-<li><p><strong>prefix</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – Optional  : prefix string</p></li>
-<li><p><strong>suffix</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – Optional  : suffix string</p></li>
-<li><p><strong>decimals</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Optional  : positive number of decimals in percent complete</p></li>
-<li><p><strong>length</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Optional  : character length of bar</p></li>
-<li><p><strong>fill</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – Optional  : bar fill character</p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type</dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
-</dd>
-</dl>
-</dd></dl>
-
 </div>
 </div>
 
@@ -264,7 +201,7 @@
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
       
-        <a href="maps.html" class="btn btn-neutral float-left" title="Maps" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="maps.html" class="btn btn-neutral" title="Maps" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -273,7 +210,7 @@
 
   <div role="contentinfo">
     <p>
-        &copy; Copyright 2019, Moritz Klischat
+        &copy; Copyright 2019, Moritz Klischat.
 
     </p>
   </div>
@@ -290,16 +227,32 @@
   
 
 
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'2019a',
+            LANGUAGE:'None',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  <script type="text/javascript" src="../_static/js/theme.js"></script>
+
   <script type="text/javascript">
       jQuery(function () {
           SphinxRtdTheme.Navigation.enable(true);
       });
-  </script>
-
-  
-  
-    
-   
+  </script> 
 
 </body>
 </html>
