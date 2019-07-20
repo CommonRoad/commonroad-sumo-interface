@@ -13,7 +13,7 @@ from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.util import Interval
 from commonroad.common.file_reader import CommonRoadFileReader
 
-from config.default import SumoCommonRoadConfig as conf
+from sumo_config.default import SumoCommonRoadConfig as conf
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"

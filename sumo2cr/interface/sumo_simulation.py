@@ -2,7 +2,7 @@ from collections import defaultdict
 import logging
 import math
 import sys, os
-import config.default
+import sumo_config.default
 import traci
 import numpy as np
 import copy
@@ -15,10 +15,10 @@ from sumo2cr.interface.ego_vehicle import EgoVehicle
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
-from config.plot_params import plot_params
-from config.default import SumoCommonRoadConfig
+from sumo_config.plot_params import *
+from sumo_config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
-from typing import *#Dict, List, Union, Type
+from typing import Dict, List, Union, Type
 
 __author__ = "Moritz Klischat, Mostafa Eissa"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -33,7 +33,6 @@ if 'SUMO_HOME' in os.environ:
     sys.path.append(tools)
 else:
     sys.exit("please declare environment variable 'SUMO_HOME' to point at the path of your SUMO installation.")
-
 
 logging.basicConfig(stream=sys.stderr, level=logging.CRITICAL)
 
@@ -51,7 +50,7 @@ class SumoSimulation:
         self.vehicledomain = traci._vehicle.VehicleDomain()
         self.routedomain = traci._route.RouteDomain()
         self._current_time_step = 0
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(config.default.ID_DICT)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(sumo_config.default.ID_DICT)
         self.obstacle_shapes: Dict[int,Rectangle] = {}
         self.scenarios = ScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
@@ -116,9 +115,9 @@ class SumoSimulation:
                 cr_id = self.cr_scenario.generate_object_id()
                 sumo_id = self._create_sumo_id()
                 self.vehicledomain.add(sumo_id,generic_route_id)
-                self.ids_sumo2cr[config.default.EGO_ID_START][sumo_id] = cr_id
+                self.ids_sumo2cr[sumo_config.default.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
-                self.ids_cr2sumo[config.default.EGO_ID_START][cr_id] = sumo_id
+                self.ids_cr2sumo[sumo_config.default.EGO_ID_START][cr_id] = sumo_id
                 self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
                 self._add_ego_vehicle(
                     EgoVehicle(cr_id, planning_problem.initial_state, self.conf.delta_steps, width, length, planning_problem))
@@ -154,14 +153,14 @@ class SumoSimulation:
     @property
     def current_time_step(self) -> int:
         """
-        Returns the current time step of interface.
+        :return: current time step of interface
         """
         return self._current_time_step
 
     @current_time_step.setter
     def current_time_step(self,current_time_step):
         """
-        Raises a value error if the user is trying to set the time step manually.
+        Time step should not be set manually.
         """
         raise(ValueError('Time step should not be set manually'))
 
@@ -260,9 +259,9 @@ class SumoSimulation:
                 state = self._get_current_state_from_sumo(veh_id)
                 if veh_id not in self.ids_sumo2cr['all_ids']:
                     # initializes new vehicle
-                    if veh_id.startswith(config.default.EGO_ID_START) and not self._silent:
+                    if veh_id.startswith(sumo_config.default.EGO_ID_START) and not self._silent:
                         # new ego vehicle
-                        cr_id = self._create_cr_id(config.default.EGO_ID_START, veh_id)
+                        cr_id = self._create_cr_id(sumo_config.default.EGO_ID_START, veh_id)
                         if self._dummy_ego_simulation:
                             state.time_step = step -1
                         else:
@@ -317,7 +316,6 @@ class SumoSimulation:
         :param add_ego: if True, add ego vehicles as well
         :param start_0: if True, initial time step of vehicles is 0, otherwise, the current time step
 
-        :return:
         """
         vehicle_dict: Dict[int,State] = self.obstacle_states[time_step]
         obstacles = []
@@ -338,10 +336,9 @@ class SumoSimulation:
 
     def get_ego_obstacles(self, time_step: Union[int, None] = None) -> List[DynamicObstacle]:
         """
-        Gets a list of ego vehicles converted to dynamic obstacles
-
+        Get list of ego vehicles converted to Dynamic obstacles
         :param time_step: initial time step, if None, get complete driven trajectory
-        
+        :return:
         """
         obstacles = []
         for veh_id, ego_veh in self.ego_vehicles.items():
@@ -379,7 +376,7 @@ class SumoSimulation:
         """
         Returns a dictionary with all current ego vehicle ids and corresponding sumo ids
         """
-        return self.ids_cr2sumo[config.default.EGO_ID_START]
+        return self.ids_cr2sumo[sumo_config.default.EGO_ID_START]
 
     def _create_sumo_id(self) -> int:
         """
@@ -424,7 +421,7 @@ class SumoSimulation:
         self.__silent = silent
 
     def stop(self):
-        """ Exits Simulation """
+        """ Exits SUMO Simulation """
         traci.close()
         sys.stdout.flush()
 

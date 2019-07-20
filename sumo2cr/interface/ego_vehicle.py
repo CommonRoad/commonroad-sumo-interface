@@ -7,7 +7,6 @@ from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.trajectory import State, Trajectory
-from commonroad.planning.goal import GoalRegion
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -20,7 +19,7 @@ __status__ = "Released"
 class EgoVehicle:
     """
     Interface object for ego vehicle.
-    Intended use: Gets current state with EgoVehicle.current_state() and set planned trajectory with
+    Intended use: Get current state with EgoVehicle.current_state() and set planned trajectory with
     EgoVehicle.set_planned_trajectory(planned_trajectory).
     """
     def __init__(self, id, initial_state:State, delta_steps: int, width:float=2.0, length:float=5.0, planning_problem:PlanningProblem=None):
@@ -48,10 +47,10 @@ class EgoVehicle:
         """
 
         assert len(planned_state_list) >= self.delta_steps,\
-            'planned_trajectory must contain at least {} states, but contains {}. (See delta_steps in config file)'\
+            'planned_trajectory must contain at least {} states, but contains {}. (See delta_steps in sumo_config file)'\
                 .format(self.delta_steps,len(planned_state_list))
         assert 1 == planned_state_list[0].time_step,\
-            'planned_trajectory must start at next time_step ({}) but starts at time_step {}'\
+            'planned_trajectory must always start at time_step ({}) but starts at time_step {}'\
                 .format(1, planned_state_list[0].time_step)
         self._planned_trajectories[self.current_time_step] = planned_state_list
         self.add_state(planned_state_list[0])
@@ -67,7 +66,7 @@ class EgoVehicle:
         If time step is int: starts from given step and adds planned trajectory and returns the dynamic obstacles.
 
         :param time_step: initial time step of vehicle
-     
+        :return: DynamicObstacle object of the ego vehicle.
         """
         if time_step is False:
             return DynamicObstacle(self.id,obstacle_type=ObstacleType.CAR,
