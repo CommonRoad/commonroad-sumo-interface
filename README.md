@@ -12,13 +12,12 @@ sudo apt-get install ffmpeg
 ```
 
 And add the absolute path of `commonroad-sumo-interface` to your Python interpreter.
-If you are using conda virtual environment and want to add any additional path in conda virtual environment, you can use 
-```
-conda develop <directory> 
+
 ## Install SUMO
 
 Clone a customized version of SUMO for smooth lane changes from https://github.com/octavdragoi/sumo and check out branch `smooth-lane-change`.
 For installation we recommend building with:
+
 ```
 sudo apt-get install cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig
 cd sumo
@@ -27,6 +26,7 @@ mkdir build && cd build
 cmake ..
 make -j8
 ```
+
 More options on the installation can be found here: https://sumo.dlr.de/wiki/Installing/Linux_Build .
 
 ## Configure SUMO and local environment
