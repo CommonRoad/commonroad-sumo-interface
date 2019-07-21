@@ -188,7 +188,9 @@ class SumoSimulation:
         self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
-    def commonroad_scenarios_all_time_steps(self, planning_pro_with_lanelet=False, lanelet_network=None, planning_pro_per_scen=1) -> Union[List[Scenario], tuple]:
+    def commonroad_scenarios_all_time_steps(self, planning_pro_with_lanelet=False, lanelet_network=None,
+                                            planning_pro_per_scen=1, record_veh_after_simstart=True) -> Union[
+        List[Scenario], tuple]:
         """
         creates a commonroad scenario at time_step. Initial time_step=0 for all obstacles.
         :param planning_problem: default true, return planning problem set together with cr scenarios
@@ -197,8 +199,7 @@ class SumoSimulation:
         """
         self.cr_scenario = Scenario(self.dt, '1')
         self.cr_scenario.lanelet_network = lanelet_network # get lanelet from original cr file
-        #self.cr_scenario.lanelet_network = self.scenarios.lanelet_network # get lanelet from sumo generated scenarios
-        obstacles = self._get_cr_obstacles_new()
+        obstacles = self._get_cr_obstacles_new(record_veh_after_simstart)
         list_cr_scenarios = []
         list_obstacles, list_planning_problem_set = self.create_planning_problem(obstacles, planning_pro_with_lanelet, planning_pro_per_scen)
         for obstacles in list_obstacles:
@@ -333,7 +334,7 @@ class SumoSimulation:
 
         return obstacles
 
-    def _get_cr_obstacles_new(self) -> List[DynamicObstacle]:
+    def _get_cr_obstacles_new(self, record_veh_after_simstart) -> List[DynamicObstacle]:
         """
         For simulation time interval, get all obstacles in commonroad format and use one obstacle to create ego
         :param scenario:
@@ -367,21 +368,42 @@ class SumoSimulation:
             obstacle_shape = self.obstacle_shapes[veh_id]
             initial_state = state_list[0]
 
-            if self.sim_interval.start != self.sim_interval.end: # necessary?
-                if len(state_list) > 4 and initial_state.time_step == 0:
-                    obstacle_trajectory = Trajectory(self.sim_interval.start, state_list[1:])
-                    obstacle_prediction = TrajectoryPrediction(obstacle_trajectory,obstacle_shape)
-                    dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
-                                                       obstacle_type=ObstacleType.CAR, # TODO: adapt the obstacle_type
-                                                       initial_state=initial_state,
-                                                       obstacle_shape=obstacle_shape,
-                                                       prediction=obstacle_prediction) # add a trajectory element
-                    obstacles.append(dynamic_obstacle)
-                elif initial_state.time_step != 0:
-                    print('Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(veh_id))
+            if self.sim_interval.start != self.sim_interval.end:  # necessary?
+                if record_veh_after_simstart is True:
+                    if len(state_list) > 4:  # and initial_state.time_step == 0:
+                        obstacle_trajectory = Trajectory(state_list[1].time_step, state_list[1:])
+                        obstacle_prediction = TrajectoryPrediction(obstacle_trajectory, obstacle_shape)
+                        dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
+                                                           obstacle_type=ObstacleType.CAR,
+                                                           # TODO: adapt the obstacle_type
+                                                           initial_state=initial_state,
+                                                           obstacle_shape=obstacle_shape,
+                                                           prediction=obstacle_prediction)  # add a trajectory element
+                        obstacles.append(dynamic_obstacle)
+                    else:
+                        print(
+                            'Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(
+                                veh_id))  # TODO: should be more reasonable
                 else:
-                    print('Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(veh_id)) # TODO: should be more reasonable
-            else:
+                    if len(state_list) > 4 and initial_state.time_step == 0:
+                        obstacle_trajectory = Trajectory(state_list[1].time_step, state_list[1:])
+                        obstacle_prediction = TrajectoryPrediction(obstacle_trajectory, obstacle_shape)
+                        dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
+                                                           obstacle_type=ObstacleType.CAR,
+                                                           # TODO: adapt the obstacle_type
+                                                           initial_state=initial_state,
+                                                           obstacle_shape=obstacle_shape,
+                                                           prediction=obstacle_prediction)  # add a trajectory element
+                        obstacles.append(dynamic_obstacle)
+                    elif initial_state.time_step != 0:
+                        print(
+                            'Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(
+                                veh_id))
+                    else:
+                        print(
+                            'Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(
+                                veh_id))  # TODO: should be more reasonable
+            else:  # TODO: change to assert
                 warnings.warn("Simulation interval is zero. Please set simulation interval.")
                 dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
                                                    obstacle_type=ObstacleType.CAR,
@@ -464,40 +486,6 @@ class SumoSimulation:
                 ego_list = ego_list[0:num_planning_pro]
                 obs_list = obs_list[0:num_planning_pro]
 
-            # ego = None  # TODO: define a list of different ego choices and let user to choose a better one
-            # # find the lane id with most vehicles
-            # max_len = 0
-            # max_key = ""
-            # for key in mapping:
-            #     cur_len = len(mapping[key])
-            #     if cur_len > max_len:
-            #         max_key = key
-            #         max_len = cur_len
-            #
-            # lanelet = lanelet_network.find_lanelet_by_id(max_key)
-
-            # for lane_id, obs in mapping.items():
-            #     lane = lanelet_network.find_lanelet_by_id(lane_id)
-            #     #if lanelet.adj_left_same_direction is not None or lanelet.adj_right_same_direction is not None
-            #     #if len(lanelet.predecessor) == 0: # lanelet has no predecessor
-            #     if len(lane.successor) != 0: # lanelet has at least one successor
-            #         if len(obs) >= 3:
-            #             for j, veh in enumerate(obs):
-            #                 if ego is None:
-            #                     index_ego = int(3 / 4 * len(obs) - 1)
-            #                     ego = obs[index_ego]
-            #                     obstacles.remove(ego)
-            # if ego is None:
-            #     # for lane_id, scen in mapping.items():
-            #     #     lanelet = lanelet_network.find_lanelet_by_id(lane_id)
-            #     #     if len(lanelet.predecessor) == 0:  # lanelet has no predecessor
-            #     #             ego = scen[0]
-            #     #             obstacles.remove(ego)
-            #     #             break
-            #     index_ego = int(2 / 3 * len(obstacles)) #
-            #     ego = obstacles[index_ego]
-            #     del obstacles[index_ego]
-
         list_obstacles = []
         list_planning_problem_set = []
         for i in range(num_planning_pro):
@@ -532,7 +520,7 @@ class SumoSimulation:
             goal_state.position = Rectangle(length=6, width=2, center=goal_center, orientation=goal_orientation) # TODO: set length and width according to different demand
             #goal_state.orientation = AngleInterval(goal_orientation-0.17, goal_orientation+0.17)  #Invertal(-10°, +10°) # TODO:set by users
             goal_state.orientation = AngleInterval(goal_orientation - 0.10, goal_orientation + 0.10)
-            goal_state.velocity = Interval(0, 30) # TODO: set velocity according to lanelet velocity limit (least & largest) and
+            goal_state.velocity = Interval(goal_state.velocity-2, goal_state.velocity+2) # TODO: depends on the v of last state
             goal_state.time_step = Interval(goal_state.time_step-2, goal_state.time_step+2) #TODO: set time_step imterval according to simulation time?
             # verified --> no accelaration allowed
 
