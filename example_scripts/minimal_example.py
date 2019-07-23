@@ -30,5 +30,7 @@ for t in range(conf.simulation_steps):
 
     sumo_sim.simulate_step()
 
+sumo_sim.stop()
+
 create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
 

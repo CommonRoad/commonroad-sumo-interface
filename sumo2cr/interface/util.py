@@ -5,7 +5,7 @@ import warnings
 
 import sumo_config.default
 from sumo_config import plot_params
-from typing import List, Type
+from typing import List, Tuple
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -39,7 +39,7 @@ def get_route_files(config_file) -> List[str]:
     return route_files
 
 
-def initialize_id_dicts(id_convention: dict) -> [dict, dict]:
+def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     """
     Creates empty nested dict structure for sumo2cr and cr2sumo dicts from id_convention and returns them.
     

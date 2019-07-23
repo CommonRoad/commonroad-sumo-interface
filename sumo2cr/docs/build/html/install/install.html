@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Sumo2cr API" href="../api/index.html" />
+    <link rel="next" title="Using the interface" href="example.html" />
     <link rel="prev" title="Welcome to sumo_interface documentation!" href="../index.html" /> 
 
   
@@ -91,11 +91,14 @@
 <li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#install-sumo">Install SUMO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#integrating-the-sumo-interface-into-commonroad">1. Integrating the SUMO-interface into CommonRoad</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#convert-maps">2. Convert maps</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#create-rou-xml-files">3. Create .rou.xml files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#configure-sumo-and-sumo-interface">4. Configure SUMO and sumo-interface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#minimal-example-for-using-the-interface">Minimal example for using the interface:</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="example.html">Using the interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="example.html#configuration-of-scenarios">Configuration of scenarios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="example.html#map-conversion">Map conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="example.html#create-rou-xml-files">Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="example.html#smooth-lane-changes-with-sumo">Smooth lane changes with SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="example.html#minimal-example-for-using-the-interface">Minimal example for using the interface</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../api/index.html">Sumo2cr API</a><ul>
@@ -103,11 +106,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../api/interface.html">Interface</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../api/interface.html#sumo-simulation">Sumo Simulation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/interface.html#ego-vehicle">Ego Vehicle</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../api/interface.html#helper-functions">Helper Functions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/interface.html#module-interface.util">Helper Functions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../api/maps.html">Maps</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../api/maps.html#scenario-wrapper">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/maps.html#module-maps.sumo_scenario">Scenario Wrapper</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/maps.html#helper-functions">Helper functions</a></li>
 </ul>
 </li>
@@ -195,12 +198,15 @@ Install required packages:</p>
 <span class="go">sudo apt-get install ffmpeg</span>
 </pre></div>
 </div>
+<p>And add the absolute path of <cite>commonroad-sumo-interface</cite> to your Python interpreter.</p>
 </div>
 <div class="section" id="install-sumo">
 <h2>Install SUMO<a class="headerlink" href="#install-sumo" title="Permalink to this headline">¶</a></h2>
 <p>Clone a customized version of SUMO for smooth lane changes from <a class="reference external" href="https://github.com/octavdragoi/sumo">https://github.com/octavdragoi/sumo</a> and check out branch <cite>smooth-lane-change</cite>.
 For installation we recommend building with:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">cd sumo</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">sudo apt-get install cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig</span>
+<span class="go">cd sumo</span>
+<span class="go">export SUMO_HOME=&quot;$PWD/sumo&quot;</span>
 <span class="go">mkdir build &amp;&amp; cd build</span>
 <span class="go">cmake ..</span>
 <span class="go">make -j8</span>
@@ -212,67 +218,6 @@ For installation we recommend building with:</p>
 <h2>Configure SUMO and local environment<a class="headerlink" href="#configure-sumo-and-local-environment" title="Permalink to this headline">¶</a></h2>
 <p>Copy the file <cite>pathConfig_DEFAULT.py</cite> and rename it to <cite>pathConfig.py</cite>. Add local paths, if required.</p>
 </div>
-<div class="section" id="integrating-the-sumo-interface-into-commonroad">
-<h2>1. Integrating the SUMO-interface into CommonRoad<a class="headerlink" href="#integrating-the-sumo-interface-into-commonroad" title="Permalink to this headline">¶</a></h2>
-<ul class="simple">
-<li>All scenarios are stored in <cite>/scenarios</cite>. All files for each scenario must be named consistently with the same scenario name as the folder.</li>
-<li>The default config file with all options for the simulation can be found in <cite>/config/default.py</cite>.</li>
-</ul>
-</div>
-<div class="section" id="convert-maps">
-<h2>2. Convert maps<a class="headerlink" href="#convert-maps" title="Permalink to this headline">¶</a></h2>
-<p>Before using the interface, a map needs to be available in CommonRoad .xml and SUMO’s .net.xml format. Currently only the conversion from .net.xml to commonroad format is implemented. For an example see <cite>example_scripts/create_scenario_files.py</cite>.</p>
-</div>
-<div class="section" id="create-rou-xml-files">
-<h2>3. Create .rou.xml files<a class="headerlink" href="#create-rou-xml-files" title="Permalink to this headline">¶</a></h2>
-<p>.rou.xml files specify all vehicles for the simulation. An introduction can be found here: <a class="reference external" href="https://sumo.dlr.de/wiki/Tutorials/quick_start#Traffic_demand">https://sumo.dlr.de/wiki/Tutorials/quick_start#Traffic_demand</a>.
-To use the interface for planning with ego vehicles, the vehicle ID in the .rou.xml file needs to start with the prefix <cite>egoVehicle</cite>.
-A simple script to create .rou.xml files using <a class="reference external" href="https://sumo.dlr.de/wiki/Tools/Trip">https://sumo.dlr.de/wiki/Tools/Trip</a> is implemented in the function
-<cite>ScenarioWrapper.recreate_route_file()</cite>. See <cite>example_scripts/create_scenario_files.py</cite> for an example.</p>
-</div>
-<div class="section" id="configure-sumo-and-sumo-interface">
-<h2>4. Configure SUMO and sumo-interface<a class="headerlink" href="#configure-sumo-and-sumo-interface" title="Permalink to this headline">¶</a></h2>
-<p>To use smooth lane changes, add</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">processing</span><span class="o">&gt;</span>
-      <span class="o">&lt;</span><span class="n">time</span><span class="o">-</span><span class="n">to</span><span class="o">-</span><span class="n">teleport</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;-1&quot;</span><span class="o">/&gt;</span>
-      <span class="o">&lt;</span><span class="n">lanechange</span><span class="o">-</span><span class="n">output</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;output_lanechange.txt&quot;</span><span class="o">/&gt;</span>
-      <span class="o">&lt;</span><span class="n">lanechange</span><span class="o">.</span><span class="n">duration</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;10&quot;</span><span class="o">/&gt;</span>
-      <span class="o">&lt;</span><span class="n">lanechange</span><span class="o">.</span><span class="n">smooth</span><span class="o">-</span><span class="n">change</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;1&quot;</span><span class="o">/&gt;</span>
-<span class="o">&lt;/</span><span class="n">processing</span><span class="o">&gt;</span>
-</pre></div>
-</div>
-<p>to the .sumo.cfg file of the scenario (activated by default for scenarios generated by the class <cite>ScenarioWrapper</cite>).</p>
-<p>Further options for the interface can be found in the sumo-interface config file <cite>sumo-interface/config/default.py</cite>.</p>
-</div>
-<div class="section" id="minimal-example-for-using-the-interface">
-<h2>Minimal example for using the interface:<a class="headerlink" href="#minimal-example-for-using-the-interface" title="Permalink to this headline">¶</a></h2>
-<p>The file <cite>example_scripts/minimal_example.py</cite> gives an example how the interface can be integrated into an existing trajectory planner. For testing, the scenarios <cite>cross_example_map</cite> and <cite>traci_tls</cite> are recommended.
-Plug in a trajectory planner and run:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">sumo2cr.interface.sumo_simulation</span> <span class="kn">import</span> <span class="n">SumoSimulation</span>
-<span class="kn">from</span> <span class="nn">sumo2cr.visualization.video</span> <span class="kn">import</span> <span class="n">create_video</span>
-<span class="kn">from</span> <span class="nn">scenarios.a9.scenario_config</span> <span class="kn">import</span> <span class="n">Conf</span> <span class="k">as</span> <span class="n">conf</span>
-
-<span class="n">sumo_sim</span> <span class="o">=</span> <span class="n">SumoSimulation</span><span class="p">()</span>
-<span class="n">sumo_sim</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">conf</span><span class="p">)</span>
-
-<span class="n">output_folder</span> <span class="o">=</span> <span class="s2">&quot;/path/to/output_folder&quot;</span>
-
-<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">conf</span><span class="o">.</span><span class="n">simulation_steps</span><span class="p">):</span>
-  <span class="n">ego_vehicles</span> <span class="o">=</span> <span class="n">sumo_sim</span><span class="o">.</span><span class="n">ego_vehicles</span>
-  <span class="n">commonroad_scenario</span> <span class="o">=</span> <span class="n">sumo_sim</span><span class="o">.</span><span class="n">commonroad_scenario_at_time_step</span><span class="p">(</span><span class="n">sumo_sim</span><span class="o">.</span><span class="n">current_time_step</span><span class="p">)</span>
-
-   <span class="c1"># plan trajectories for all ego vehicles</span>
-  <span class="k">for</span> <span class="nb">id</span><span class="p">,</span> <span class="n">ego_vehicle</span> <span class="ow">in</span> <span class="n">ego_vehicles</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-      <span class="n">current_state</span> <span class="o">=</span> <span class="n">ego_vehicle</span><span class="o">.</span><span class="n">current_state</span>
-      <span class="n">ego_trajectory</span> <span class="o">=</span>  <span class="c1"># plug in trajectory planner here</span>
-      <span class="n">ego_vehicle</span><span class="o">.</span><span class="n">set_planned_trajectory</span><span class="p">(</span><span class="n">ego_trajectory</span><span class="p">)</span>
-
-  <span class="n">sumo_sim</span><span class="o">.</span><span class="n">simulate_step</span><span class="p">()</span>
-
-<span class="n">create_video</span><span class="p">(</span><span class="n">sumo_sim</span><span class="p">,</span> <span class="n">conf</span><span class="o">.</span><span class="n">video_start</span><span class="p">,</span> <span class="n">conf</span><span class="o">.</span><span class="n">video_end</span><span class="p">,</span> <span class="n">output_folder</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
 </div>
 
 
@@ -283,7 +228,7 @@ Plug in a trajectory planner and run:</p>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="../api/index.html" class="btn btn-neutral float-right" title="Sumo2cr API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="example.html" class="btn btn-neutral float-right" title="Using the interface" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
         <a href="../index.html" class="btn btn-neutral" title="Welcome to sumo_interface documentation!" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>

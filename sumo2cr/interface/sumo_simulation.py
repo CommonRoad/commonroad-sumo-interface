@@ -1,7 +1,15 @@
+import sys, os
+
+if 'SUMO_HOME' in os.environ:
+    tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
+    sys.path.append(tools)
+else:
+    sys.exit("please declare environment variable 'SUMO_HOME'")
+
+
 from collections import defaultdict
 import logging
 import math
-import sys, os
 import sumo_config.default
 import traci
 import numpy as np
@@ -18,7 +26,7 @@ from pathConfig import *
 from sumo_config.plot_params import *
 from sumo_config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
-from typing import Dict, List, Union, Type
+from typing import Dict, List, Union, Type, Tuple
 
 __author__ = "Moritz Klischat, Mostafa Eissa"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -426,7 +434,7 @@ class SumoSimulation:
         sys.stdout.flush()
 
     # Ego sync functions
-    def check_lanelets_future_change(self, current_state:State, planned_traj:List[State]) -> [str, int]:
+    def check_lanelets_future_change(self, current_state:State, planned_traj:List[State]) -> Tuple[str, int]:
         """
         Checks the lanelet changes of the ego vehicle in the future time_window.
 

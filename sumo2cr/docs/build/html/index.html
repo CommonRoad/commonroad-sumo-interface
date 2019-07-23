@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Welcome to sumo_interface documentation! &mdash; commonroad-sumo-interface 2019a documentation</title>
+  <title>CommonRoad-SUMO interface documentation &mdash; commonroad-sumo-interface 2019a documentation</title>
   
 
   
@@ -90,11 +90,14 @@
 <li class="toctree-l2"><a class="reference internal" href="install/install.html#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install/install.html#install-sumo">Install SUMO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install/install.html#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#integrating-the-sumo-interface-into-commonroad">1. Integrating the SUMO-interface into CommonRoad</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#convert-maps">2. Convert maps</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#create-rou-xml-files">3. Create .rou.xml files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#configure-sumo-and-sumo-interface">4. Configure SUMO and sumo-interface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#minimal-example-for-using-the-interface">Minimal example for using the interface:</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="install/example.html">Using the interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#configuration-of-scenarios">Configuration of scenarios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#map-conversion">Map conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#create-rou-xml-files">Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#smooth-lane-changes-with-sumo">Smooth lane changes with SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#minimal-example-for-using-the-interface">Minimal example for using the interface</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/index.html">Sumo2cr API</a><ul>
@@ -102,11 +105,11 @@
 <li class="toctree-l3"><a class="reference internal" href="api/interface.html">Interface</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="api/interface.html#sumo-simulation">Sumo Simulation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/interface.html#ego-vehicle">Ego Vehicle</a></li>
-<li class="toctree-l4"><a class="reference internal" href="api/interface.html#helper-functions">Helper Functions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/interface.html#module-interface.util">Helper Functions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="api/maps.html">Maps</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="api/maps.html#scenario-wrapper">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/maps.html#module-maps.sumo_scenario">Scenario Wrapper</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/maps.html#helper-functions">Helper functions</a></li>
 </ul>
 </li>
@@ -163,7 +166,7 @@
     
       <li><a href="#">Docs</a> &raquo;</li>
         
-      <li>Welcome to sumo_interface documentation!</li>
+      <li>CommonRoad-SUMO interface documentation</li>
     
     
       <li class="wy-breadcrumbs-aside">
@@ -182,9 +185,15 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
             
-  <div class="section" id="welcome-to-sumo-interface-documentation">
-<h1>Welcome to sumo_interface documentation!<a class="headerlink" href="#welcome-to-sumo-interface-documentation" title="Permalink to this headline">¶</a></h1>
-<p>Testing motion planning algorithms for automated vehicles in realistic simulation environments accelerates their development compared to performing real-world test drives only. In this work, we combine the open-source microscopic traffic simulator SUMO with our software framework CommonRoad to test motion planning of automated vehicles. Since SUMO is not originally designed for simulating automated vehicles, we present an interface  for exchanging the trajectories of vehicles controlled by a motion planner and the trajectories of other traffic participants between SUMO and CommonRoad. Furthermore, we ensure realistic dynamic behaviors of other traffic  participants by extending the lane changing model in SUMO to implement more realistic lateral dynamics. We demonstrate our SUMO interface with a highway scenario.</p>
+  <div class="section" id="commonroad-sumo-interface-documentation">
+<h1>CommonRoad-SUMO interface documentation<a class="headerlink" href="#commonroad-sumo-interface-documentation" title="Permalink to this headline">¶</a></h1>
+<p>Testing motion planning algorithms for automated vehicles in realistic simulation environments accelerates their development compared to performing real-world test drives only.
+In this work, we combine the open-source microscopic traffic simulator SUMO with our software framework CommonRoad to test motion planning of automated vehicles.
+Since SUMO is not originally designed for simulating automated vehicles, this interface is designed for exchanging the trajectories of vehicles controlled by a motion planner
+and the trajectories of other traffic participants between SUMO and CommonRoad.
+Furthermore, we ensure realistic dynamic behaviors of other traffic  participants by extending the lane changing model in SUMO to implement more realistic lateral dynamics.</p>
+<p>More about the interface can be found in our <a class="reference external" href="http://mediatum.ub.tum.de/doc/1486856/344641.pdf">paper</a>:</p>
+<p>Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, <em>Coupling SUMO with a Motion Planning Framework for Automated Vehicles</em>, SUMO 2019: Simulating Connected Urban Mobility</p>
 <div class="section" id="user-manual">
 <h2>User manual<a class="headerlink" href="#user-manual" title="Permalink to this headline">¶</a></h2>
 <div class="toctree-wrapper compound">
@@ -194,11 +203,14 @@
 <li class="toctree-l2"><a class="reference internal" href="install/install.html#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install/install.html#install-sumo">Install SUMO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install/install.html#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#integrating-the-sumo-interface-into-commonroad">1. Integrating the SUMO-interface into CommonRoad</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#convert-maps">2. Convert maps</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#create-rou-xml-files">3. Create .rou.xml files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#configure-sumo-and-sumo-interface">4. Configure SUMO and sumo-interface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="install/install.html#minimal-example-for-using-the-interface">Minimal example for using the interface:</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="install/example.html">Using the interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#configuration-of-scenarios">Configuration of scenarios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#map-conversion">Map conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#create-rou-xml-files">Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#smooth-lane-changes-with-sumo">Smooth lane changes with SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="install/example.html#minimal-example-for-using-the-interface">Minimal example for using the interface</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/index.html">Sumo2cr API</a><ul>

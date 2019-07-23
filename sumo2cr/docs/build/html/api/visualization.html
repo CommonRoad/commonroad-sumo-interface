@@ -90,11 +90,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../install/install.html#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../install/install.html#install-sumo">Install SUMO</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../install/install.html#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../install/install.html#integrating-the-sumo-interface-into-commonroad">1. Integrating the SUMO-interface into CommonRoad</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../install/install.html#convert-maps">2. Convert maps</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../install/install.html#create-rou-xml-files">3. Create .rou.xml files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../install/install.html#configure-sumo-and-sumo-interface">4. Configure SUMO and sumo-interface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../install/install.html#minimal-example-for-using-the-interface">Minimal example for using the interface:</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../install/example.html">Using the interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#configuration-of-scenarios">Configuration of scenarios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#map-conversion">Map conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#create-rou-xml-files">Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#smooth-lane-changes-with-sumo">Smooth lane changes with SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#minimal-example-for-using-the-interface">Minimal example for using the interface</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Sumo2cr API</a><ul class="current">
@@ -102,11 +105,11 @@
 <li class="toctree-l3"><a class="reference internal" href="interface.html">Interface</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="interface.html#sumo-simulation">Sumo Simulation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="interface.html#ego-vehicle">Ego Vehicle</a></li>
-<li class="toctree-l4"><a class="reference internal" href="interface.html#helper-functions">Helper Functions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="interface.html#module-interface.util">Helper Functions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="maps.html">Maps</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="maps.html#scenario-wrapper">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="maps.html#module-maps.sumo_scenario">Scenario Wrapper</a></li>
 <li class="toctree-l4"><a class="reference internal" href="maps.html#helper-functions">Helper functions</a></li>
 </ul>
 </li>
@@ -187,8 +190,80 @@
   <div class="section" id="video">
 <h1>Video<a class="headerlink" href="#video" title="Permalink to this headline">¶</a></h1>
 <p>This module includes the interface for creating a video of the simulation in commonroad format.</p>
-<div class="section" id="video-creation">
+<span class="target" id="module-visualization.video"></span><div class="section" id="video-creation">
 <h2>Video Creation<a class="headerlink" href="#video-creation" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="visualization.video.create_video">
+<code class="descclassname">visualization.video.</code><code class="descname">create_video</code><span class="sig-paren">(</span><em>sumo_sim</em>, <em>video_start</em>, <em>video_end</em>, <em>out_folder</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/visualization/video.html#create_video"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#visualization.video.create_video" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates a video from the simulated scenario.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>sumo_sim</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">SumoSimulation</span></code>) – the sumo simulation instance</li>
+<li><strong>video_start</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – initial time step of the video</li>
+<li><strong>video_end</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – final step of the video</li>
+<li><strong>out_folder</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – folder for video output</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="visualization.video.draw_plot">
+<code class="descclassname">visualization.video.</code><code class="descname">draw_plot</code><span class="sig-paren">(</span><em>sumo_sim</em>, <em>time_step=None</em>, <em>_draw_params_ego=None</em>, <em>_draw_params_obstacle=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/visualization/video.html#draw_plot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#visualization.video.draw_plot" title="Permalink to this definition">¶</a></dt>
+<dd><p>create a plot of the current simulation</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>sumo_sim</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">SumoSimulation</span></code>) – instance of simulation</li>
+<li><strong>time_step</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – the time step of the plot</li>
+<li><strong>_draw_params_ego</strong> – drawing parameters for ego vehicles</li>
+<li><strong>_draw_params_obstacle</strong> – drawing parameters for obstacles</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="visualization.video._printProgressBar">
+<code class="descclassname">visualization.video.</code><code class="descname">_printProgressBar</code><span class="sig-paren">(</span><em>iteration</em>, <em>total</em>, <em>prefix=''</em>, <em>suffix=''</em>, <em>decimals=1</em>, <em>length=100</em>, <em>fill='█'</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/visualization/video.html#_printProgressBar"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#visualization.video._printProgressBar" title="Permalink to this definition">¶</a></dt>
+<dd><p>Call in a loop to create terminal progress bar</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>iteration</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Required  : current iteration</li>
+<li><strong>total</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Required  : total iterations</li>
+<li><strong>prefix</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – Optional  : prefix string</li>
+<li><strong>suffix</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – Optional  : suffix string</li>
+<li><strong>decimals</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Optional  : positive number of decimals in percent complete</li>
+<li><strong>length</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – Optional  : character length of bar</li>
+<li><strong>fill</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – Optional  : bar fill character</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
 </div>
 </div>
 
