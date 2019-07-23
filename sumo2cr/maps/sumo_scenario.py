@@ -57,10 +57,10 @@ class ScenarioWrapper:
 
     @classmethod
     # only for cr_scenario automatic generation tool
-    def init_from_scenario_new(cls, map_name, scenario_name, ego_start_time=None) -> 'ScenarioWrapper':
+    def init_from_scenario_new(cls, map_name, scenario_name, timestr, ego_start_time=None) -> 'ScenarioWrapper':
         obj = cls()
-        sumo_cfg_file = os.path.join(os.path.dirname(__file__), '../../../scenarios/',map_name, scenario_name, scenario_name + '.sumo.cfg')
-        cr_map_file = os.path.join(os.path.dirname(__file__), '../../../scenarios/',map_name, scenario_name, scenario_name + '.cr.xml')
+        sumo_cfg_file = os.path.join(os.path.dirname(__file__), '../../../scenarios/',map_name, timestr, scenario_name, scenario_name + '.sumo.cfg')
+        cr_map_file = os.path.join(os.path.dirname(__file__), '../../../scenarios/',map_name, timestr, scenario_name, scenario_name + '.cr.xml')
         if not os.path.exists(cr_map_file):
             warnings.warn('<ScenarioWrapper/init_from_scenario> CR file {} does not exist. Converting from .net.xml file.'
                           .format(cr_map_file),stacklevel=2)
