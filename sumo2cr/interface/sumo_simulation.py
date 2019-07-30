@@ -67,7 +67,6 @@ class SumoSimulation:
         :param conf: sumo_config object. If None, use default sumo_config.
         :return:
         """
-
         if conf is not None:
             self.conf = conf
 
@@ -76,7 +75,6 @@ class SumoSimulation:
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
         self.delta_steps = self.conf.delta_steps
-        self.sim_interval = Interval(conf.video_start, conf.video_end)
 
         if self.conf.with_sumo_gui:
             warnings.warn('Continuous lane change currently not implemented')
@@ -95,23 +93,21 @@ class SumoSimulation:
                 warnings.warn('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined through .rou file and planning problem. Is that intended?')
             self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
 
-    def initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, map_name=None, timestr=None) -> None:
+    def initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, sumo_scenario_folder=None) -> None:
         # only for cr_scenario automatic generation tool
         """
         Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
-        :param conf: sumo_config object. If None, use default sumo_config.
-        :return:
+        :param conf: scenario configuraion
+        :param sumo_scenario_folder: directory of sumo intermediate files
+        :return: nothing
         """
-
         if conf is not None:
             self.conf = conf
-
-        self.scenarios = ScenarioWrapper.init_from_scenario_new(map_name, self.conf.scenario_name, timestr)
+        self.scenarios = ScenarioWrapper.init_from_scenario_new(sumo_scenario_folder, self.conf.scenario_name)
 
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
         self.delta_steps = self.conf.delta_steps
-        self.sim_interval = Interval(conf.video_start, conf.video_end)
 
         if self.conf.with_sumo_gui:
             warnings.warn('Continuous lane change currently not implemented')
@@ -199,7 +195,7 @@ class SumoSimulation:
         """
         self.cr_scenario = Scenario(self.dt, '1')
         self.cr_scenario.lanelet_network = lanelet_network # get lanelet from original cr file
-        obstacles = self._get_cr_obstacles_new(record_veh_after_simstart)
+        obstacles = self._get_cr_obstacles_new()
         list_cr_scenarios = []
         list_obstacles, list_planning_problem_set = self.create_planning_problem(obstacles, planning_pro_with_lanelet,
                                                                                  planning_pro_per_scen)
@@ -336,15 +332,13 @@ class SumoSimulation:
 
         return obstacles
 
-    def _get_cr_obstacles_new(self, record_veh_after_simstart) -> List[DynamicObstacle]:
+    def _get_cr_obstacles_new(self) -> List[DynamicObstacle]:
         """
-        For simulation time interval, get all obstacles in commonroad format and use one obstacle to create ego
-        :param scenario:
-        :return: obstacles: list of dynamic obstacles
-        :return: planning_problem_set: tuple of planning problem set
+        For simulation_steps, get states of all obstacles and convert them into commonroad dynamic obstacles.
+        :return: list of dynamic obstacles
         """
 
-        for step in range(self.conf.video_start, self.conf.video_end):
+        for step in range(self.conf.simulation_steps):
             self.simulate_step()
 
         # transform self.obstacle_states:Dict[time_step:[veh_id:State]] to veh_state:Dict[veh_id:[time_step:State]]
@@ -390,25 +384,22 @@ class SumoSimulation:
                 print(
                     'Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(
                         veh_id))
-                print(initial_state.time_step)
             else:
                 print(
                     'Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(
-                        veh_id))  # TODO: should be more reasonable
-
+                        veh_id))  # TODO: could be more reasonable
         return obstacles
 
     def create_planning_problem(self, obstacles:List[DynamicObstacle], planning_pro_with_lanelet=False, planning_pro_per_scen = 1):# -> tuple[List[List[DynamicObstacle]], List[PlanningProblemSet]]:
         """
-        Define planning problem.
-        Note: only consider generating one planning problem.
+        Define planning problem for commonroad scenarios.
         :param obstacles: commonroad scenarios converted by _get_cr_obstacles_new
-        :param lanelet: default False, which means the goal state in the planning problem is not defined by lanelet
-        :return: obstacles: list of dynamic obstacles without "ego vehicle"
-        :return: planning_problem_set: tuple of a planning problem set
+        :param planning_pro_with_lanelet: define goal area in the planning problem by state or lanelet.
+        :param planning_pro_per_scen: number of planning problems generated from one scenario
+        :return: list of dynamic obstacles
+        :return: list of planning problem sets
         """
         ### choose one obstacle as ego vehicle ###
-        #lanelet_network = self.scenarios.lanelet_network # read lanelet from cr file which is generated by sumo
         lanelet_network = self.cr_scenario.lanelet_network
         # TODO: it's better to know which is the main lane
         mapping= lanelet_network.map_obstacles_to_lanelets(obstacles) # return dict. Mapping all vehicles on one lane to its lane id.
@@ -503,9 +494,8 @@ class SumoSimulation:
 
             goal_state = last_state
             goal_state.position = Rectangle(length=6, width=2, center=goal_center, orientation=goal_orientation) # TODO: set length and width according to different demand
-            #goal_state.orientation = AngleInterval(goal_orientation-0.17, goal_orientation+0.17)  #Invertal(-10°, +10°) # TODO:set by users
             goal_state.orientation = AngleInterval(goal_orientation - 0.10, goal_orientation + 0.10)
-            goal_state.velocity = Interval(goal_state.velocity-2, goal_state.velocity+2) # TODO: depends on the v of last state
+            goal_state.velocity = Interval(goal_state.velocity-2, goal_state.velocity+2)
             goal_state.time_step = Interval(goal_state.time_step-5, goal_state.time_step+5) #TODO: set time_step imterval according to simulation time?
             # verified --> no accelaration allowed
 
