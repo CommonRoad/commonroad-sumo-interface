@@ -46,6 +46,12 @@ class Edge:
         self._tls = None
         self._name = name
 
+    def setFrom(self, fromN):
+        self._from = fromN
+
+    def setTo(self, toN):
+        self._to = toN
+
     def getName(self):
         return self._name
 
