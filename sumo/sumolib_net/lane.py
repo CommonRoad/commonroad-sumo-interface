@@ -82,12 +82,12 @@ class Lane:
 
     """ Lanes from a sumo network """
 
-    def __init__(self, edge, speed, length, width, allow, disallow):
+    def __init__(self, edge, speed, length, width, allow, disallow, shape):
         self._edge = edge
         self._speed = speed
         self._length = length
         self._width = 3.2 if width == 'default' else width         # added by Lisa, 3.2 is sumo default lane width
-        self._shape = None
+        self._shape = shape
         self._shape3D = None
         self._shapeWithJunctions = None
         self._shapeWithJunctions3D = None
@@ -118,12 +118,13 @@ class Lane:
         shape must be a list containing x,y,z coords as numbers
         to represent the shape of the lane
         """
-        for pp in shape:
-            if len(pp) != 3:
-                raise ValueError('shape point must consist of x,y,z')
+        #for pp in shape:
+        #    if len(pp) != 3:
+        #        raise ValueError('shape point must consist of x,y,z')
 
-        self._shape3D = shape
-        self._shape = [(x, y) for x, y, z in shape]
+        #self._shape3D = shape
+        #self._shape = [(x, y) for x, y, z in shape]
+        self._shape = shape
 
     def getShape(self, includeJunctions=False):
         """Returns the shape of the lane in 2d.
