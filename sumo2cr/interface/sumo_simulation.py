@@ -393,7 +393,7 @@ class SumoSimulation:
                         veh_id))  # TODO: could be more reasonable
         return obstacles
 
-    def create_planning_problem(self, obstacles:List[DynamicObstacle], planning_pro_with_lanelet=False, planning_pro_per_scen = 1):# -> tuple[List[List[DynamicObstacle]], List[PlanningProblemSet]]:
+    def create_planning_problem(self, obstacles:List[DynamicObstacle], planning_pro_with_lanelet=False, planning_pro_per_scen = 1):
         """
         Define planning problem for commonroad scenarios.
         :param obstacles: commonroad scenarios converted by _get_cr_obstacles_new
@@ -414,7 +414,7 @@ class SumoSimulation:
             obstacles_short = obs_list[i]
 
             # define planning problem id
-            planing_problem_id = i  #TODO: or other choice
+            planing_problem_id = 1
 
             # define initialState
             # TODO: not start at lane change status?
@@ -437,7 +437,7 @@ class SumoSimulation:
             goal_orientation = last_state.orientation
 
             goal_state = last_state
-            goal_state.position = Rectangle(length=6, width=2, center=goal_center, orientation=goal_orientation) # TODO: set length and width according to different demand
+            goal_state.position = Rectangle(length=6, width=2, center=goal_center, orientation=goal_orientation)
             goal_state.orientation = AngleInterval(goal_orientation - 0.10, goal_orientation + 0.10)
             goal_state.velocity = Interval(goal_state.velocity-2, goal_state.velocity+2)
             goal_state.time_step = Interval(goal_state.time_step-5, goal_state.time_step+5)
@@ -493,11 +493,7 @@ class SumoSimulation:
                 obstacles_copy = deepcopy(obstacles)
                 ego = obs
                 for obstacle in obstacles_copy:
-                    while ego.obstacle_id == obstacle.obstacle_id:
-                        try:
-                            obstacles_copy.remove(obstacle)
-                        except:
-                            break
+                    self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
                 ego_list.append(ego)
                 obs_list.append(obstacles_copy)
         else:
@@ -508,13 +504,9 @@ class SumoSimulation:
                     obstacles_copy = deepcopy(obstacles)  # ATTENTION: object id for a dynamicObstacle changes when copy
                     if len(lane.successor) != 0 and len(obs) >= 3 and i > 0 and i < (len(obs) - 1):
                         ego = obs[i]
-                        if ego.initial_state.velocity > 1:  # only choose moving cars as ego
+                        if ego.initial_state.velocity > 3.3:  # only choose moving cars as ego
                             for obstacle in obstacles_copy:
-                                while ego.obstacle_id == obstacle.obstacle_id:
-                                    try:
-                                        obstacles_copy.remove(obstacle)
-                                    except:
-                                        break
+                                self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
                             ego_list.append(ego)
                             obs_list.append(obstacles_copy)
                 if len(ego_list) >= 2 * num_planning_pro:
@@ -526,13 +518,9 @@ class SumoSimulation:
                         obstacles_copy = deepcopy(obstacles)
                         if i == 0 or i == len(obs) - 1:
                             ego = veh
-                            if ego.initial_state.velocity > 1:
+                            if ego.initial_state.velocity > 3.3:
                                 for obstacle in obstacles_copy:
-                                    while ego.obstacle_id == obstacle.obstacle_id:
-                                        try:
-                                            obstacles_copy.remove(obstacle)
-                                        except:
-                                            break
+                                    self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
                                 ego_list.append(ego)
                                 obs_list.append(obstacles_copy)
                     if len(ego_list) >= 2 * num_planning_pro:
@@ -545,6 +533,20 @@ class SumoSimulation:
             ego_list = [ego_list[idx] for idx in ego_idx]
             obs_list = [obs_list[idx] for idx in ego_idx]
         return num_planning_pro, ego_list, obs_list
+
+    def remove_ego_from_obs(self, ego, obstacle, obstacles_copy):
+        """
+        Take the ego and remove it from the obstacles list
+        :param ego: ego vehicle chosen
+        :param obstacle: corresponding ego from the original obstacles list
+        :param obstacles_copy: copy of obstacles list
+        :return: nothing
+        """
+        while ego.obstacle_id == obstacle.obstacle_id:
+            try:
+                obstacles_copy.remove(obstacle)
+            except:
+                break
 
     def get_ego_obstacles(self, time_step: Union[int, None] = None) -> List[DynamicObstacle]:
         """
