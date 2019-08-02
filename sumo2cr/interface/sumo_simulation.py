@@ -188,6 +188,7 @@ class SumoSimulation:
     def commonroad_scenarios_all_time_steps(self, planning_pro_with_lanelet=False, lanelet_network=None,
                                             planning_pro_per_scen=1, record_veh_after_simstart=True) -> Union[
         List[Scenario], tuple]:
+        # only for cr_scenario automatic generation tool
         """
         creates a commonroad scenario at time_step. Initial time_step=0 for all obstacles.
         :param planning_problem: default true, return planning problem set together with cr scenarios
@@ -335,6 +336,7 @@ class SumoSimulation:
 
         return obstacles
 
+    # only for cr_scenario automatic generation tool
     def _get_cr_obstacles_new(self) -> List[DynamicObstacle]:
         """
         For simulation_steps, get states of all obstacles and convert them into commonroad dynamic obstacles.
@@ -378,7 +380,7 @@ class SumoSimulation:
                 dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
                                                    obstacle_type=ObstacleType.CAR,
                                                    # TODO: adapt the obstacle_type
-                                                   # print(self.vehicledomain.getTypeID(veh_id))
+                                                   # add self.vehicledomain.getTypeID(veh_id) in self._fetch_sumo_vehicles
                                                    initial_state=initial_state,
                                                    obstacle_shape=obstacle_shape,
                                                    prediction=obstacle_prediction)  # add a trajectory element
@@ -393,6 +395,7 @@ class SumoSimulation:
                         veh_id))  # TODO: could be more reasonable
         return obstacles
 
+    # only for cr_scenario automatic generation tool
     def create_planning_problem(self, obstacles:List[DynamicObstacle], planning_pro_with_lanelet=False, planning_pro_per_scen = 1):
         """
         Define planning problem for commonroad scenarios.
@@ -468,6 +471,7 @@ class SumoSimulation:
 
         return list_obstacles, list_planning_problem_set
 
+    # only for cr_scenario automatic generation tool
     def choose_ego_from_obstacles(self, planning_pro_per_scen, obstacles, lanelet_network):
         """
          For each planning problem, choose one obstacle as ego vehicle
@@ -534,6 +538,7 @@ class SumoSimulation:
             obs_list = [obs_list[idx] for idx in ego_idx]
         return num_planning_pro, ego_list, obs_list
 
+    # only for cr_scenario automatic generation tool
     def remove_ego_from_obs(self, ego, obstacle, obstacles_copy):
         """
         Take the ego and remove it from the obstacles list
