@@ -1,0 +1,653 @@
+"""
+This class contains functions for converting a CommonRoad map into a SUMO map
+"""
+import random
+import matplotlib.pyplot as plt
+from commonroad.common.file_reader import CommonRoadFileReader
+from commonroad.scenario.lanelet import *
+from commonroad.visualization.draw_dispatch_cr import draw_object
+import sumolib
+
+from sumolib_net.node import Node
+from sumolib_net.edge import Edge
+from sumolib_net.lane import Lane
+import xml.etree.cElementTree as ET
+import xml.dom.minidom as minidom
+import subprocess
+import os
+import sys
+
+class RoadConverter:
+
+    def __init__(self, net_file, max_node_distance):
+        self.lanelet_network = None
+        self.max_node_distance = max_node_distance
+        self.scenario, _ = CommonRoadFileReader(net_file).open()
+        self.lanelet_network = self.scenario.lanelet_network
+
+        # draw incoming network
+        #self.print_lanelet_net(figure_title='CommonRoad network to be converted')
+
+    def createshapes(self):
+        """
+        Create a dictionary containing the shapes of all the lanelets in the network
+        :return: nothing
+        """
+        for lanelet in self.lanelet_network.lanelets:
+            edge_id = lanelet.lanelet_id
+            points_list = lanelet.center_vertices
+            self.points_dict.update({edge_id: points_list})
+
+    def convert_net(self):
+        """
+        Convert a CommonRoad net into a SUMO net
+        sumo_net contains the converted net
+        points_dict contains the shape of the edges
+        boundaries contains the boundaries of the net, useful for the traffic generation
+        total_lanes_length contain the total length of the lanes in the net, useful for the traffic generation
+        :return: sumo_net, points_dict, boundaries, total_lanes_length
+        """
+        node_id = 0  # running node_id, will be increased for every new node
+        self.nodes = {}  # all the nodes of the map, key is the node ID
+        self.edges = {}  # all the edges of the map, key is the edge ID
+        self.points_dict = {}  # dictionary for the shape of the edges
+        self.boundaries = []  # boundaries of the map
+        self.connections = {}  # all the connections of the map
+        self.lanes_dict = {}  # key is the ID of the edges and value the ID of the lanelets that compose it
+        self.explored_lanelets = []  # list of the already explored lanelets
+        # globals because used more than one time
+        self.edge_priority = 1
+        self.edge_function = 'normal'
+        self.width = 2.5 #lane width
+        #The shape are needed from the beginning
+        self.createshapes()
+
+        for lanelet in self.lanelet_network.lanelets:
+            edge_id = lanelet.lanelet_id
+            successors = lanelet.successor
+            self.connections.update({edge_id: successors})
+            # shape of the current lanelet
+            points_list = lanelet.center_vertices
+            # prevent the creation of  multiple edges instead of edges with multiple lanes
+            if edge_id in self.explored_lanelets:
+                continue
+
+            self.explored_lanelets.append(edge_id)
+            adj_right_id = lanelet._adj_right
+            adj_left_id = lanelet._adj_left
+            right_same_direction = lanelet.adj_right_same_direction
+            left_same_direction = lanelet.adj_left_same_direction
+            lanes = [] #list of lane associated with an edge
+
+            if adj_right_id is not None and right_same_direction is not None:
+                self.explored_lanelets.append(adj_right_id)
+            if adj_left_id is not None and left_same_direction is not False:
+                self.explored_lanelets.append(adj_left_id)
+
+            # creation of the start and end nodes
+
+            # start node
+            node_type = 'priority'
+            start_node_coordinates = lanelet.center_vertices[0]
+            toAdd = True
+            for key in self.nodes:
+                node_x = start_node_coordinates[0]
+                node_y = start_node_coordinates[1]
+                node_temp = self.nodes[key]
+                temp_coord = node_temp.getCoord()
+                tempx = temp_coord[0]
+                tempy = temp_coord[1]
+                if tempx == node_x and tempy == node_y:
+                    toAdd = False
+                    nodeA = node_temp
+
+            if toAdd:
+                start_node = Node(node_id, node_type, start_node_coordinates, [])
+                self.nodes.update({str(node_id): start_node})
+                nodeA = start_node
+                node_id += 1
+
+            index = len(lanelet.center_vertices) - 1
+            # end node
+            end_node_coordinates = lanelet.center_vertices[index]
+            toAdd = True
+            for key in self.nodes:
+                node_x = end_node_coordinates[0]
+                node_y = end_node_coordinates[1]
+                node_temp = self.nodes[key]
+                temp_coord = node_temp.getCoord()
+                tempx = temp_coord[0]
+                tempy = temp_coord[1]
+                if tempx == node_x and tempy == node_y:
+                    toAdd = False
+                    nodeB = node_temp
+
+            if toAdd:
+                end_node = Node(node_id, node_type, end_node_coordinates, [])
+                self.nodes.update({str(node_id): end_node})
+                nodeB = end_node
+                node_id += 1
+
+            # calculation of the length of a lane, lanes that belong to the same edge have the same length
+            length = 0
+            for i in range(len(points_list) - 1):
+                from_point = np.array(points_list[i])
+                to_point = np.array(points_list[i + 1])
+                length_temp = np.linalg.norm(from_point - to_point)
+                length += length_temp
+
+            # Creation of Edge, using id as name
+            edge = Edge(id=edge_id, fromN=nodeA, toN=nodeB, prio=self.edge_priority, function=self.edge_function,
+                        name=edge_id)
+            self.edges.update({str(edge_id): edge})
+            speed_limit = lanelet.speed_limit
+            if (speed_limit == float('inf')):
+                speed_limit = 13.88889
+
+            #right most lane must be the first
+            if right_same_direction and right_same_direction not in self.explored_lanelets:
+                shape = self.points_dict.get(adj_right_id)
+                Lane(edge, speed_limit, length, width=self.width, allow=None, disallow=None, shape=shape)
+                lanes.append(adj_right_id)
+
+            # creation of a lane, every edge by default must have at least one lane
+            Lane(edge, speed_limit, length, width=self.width, allow=None, disallow=None, shape=points_list)
+            lanes.append(edge_id)
+
+            # creation of an additional lane if there is a left adjacent lanelet
+            if left_same_direction and left_same_direction not in self.explored_lanelets:
+                shape = self.points_dict.get(adj_left_id)
+                Lane(edge, speed_limit, length, width=self.width, allow=None, disallow=None, shape=shape)
+                lanes.append(adj_left_id)
+
+            self.lanes_dict.update({edge_id: lanes})
+
+        # simplification steps
+        self.merge_junctions(self.max_node_distance)
+        self.filter_edges()
+        self.simplify_connections()
+
+        # getting the parameters that will be returned
+        self.boundaries = self.calculate_boundaries()
+        number_of_junctions = self.calculate_number_junctions()
+        total_lanes_length = self.calculate_total_lanes_length()
+        speeds_list = self.get_speeds_list()
+
+        return self.points_dict, self.boundaries, total_lanes_length, number_of_junctions, speeds_list
+
+
+    def calculate_total_lanes_length(self):
+        """
+        Calculate the total lanes length of the map
+        :return: total_lanes_length
+        """
+        total_lanes_length = 0
+        for edge in self.new_edges.values():
+            for lane in edge.getLanes():
+                total_lanes_length += lane.getLength()
+
+        return total_lanes_length
+
+
+    def get_speeds_list(self):
+        """
+        Return a set of the speed limits of the edges
+        :return: speeds_list
+        """
+        speeds_list = [] #list of speed that will be returned by the method
+        for edge in self.new_edges.values():
+            speed = edge.getSpeed()
+            speeds_list.append(speed)
+        speeds_list = set(speeds_list)
+        return speeds_list
+
+
+    def calculate_number_junctions(self):
+        """
+        Calculate the number of junctions, nodes that don't represent a junction are not counted
+        :return: number of junctions
+        """
+        number_of_junctions = 0
+        for nodes in self.merged_dictionary.values():
+            if len(nodes) != 1:
+                number_of_junctions += 1
+        return number_of_junctions
+
+
+    def merge_junctions(self, max_node_distance):
+        """
+        Merging nodes into one junction based on the parameter max_node_distance
+        :param max_node_distance: nodes that are closer than this value will be merged (value in meters)
+        :return: nothing
+        """
+        self.new_nodes = {} #new dictionary for the merged nodes
+        self.new_edges = {} #new dictionary for the edges after the simplifications
+        self.merged_dictionary = {} #key is the merged node, value is a list of the nodes that form the merged node
+
+        explored_nodes = []
+        for i in range(len(self.nodes)):
+            merged_nodes = []
+            if list(self.nodes.values())[i] not in explored_nodes:
+                current_node = list(self.nodes.values())[i]
+                explored_nodes.append(current_node)
+                merged_nodes.append(current_node)
+                node_id = current_node.getID()
+                for node in self.nodes.values():
+                    incomings = current_node.getIncoming()
+                    outgoings = current_node.getOutgoing()
+                    num_connected = len(incomings) + len(outgoings)
+                    if current_node == node or num_connected == 1:
+                        continue
+                    current_node_coordinates = np.asarray(current_node.getCoord())
+                    node_coordinates = np.asarray(node.getCoord())
+                    distance = np.linalg.norm(current_node_coordinates - node_coordinates)
+                    if distance < max_node_distance:
+                        merged_nodes.append(node)
+                        explored_nodes.append(node)
+                x_coord, y_coord = self.calculate_avg_nodes(merged_nodes)
+                coordinates = []
+                coordinates.append(x_coord)
+                coordinates.append(y_coord)
+                merged_node = Node(node_id, 'priority', coordinates, []) #new merged node
+                self.new_nodes.update({node_id: merged_node})
+                self.merged_dictionary.update({current_node: merged_nodes})
+
+
+    def filter_edges(self):
+        """
+        Remove edges that lie inside a junction. Those will be replaced by internal edges
+        :return: nothing
+        """
+        for edge in self.edges.values():
+            removeEdge = self.consider_edge(edge)
+            if removeEdge:
+                continue
+            id = edge.getID()
+            start = edge.getFromNode()
+            start_id = start.getID()
+            end = edge.getToNode()
+            end_id = end.getID()
+            flagStart = False
+            flagEnd = False
+            for key, value in self.merged_dictionary.items():
+                ids_list = []
+                for node in value:
+                    ids_list.append(node.getID())
+                if start_id  in ids_list:
+                    newStart = key
+                    flagStart = True
+                if end_id in ids_list:
+                    newEnd = key
+                    flagEnd = True
+            # if only the starting node changed
+            if flagStart and not flagEnd:
+                edge.setFrom(newStart)
+            # if only the ending node changed
+            if not flagStart and flagEnd:
+                edge.setTo(newEnd)
+            # if bothe nodes changed
+            if flagStart and flagEnd:
+                edge.setFrom(newStart)
+                edge.setTo(newEnd)
+            self.new_edges.update({id: edge})
+
+
+    def consider_edge(self, edge):
+        """
+        returns True if the edge must be removed, False otherwise
+        :param edge: the edge to consider
+        :return: flag removeEdge
+        """
+        removeEdge = False
+        startNode = edge.getFromNode()
+        endNode = edge.getToNode()
+        startNodeID = startNode.getID()
+        endNodeID = endNode.getID()
+
+        for key, value in self.merged_dictionary.items():
+            listIDs = []
+            for node in value:
+                listIDs.append(node.getID())
+            if startNodeID in listIDs and endNodeID in listIDs:
+                removeEdge = True
+
+        return removeEdge
+
+
+    def simplify_connections(self):
+        """
+        Instantiate a new dictionary with only the connections that are meaningful after the simplification of the net
+        :return: nothing
+        """
+        self.simplified_connections = {}
+        for keyEdge, connections in self.connections.items():
+            toEdges = []
+            for connection in connections:
+                next = self.get_next(connection)
+                toEdges = toEdges + next
+            fromEdgeNew, toEdgesNew = self.redifine_connection(keyEdge, toEdges)
+            mustAdd = self.check_addition(toEdgesNew)
+            alreadyUpdated = False
+            if len(toEdges) != 0 and mustAdd and fromEdgeNew in self.new_edges.keys():
+                if fromEdgeNew in self.simplified_connections.keys():
+                    toUpdate = self.simplified_connections.get(fromEdgeNew)
+                    toUpdate = toUpdate + toEdgesNew
+                    self.simplified_connections.update({fromEdgeNew: toUpdate})
+                    alreadyUpdated = True
+                if alreadyUpdated is False:
+                    self.simplified_connections.update({fromEdgeNew: toEdgesNew})
+
+
+    def check_addition(self, toEdges):
+        """
+        Check if the connection is really to add
+        :param toEdges: destination edges to check
+        :return: True if the connection must be added, False otherwise
+        """
+        mustAdd = True
+        for connection in toEdges:
+            if connection not in self.new_edges.keys():
+                mustAdd = False
+        return mustAdd
+
+
+    def redifine_connection(self, fromEdge, toEdges):
+        """
+        Substitute the ID of edges that were transformed into lanes with their corresponding edge ID
+        :param fromEdge: source Edge ID
+        :param toEdges: destinations edges IDs
+        :return: fromEdgeNew, toEdgesNew
+        """
+        toEdgesNew = []
+        for mastereEdge, lanes in self.lanes_dict.items():
+            if fromEdge in lanes:
+                fromEdgeNew = mastereEdge
+            for edge in toEdges:
+                if edge in lanes:
+                    toEdgesNew.append(mastereEdge)
+        return fromEdgeNew, toEdgesNew
+
+
+    def redifine_connections(self):
+        """
+        Substitute edges that were transformed into lanes with their corresponding edge
+        :return: nothing
+        """
+        self.new_connections = {} #dictionary of the new connections after the simplifications
+        for fromEdge, toEdges in self.simplified_connections.items():
+            toEdgesNew = []
+            alreadyUpdated = False
+            for mastereEdge, lanes in self.lanes_dict.items():
+                if fromEdge in lanes:
+                    fromEdgeNew = mastereEdge
+                for edge in toEdges:
+                    if edge in lanes:
+                        toEdgesNew.append(mastereEdge)
+            if fromEdgeNew in self.new_connections.keys():
+                toUpdate = self.new_connections.get(fromEdgeNew)
+                toUpdate = toUpdate + toEdgesNew
+                self.new_connections.update({fromEdgeNew: toUpdate})
+                alreadyUpdated = True
+            if alreadyUpdated is False:
+                self.new_connections.update({fromEdgeNew: toEdgesNew})
+
+
+    def get_next(self, connection):
+        """
+        Gets the edge which is consecutive to a given connection
+        :param connection: a connection
+        :return: consecutive edge
+        """
+        next = []
+        for key in self.connections.keys():
+            if connection == key:
+                next = self.connections.get(key)
+        return next
+
+
+    def calculate_boundaries(self):
+        """
+        Get a list containing the boundaries of the nodes in the net
+        :return: a list containing the boundaries of the nodes in the net
+        format: min_x, max_y, min_y, max_y
+        """
+        boundaries = []
+        max_x = - sys.maxsize
+        max_y = - sys.maxsize
+        min_x = sys.maxsize
+        min_y = sys.maxsize
+        for node in self.new_nodes.values():
+            coordinates = node.getCoord()
+            x_coord = coordinates[0]
+            y_coord = coordinates[1]
+            if x_coord > max_x:
+                max_x = x_coord
+            if x_coord < min_x:
+                min_x = x_coord
+            if y_coord > max_y:
+                max_y = y_coord
+            if y_coord < min_y:
+                min_y = y_coord
+        boundaries.append(min_x)
+        boundaries.append(max_x)
+        boundaries.append(min_y)
+        boundaries.append(max_y)
+        return boundaries
+
+
+    def calculate_avg_nodes(self, nodes):
+        """
+        Calculate the average of a given list of nodes
+        :param nodes: list containing nodes
+        :return: the coordinates of the average node, x and y
+        """
+        list_x = []
+        list_y = []
+        for node in nodes:
+            coordinates = node.getCoord()
+            list_x.append(coordinates[0])
+            list_y.append(coordinates[1])
+        average_x = np.sum(list_x) / len(list_x)
+        average_y = np.sum(list_y) / len(list_y)
+        return average_x, average_y
+
+
+    def getShapeString(self, shape):
+        """
+        Convert a collection of points from format shape  to string
+        :param shape: a collection of point defining and edge
+        :return: the same shape but in string format
+        """
+        shapeString = ""
+        for point in shape:
+            pointx = point[0]
+            pointy = point[1]
+            pointString = str(pointx) + "," + str(pointy)
+            shapeString += pointString + " "
+        return shapeString
+
+
+    def write_net(self, output_path):
+        """
+        Function for writing the edges and nodes files in xml format
+        :param output_path: the relative path of the output
+        :return: nothing
+        """
+        self.writeEdgesFile(output_path)
+        self.writeNodesFile(output_path)
+        self.writeConnectionsFile(output_path)
+
+
+    def writeEdgesFile(self, output_path):
+        """
+        Function for writing the edges file
+        :param output_path: path for the file
+        :return: nothing
+        """
+        with open(output_path + '_edges.net.xml', 'w+') as output_file:
+            sumolib.writeXMLHeader(output_file, '')
+            root = ET.Element('root')
+            edges = ET.SubElement(root, 'edges')
+            for edge in self.new_edges.values():
+                edge.getLanes()
+                fromNode = str(edge.getFromNode().getID())
+                edgeID = str(edge.getID())
+                toNode = str(edge.getToNode().getID())
+                numLanes = str(edge.getLaneNumber())
+                function = str(edge.getFunction())
+                edge_et = ET.SubElement(edges, 'edge')
+                edge_et.set('from', fromNode)
+                edge_et.set('id', edgeID)
+                edge_et.set('to', toNode)
+                edge_et.set('numLanes', numLanes)
+                edge_et.set('spreadType', "center")
+                edge_et.set('function', function)
+                for lane in edge.getLanes():
+                    laneID = str(lane.getIndex())
+                    speed = str(lane.getSpeed())
+                    length = str(lane.getLength())
+                    width = str(lane.getWidth())
+                    shape = lane.getShape()
+                    shapeString = self.getShapeString(shape)
+                    lane = ET.SubElement(edge_et, 'lane')
+                    lane.set('index', laneID)
+                    lane.set('speed', speed)
+                    lane.set('length', length)
+                    lane.set('shape', shapeString)
+                    lane.set('width', width)
+            output_str = ET.tostring(edges)
+            reparsed = minidom.parseString(output_str)
+            output_file.write(reparsed.toprettyxml(indent="\t"))
+
+
+    def writeNodesFile(self, output_path):
+        """
+        Functio for writing the nodes file
+        :param output_path: path for the file
+        :return: nothing
+        """
+        with open(output_path + '_nodes.net.xml', 'w+') as output_file:
+            sumolib.writeXMLHeader(output_file, '')
+            root = ET.Element('root')
+            nodes = ET.SubElement(root, 'nodes')
+            for node in self.new_nodes.values():
+                ET.SubElement(nodes, 'node', id=str(node.getID()), x=str(node.getCoord()[0]),
+                              y=str(node.getCoord()[1]), function=node.getType())
+            output_str = ET.tostring(nodes, encoding='utf8', method='xml').decode("utf-8")
+            reparsed = minidom.parseString(output_str)
+            output_file.write(reparsed.toprettyxml(indent="\t"))
+
+
+    def writeConnectionsFile(self, output_path):
+        """
+        Function for writing the connections file
+        :param output_path: path for the file
+        :return: nothing
+        """
+        with open(output_path + '_connections.net.xml', 'w+') as output_file:
+            sumolib.writeXMLHeader(output_file, '')
+            root = ET.Element('root')
+            connections = ET.SubElement(root, 'connections')
+            for key, value in self.simplified_connections.items():
+                for successor in value:
+                    connection = ET.SubElement(connections, 'connection')
+                    connection.set('from', str(key))
+                    connection.set('to', str(successor))
+            output_str = ET.tostring(connections, encoding='utf8', method='xml').decode("utf-8")
+            reparsed = minidom.parseString(output_str)
+            output_file.write(reparsed.toprettyxml(indent="\t"))
+
+
+    def mergeFiles(self, output_path):
+        """
+        Function that merges the edges and nodes files into one using netconvert
+        :param output_path: the relative path of the output
+        :return: nothing
+        """
+        # The header of the xml files must be removed
+        toRemove = ["options", "xml"]
+
+        # Removing header in edges file
+        with open(output_path + '_edges.net.xml', 'r') as file:
+            lines = file.readlines()
+        with open(output_path + '_edges.net.xml', 'w') as file:
+            for line in lines:
+                if not any(word in line for word in toRemove):
+                    file.write(line)
+
+        # Removing header in nodes file
+        with open(output_path + '_nodes.net.xml', 'r') as file:
+            lines = file.readlines()
+        with open(output_path + '_nodes.net.xml', 'w') as file:
+            for line in lines:
+                if not any(word in line for word in toRemove):
+                    file.write(line)
+
+        # Removing header in connections file
+        with open(output_path + '_connections.net.xml', 'r') as file:
+            lines = file.readlines()
+        with open(output_path + '_connections.net.xml', 'w') as file:
+            for line in lines:
+                if not any(word in line for word in toRemove):
+                    file.write(line)
+
+        nodesFile = os.path.join(os.path.dirname(__file__), output_path + '_nodes.net.xml')
+        edgesFile = os.path.join(os.path.dirname(__file__), output_path + '_edges.net.xml')
+        connectionsFile = os.path.join(os.path.dirname(__file__), output_path + '_connections.net.xml')
+        output = os.path.join(os.path.dirname(__file__), output_path)
+
+        output = output[:-13]
+        output += "net.xml"
+        # Calling of Netconvert
+        bashCommand = "netconvert --plain.extend-edge-shape=false " \
+                      "--no-turnarounds=true " \
+                      "--junctions.internal-link-detail=10 " \
+                      "--offset.disable-normalization=true " \
+                      "--node-files=" + str(nodesFile) + \
+                      " --edge-files=" + str(edgesFile) + \
+                      " --connection-files=" + str(connectionsFile) + \
+                      " --output-file=" + str(output)
+
+        process = subprocess.Popen(bashCommand.split(), stdout=subprocess.PIPE)
+
+
+    def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False,
+                          figure_title=None):
+        """
+        Function for showing the CommonRoad map that has to be converted
+        Note: function not written by me
+        :param with_lane_id: specifies if printing the lane id or not
+        :param with_succ_pred: specifies if showing the predecessors or not
+        :param with_adj: specifies if showing the adjacents edges or not
+        :param with_speed: specifies if showing the speed limit or not
+        :param figure_title: specifies the title of the figure
+        :return: nothing
+        """
+        plt.figure(figsize=(25, 25))
+        if figure_title is not None:
+            plt.title(figure_title)
+        plt.gca().set_aspect('equal')
+        draw_object(self.lanelet_network)
+        # plt.savefig('lanelet_network.png', dpi=50)
+
+        # add annotations
+        for l in self.lanelet_network.lanelets:
+            # assure that text for two different lanelets starting on same position is placed differently
+            noise = random.random()
+            info = ''
+            if with_lane_id:
+                id = 'id: ' + str(l.lanelet_id)
+                centroid = np.array(l.convert_to_polygon().shapely_object.centroid)
+                plt.text(centroid[0], centroid[1], id, zorder=100, size=8,
+                         color='r', verticalalignment='top')
+            if with_succ_pred:
+                info = info + '\nsucc: ' + str(l.successor) + ' pred: ' + str(l.predecessor)
+            if with_adj:
+                info = info + ' \nadj_l: ' + str(l.adj_left) + '; adj_l_same_dir: ' + str(l.adj_left_same_direction)
+                info = info + ' \nadj_r: ' + str(l.adj_right) + '; adj_r_same_dir: ' + str(l.adj_right_same_direction)
+            if with_speed:
+                info = info + '\nspeed limit: ' + str(l.speed_limit)
+            plt.plot(l.center_vertices[0, 0], l.center_vertices[0, 1], 'x')
+            plt.text(l.center_vertices[0, 0] + noise, l.center_vertices[0, 1] + noise, info, zorder=100, size=8,
+                     verticalalignment='top')
+        plt.show()
