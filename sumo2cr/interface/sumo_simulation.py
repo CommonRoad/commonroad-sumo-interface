@@ -487,6 +487,7 @@ class SumoSimulation:
 
         ego_list = []
         obs_list = []
+        ego_ids = []
         if planning_pro_per_scen > len(obstacles):
             # every obstacle is chosen once to be the ego vehicle
             num_planning_pro = len(obstacles)
@@ -507,11 +508,12 @@ class SumoSimulation:
                 for i, veh in enumerate(obs):
                     obstacles_copy = deepcopy(obstacles)  # ATTENTION: object id for a dynamicObstacle changes when copy
                     if len(lane.successor) != 0 and len(obs) >= 3 and i > 0 and i < (len(obs) - 1):
-                        ego = obs[i]
-                        if ego.initial_state.velocity > 3.3:  # only choose moving cars as ego
+                        ego = veh
+                        if ego.initial_state.velocity > 3.3 and ego.obstacle_id not in ego_ids:  # only choose moving cars as ego
                             for obstacle in obstacles_copy:
                                 self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
                             ego_list.append(ego)
+                            ego_ids.append(ego.obstacle_id)
                             obs_list.append(obstacles_copy)
                 if len(ego_list) >= 2 * num_planning_pro:
                     # choose more candidates than needed and then randomly choose some from candidates
@@ -522,10 +524,11 @@ class SumoSimulation:
                         obstacles_copy = deepcopy(obstacles)
                         if i == 0 or i == len(obs) - 1:
                             ego = veh
-                            if ego.initial_state.velocity > 3.3:
+                            if ego.initial_state.velocity > 3.3 and ego.obstacle_id not in ego_ids:
                                 for obstacle in obstacles_copy:
                                     self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
                                 ego_list.append(ego)
+                                ego_ids.append(ego.obstacle_id)
                                 obs_list.append(obstacles_copy)
                     if len(ego_list) >= 2 * num_planning_pro:
                         break
