@@ -1,4 +1,0 @@
-<routes>
-    <vType id="ego_car" length="5" maxSpeed="70" carFollowModel="Krauss" accel="2.6" decel="4.5" sigma="0.5"/>
-    <flow id="ego" type="ego_car" begin="0" end="5000" number="5000" from="85_0" to="210_1"/>
-</routes>

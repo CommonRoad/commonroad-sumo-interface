@@ -1,45 +1,47 @@
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from matplotlib import pyplot as plt, animation as manimation
 from sumo_config.plot_params import draw_params_obstacle, draw_params_ego
-from pathConfig import FFMPEG_PATH, DEFAULT_OUTPUT_FOLDER
 import warnings
 import os
 import time
+from copy import deepcopy
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 
-def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str=None, traj_samples=None):
+__author__ = "Moritz Klischat"
+__copyright__ = "TUM Cyber-Physical Systems Group"
+__credits__ = ["ZIM Projekt ZF4086007BZ8"]
+__version__ = "1.0.0"
+__maintainer__ = "Moritz Klischat"
+__email__ = "commonroad-i06@in.tum.de"
+__status__ = "Released"
+
+def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str) -> None:
     """
-    record the simulated process according to the begin and end step
+    Creates a video from the simulated scenario.
 
     :param sumo_sim: the sumo simulation instance
-    :param video_start: starting step of the recorded video
-    :param video_stop: stopping step of the recorded video
+    :param video_start: initial time step of the video
+    :param video_end: final step of the video
     :param out_folder: folder for video output
-    :return:
+
     """
     if video_start < 1 or video_end > sumo_sim.current_time_step:
         warnings.warn('<create_video>: Requesting time interval [{},{}] that has not been simulated yet. Choose from interval [1,{}]'
                       .format(video_start,video_end,sumo_sim.current_time_step),stacklevel=2)
         return
 
-    if out_folder is None:
-        out_folder = os.path.join(os.path.dirname(__file__), '../..', DEFAULT_OUTPUT_FOLDER)
-
     if not os.path.isdir(out_folder):
         raise ValueError('out_folder {} does not exist.'.format(out_folder))
 
     timestamp = time.strftime("%Y-%m-%d-%H%M%S")
-    video_file_name = out_folder + str(sumo_sim.scenarios.scenario_name) +'_' + timestamp + '.mp4'
+    video_file_name = os.path.join(out_folder, str(sumo_sim.scenarios.scenario_name) +'_' + timestamp + '.mp4')
     plot_dir = os.path.join(out_folder,timestamp)
     os.makedirs(plot_dir)
 
-    # Prerequisite: 'ffmpeg' must be installed and its path has to be written to FFMPEG_PATH in pathConfig.py
     frames_per_second = 1/(sumo_sim.dt)
 
-    plt.rcParams['animation.ffmpeg_path'] = FFMPEG_PATH
     FFMpegWriter = manimation.writers['ffmpeg']
-    metadata = dict(title='Simulation Movie')
-    writer = FFMpegWriter(fps=frames_per_second, metadata=metadata)
+    writer = FFMpegWriter(fps=frames_per_second)
 
     fig = plt.figure(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
     plt.tight_layout()
@@ -50,18 +52,20 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
             if sumo_sim.conf.verbose is True:
                 _printProgressBar(t + 1 - video_start, video_end - video_start + 1, prefix ='Writing video:', suffix ='Complete')
             plt.cla()
-            create_plot(sumo_sim, t, traj_samples=traj_samples)
+            draw_plot(sumo_sim, t)
             writer.grab_frame()
             plt.savefig(plot_dir + '/' + str(t) + '.svg')
 
 
-def create_plot(sumo_sim: SumoSimulation, time_step:int=None, _draw_params_ego=None, _draw_params_obstacle=None, traj_samples=None):
+def draw_plot(sumo_sim: SumoSimulation, time_step:int = None, _draw_params_ego = None, _draw_params_obstacle = None) -> None:
     """
     create a plot of the current simulation
-    :param sumo_sim: instance of simulation
-    :param scenario_name: name of the scenario where simulation happen
 
-    :return:
+    :param sumo_sim: instance of simulation
+    :param time_step: the time step of the plot
+    :param _draw_params_ego: drawing parameters for ego vehicles
+    :param _draw_params_obstacle: drawing parameters for obstacles
+    
     """
     if time_step is None:
         time_step = sumo_sim.current_time_step
@@ -74,16 +78,15 @@ def create_plot(sumo_sim: SumoSimulation, time_step:int=None, _draw_params_ego=N
         _draw_params_obstacle = draw_params_obstacle
         _draw_params_obstacle.update({'time_begin': 0, 'time_end': sumo_sim.conf.video_end - sumo_sim.conf.video_start})
 
-    traj_sample_color = 'gray'
-
     ego_veh = sumo_sim.get_ego_obstacles(time_step)
     scenario = sumo_sim.commonroad_scenario_at_time_step(time_step)
 
     # set plot limits
     if (sumo_sim.conf.plot_auto == False):
-        if sumo_sim.conf.focus_ego_vehicle is True and len(ego_veh) > 0:
+        if sumo_sim.conf.center_ego_vehicle is True and len(ego_veh) > 0:
+            scenario = deepcopy(scenario)
             pos = ego_veh[0].initial_state.position
-            ori = sumo_sim.ego_vehicles[ego_veh[0].obstacle_id].initial_state.orientation# - np.deg2rad(90)
+            ori = sumo_sim.ego_vehicles[ego_veh[0].obstacle_id].initial_state.orientation # - np.deg2rad(90)
             # ori=0
 
             plot_limits = [-sumo_sim.conf.window_width / 2 + pos[0], sumo_sim.conf.window_width / 2 + pos[0],
@@ -100,22 +103,16 @@ def create_plot(sumo_sim: SumoSimulation, time_step:int=None, _draw_params_ego=N
     else:
         plot_limits = None
 
+    # draw scenario and ego vehicles
     draw_object(scenario, draw_params=_draw_params_obstacle, plot_limits=plot_limits)
-
-    # draw ego vehicles
     draw_object(ego_veh, draw_params=_draw_params_ego)
-    # T = np.rot
-    # draw_sampled trajectories
-    # if traj_samples is not None:
-    #     for traj in traj_samples[time_step]:
-    #         plt.plot(traj.x, traj.y,
-    #                  color=traj_sample_color)
 
     # add title and timestep to movie
-    plt.title("Scenario {}, t = {:.2f} s".format(sumo_sim.scenarios.scenario_name, float(time_step) * sumo_sim.dt),
+    plt.title("t = {:.2f} s".format(float(time_step) * sumo_sim.dt),
               fontdict=None, loc='center', pad=None)  # **kwargs)
     plt.gca().set_aspect('equal')
-
+    plt.xticks([])
+    plt.yticks([])
     if plot_limits is None:
         plt.autoscale()
     else:
@@ -126,17 +123,18 @@ def create_plot(sumo_sim: SumoSimulation, time_step:int=None, _draw_params_ego=N
     plt.draw()
 
 # Print iterations progress
-def _printProgressBar (iteration, total, prefix ='', suffix ='', decimals = 1, length = 100, fill ='█'):
+def _printProgressBar (iteration:int, total:int, prefix:str ='', suffix:str ='', decimals:int = 1, length:int = 100, fill:str ='█') -> None:
     """
     Call in a loop to create terminal progress bar
-    @params:
-        iteration   - Required  : current iteration (Int)
-        total       - Required  : total iterations (Int)
-        prefix      - Optional  : prefix string (Str)
-        suffix      - Optional  : suffix string (Str)
-        decimals    - Optional  : positive number of decimals in percent complete (Int)
-        length      - Optional  : character length of bar (Int)
-        fill        - Optional  : bar fill character (Str)
+
+    :param iteration: Required  : current iteration 
+    :param total:     Required  : total iterations 
+    :param prefix:    Optional  : prefix string 
+    :param suffix:    Optional  : suffix string 
+    :param decimals:  Optional  : positive number of decimals in percent complete 
+    :param length:    Optional  : character length of bar 
+    :param fill:      Optional  : bar fill character 
+
     """
 
     percent = ("{0:." + str(decimals) + "f}").format(100 * (iteration / float(total)))

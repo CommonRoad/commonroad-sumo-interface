@@ -1,0 +1,856 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>interface.sumo_simulation &mdash; commonroad-sumo-interface 2019a documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+
+  
+  <script src="../../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../../index.html" class="icon icon-home"> commonroad-sumo-interface
+          
+
+          
+            
+            <img src="../../_static/commonroad_white150.png" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                2019a
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../install/install.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../install/install.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/install.html#install-sumo">Install SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/install.html#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../install/example.html">Using the interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../install/example.html#configuration-of-scenarios">Configuration of scenarios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/example.html#map-conversion">Map conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/example.html#create-rou-xml-files">Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/example.html#smooth-lane-changes-with-sumo">Smooth lane changes with SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/example.html#minimal-example-for-using-the-interface">Minimal example for using the interface</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/index.html">Sumo2cr API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#modules">Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/interface.html">Interface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/interface.html#sumo-simulation">Sumo Simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/interface.html#ego-vehicle">Ego Vehicle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/interface.html#module-interface.util">Helper Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/maps.html">Maps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/maps.html#module-maps.sumo_scenario">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/maps.html#helper-functions">Helper functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/visualization.html">Video</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/visualization.html#video-creation">Video Creation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">commonroad-sumo-interface</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../index.html">Module code</a> &raquo;</li>
+        
+      <li>interface.sumo_simulation</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <h1>Source code for interface.sumo_simulation</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span> <span class="nn">sys</span><span class="o">,</span> <span class="nn">os</span>
+
+<span class="k">if</span> <span class="s1">&#39;SUMO_HOME&#39;</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
+    <span class="n">tools</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;SUMO_HOME&#39;</span><span class="p">],</span> <span class="s1">&#39;tools&#39;</span><span class="p">)</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tools</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;please declare environment variable &#39;SUMO_HOME&#39;&quot;</span><span class="p">)</span>
+
+
+<span class="kn">from</span> <span class="nn">collections</span> <span class="k">import</span> <span class="n">defaultdict</span>
+<span class="kn">import</span> <span class="nn">logging</span>
+<span class="kn">import</span> <span class="nn">math</span>
+<span class="kn">import</span> <span class="nn">sumo_config.default</span>
+<span class="kn">import</span> <span class="nn">traci</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">copy</span>
+<span class="kn">from</span> <span class="nn">commonroad.scenario.trajectory</span> <span class="k">import</span> <span class="n">State</span>
+<span class="kn">from</span> <span class="nn">commonroad.planning.planning_problem</span> <span class="k">import</span> <span class="n">PlanningProblemSet</span>
+<span class="kn">from</span> <span class="nn">commonroad.scenario.scenario</span> <span class="k">import</span> <span class="n">Scenario</span>
+<span class="kn">from</span> <span class="nn">commonroad.scenario.obstacle</span> <span class="k">import</span> <span class="n">ObstacleType</span><span class="p">,</span> <span class="n">DynamicObstacle</span>
+<span class="kn">from</span> <span class="nn">commonroad.geometry.shape</span> <span class="k">import</span> <span class="n">Rectangle</span>
+<span class="kn">from</span> <span class="nn">sumo2cr.interface.ego_vehicle</span> <span class="k">import</span> <span class="n">EgoVehicle</span>
+<span class="kn">from</span> <span class="nn">sumo2cr.maps.sumo_scenario</span> <span class="k">import</span> <span class="n">ScenarioWrapper</span>
+<span class="kn">from</span> <span class="nn">sumo2cr.interface.util</span> <span class="k">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">pathConfig</span> <span class="k">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">sumo_config.plot_params</span> <span class="k">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">sumo_config.default</span> <span class="k">import</span> <span class="n">SumoCommonRoadConfig</span>
+<span class="kn">from</span> <span class="nn">sumo2cr.interface.util</span> <span class="k">import</span> <span class="n">initialize_id_dicts</span>
+<span class="kn">from</span> <span class="nn">typing</span> <span class="k">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="n">__author__</span> <span class="o">=</span> <span class="s2">&quot;Moritz Klischat, Mostafa Eissa&quot;</span>
+<span class="n">__copyright__</span> <span class="o">=</span> <span class="s2">&quot;TUM Cyber-Physical Systems Group&quot;</span>
+<span class="n">__credits__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;ZIM Projekt ZF4086007BZ8&quot;</span><span class="p">]</span>
+<span class="n">__version__</span> <span class="o">=</span> <span class="s2">&quot;1.0.0&quot;</span>
+<span class="n">__maintainer__</span> <span class="o">=</span> <span class="s2">&quot;Moritz Klischat&quot;</span>
+<span class="n">__email__</span> <span class="o">=</span> <span class="s2">&quot;commonroad-i06@in.tum.de&quot;</span>
+<span class="n">__status__</span> <span class="o">=</span> <span class="s2">&quot;Released&quot;</span>
+
+<span class="k">if</span> <span class="s1">&#39;SUMO_HOME&#39;</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
+    <span class="n">tools</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;SUMO_HOME&#39;</span><span class="p">],</span> <span class="s1">&#39;tools&#39;</span><span class="p">)</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tools</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;please declare environment variable &#39;SUMO_HOME&#39; to point at the path of your SUMO installation.&quot;</span><span class="p">)</span>
+
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">stream</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">CRITICAL</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="SumoSimulation"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation">[docs]</a><span class="k">class</span> <span class="nc">SumoSimulation</span><span class="p">:</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Class for interfacing between the SUMO simulation and CommonRoad.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;Init empty object&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dt</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">planning_problem_set</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">obstacle_states</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span><span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span><span class="n">State</span><span class="p">]]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">dict</span><span class="p">())</span> <span class="c1"># obstacle_states[time_steps[cr_id]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">simulationdomain</span> <span class="o">=</span> <span class="n">traci</span><span class="o">.</span><span class="n">_simulation</span><span class="o">.</span><span class="n">SimulationDomain</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span> <span class="o">=</span> <span class="n">traci</span><span class="o">.</span><span class="n">_vehicle</span><span class="o">.</span><span class="n">VehicleDomain</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">routedomain</span> <span class="o">=</span> <span class="n">traci</span><span class="o">.</span><span class="n">_route</span><span class="o">.</span><span class="n">RouteDomain</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_current_time_step</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span> <span class="o">=</span> <span class="n">initialize_id_dicts</span><span class="p">(</span><span class="n">sumo_config</span><span class="o">.</span><span class="n">default</span><span class="o">.</span><span class="n">ID_DICT</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">obstacle_shapes</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span><span class="n">Rectangle</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scenarios</span> <span class="o">=</span> <span class="n">ScenarioWrapper</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">EgoVehicle</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conf</span> <span class="o">=</span> <span class="n">SumoCommonRoadConfig</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_silent</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="c1"># enables dummy synchronization of ego vehicles without planner for testing</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dummy_ego_simulation</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="c1"># ego sync parameters</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lc_duration_max</span> <span class="o">=</span> <span class="mi">10</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lc_counter</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Count how many steps are counter for the lane change</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lc_inaction</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Flag indicates that SUMO is performing a lane change for the ego</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lateral_position_buffer</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>  <span class="c1"># stores lateral position [ego_vehicle_id,float]</span>
+
+<div class="viewcode-block" id="SumoSimulation.initialize"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.initialize">[docs]</a>    <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conf</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">SumoCommonRoadConfig</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.</span>
+
+<span class="sd">        :param conf: configuration object. If None, use default configuration.</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="k">if</span> <span class="n">conf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">conf</span> <span class="o">=</span> <span class="n">conf</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">scenarios</span> <span class="o">=</span> <span class="n">ScenarioWrapper</span><span class="o">.</span><span class="n">init_from_scenario</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">scenario_name</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">dt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">dt</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dt_sumo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">delta_steps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">with_sumo_gui</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">&#39;Continuous lane change currently not implemented.&#39;</span><span class="p">)</span>
+            <span class="n">traci</span><span class="o">.</span><span class="n">start</span><span class="p">([</span><span class="n">SUMO_GUI_BINARY</span><span class="p">,</span> <span class="s2">&quot;-c&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">sumo_cfg_file</span><span class="p">,</span> <span class="s2">&quot;--step-length&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dt_sumo</span><span class="p">)])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">traci</span><span class="o">.</span><span class="n">start</span><span class="p">([</span><span class="n">SUMO_BINARY</span><span class="p">,</span> <span class="s2">&quot;-c&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">sumo_cfg_file</span><span class="p">,</span> <span class="s2">&quot;--step-length&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dt_sumo</span><span class="p">)])</span>
+
+        <span class="c1"># simulate until ego_time_start</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__presimulation_silent</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">presimulation_steps</span><span class="p">)</span>
+
+        <span class="c1"># initializes vehicle positions (and ego vehicles, if defined in .rou file)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">planning_problem_set</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">&#39;&lt;SumoSimulation/init_ego_vehicles&gt; Ego vehicles are defined through .rou file and planning problem. Is that intended?&#39;</span><span class="p">)</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">init_ego_vehicles_from_planning_problem</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">planning_problem_set</span><span class="p">)</span>
+
+<div class="viewcode-block" id="SumoSimulation.init_ego_vehicles_from_planning_problem"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.init_ego_vehicles_from_planning_problem">[docs]</a>    <span class="k">def</span> <span class="nf">init_ego_vehicles_from_planning_problem</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">planning_problem_set</span><span class="p">:</span> <span class="n">PlanningProblemSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Initializes the ego vehicles according to planning problem set.</span>
+
+<span class="sd">        :param planning_problem_set: The planning problem set which defines the ego vehicles. </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="c1"># retrieve arbitrary route id for initialization (will not be used by interface)</span>
+        <span class="n">generic_route_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">routedomain</span><span class="o">.</span><span class="n">getIDList</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">width</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">ego_veh_width</span>
+        <span class="n">length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">ego_veh_length</span>
+
+        <span class="c1"># create ego vehicles if planning problem is given</span>
+        <span class="k">if</span> <span class="n">planning_problem_set</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">planning_problem</span> <span class="ow">in</span> <span class="n">planning_problem_set</span><span class="o">.</span><span class="n">planning_problem_dict</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                <span class="n">cr_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cr_scenario</span><span class="o">.</span><span class="n">generate_object_id</span><span class="p">()</span>
+                <span class="n">sumo_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_sumo_id</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">sumo_id</span><span class="p">,</span><span class="n">generic_route_id</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="n">sumo_config</span><span class="o">.</span><span class="n">default</span><span class="o">.</span><span class="n">EGO_ID_START</span><span class="p">][</span><span class="n">sumo_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">cr_id</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;all_ids&#39;</span><span class="p">][</span><span class="n">sumo_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">cr_id</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">[</span><span class="n">sumo_config</span><span class="o">.</span><span class="n">default</span><span class="o">.</span><span class="n">EGO_ID_START</span><span class="p">][</span><span class="n">cr_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">sumo_id</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">[</span><span class="s1">&#39;all_ids&#39;</span><span class="p">][</span><span class="n">cr_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">sumo_id</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_add_ego_vehicle</span><span class="p">(</span></div>
+                    <span class="n">EgoVehicle</span><span class="p">(</span><span class="n">cr_id</span><span class="p">,</span> <span class="n">planning_problem</span><span class="o">.</span><span class="n">initial_state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">planning_problem</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">_add_ego_vehicle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ego_vehicle</span><span class="p">:</span> <span class="n">EgoVehicle</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Adds a ego vehicle to the current ego vehicle set.</span>
+
+<span class="sd">        :param ego_vehicle: the ego vehicle to be added.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ego_vehicles</span><span class="p">[</span><span class="n">ego_vehicle</span><span class="o">.</span><span class="n">id</span><span class="p">]</span> <span class="o">=</span> <span class="n">ego_vehicle</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">ego_vehicles</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">EgoVehicle</span><span class="p">]:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Returns the ego vehicles of the current simulation.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ego_vehicles</span>
+
+    <span class="nd">@ego_vehicles</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">ego_vehicles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ego_vehicles</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">EgoVehicle</span><span class="p">]):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Sets the ego vehicles of the current simulation.</span>
+
+<span class="sd">        :param ego_behicles: ego vehicles used to set up the current simulation.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">&#39;_ego_vehicles&#39;</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Cannot set ego_vehicles, use SumoSimlation.forward_ego_vehicles() or ._add_ego_vehicle()&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_ego_vehicles</span> <span class="o">=</span> <span class="n">ego_vehicles</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">current_time_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :return: current time step of interface</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_time_step</span>
+
+    <span class="nd">@current_time_step</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">current_time_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">current_time_step</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Time step should not be set manually.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">raise</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Time step should not be set manually&#39;</span><span class="p">))</span>
+
+<div class="viewcode-block" id="SumoSimulation.print_lanelet_net"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.print_lanelet_net">[docs]</a>    <span class="k">def</span> <span class="nf">print_lanelet_net</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">with_lane_id</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">with_succ_pred</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">with_adj</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">with_speed</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot; </span>
+<span class="sd">        Plots commonroad road network without vehicles or obstacles.</span>
+
+<span class="sd">        :param with_lane_id: if set to true, the lane id will also be printed.</span>
+<span class="sd">        :param with_succ_pred: if set to true, the successor and predecessor lanelets will be printed.</span>
+<span class="sd">        :param with_adj: if set to true, adjacant lanelets will be printed.</span>
+<span class="sd">        :param with_speed: if set to true, the speed limit will be printed.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">print_lanelet_net</span><span class="p">(</span><span class="n">with_lane_id</span><span class="o">=</span><span class="n">with_lane_id</span><span class="p">,</span> <span class="n">with_succ_pred</span><span class="o">=</span><span class="n">with_succ_pred</span><span class="p">,</span></div>
+                                         <span class="n">with_adj</span><span class="o">=</span><span class="n">with_adj</span><span class="p">,</span> <span class="n">with_speed</span><span class="o">=</span><span class="n">with_speed</span><span class="p">)</span>
+
+<div class="viewcode-block" id="SumoSimulation.commonroad_scenario_at_time_step"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.commonroad_scenario_at_time_step">[docs]</a>    <span class="k">def</span> <span class="nf">commonroad_scenario_at_time_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_step</span><span class="p">:</span><span class="nb">int</span><span class="p">,</span> <span class="n">add_ego</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">start_0</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scenario</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot; </span>
+<span class="sd">        Creates and returns a commonroad scenario at the given time_step. Initial time_step=0 for all obstacles.</span>
+<span class="sd">        </span>
+<span class="sd">        :param time_step: the scenario will be created according this time step.</span>
+<span class="sd">        :param add_ego: whether to add ego vehicles to the scenario.</span>
+<span class="sd">        :param start_0: if set to true, initial time step of vehicles is 0, otherwise, the current time step</span>
+
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cr_scenario</span> <span class="o">=</span> <span class="n">Scenario</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dt</span><span class="p">,</span> <span class="s1">&#39;1&#39;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cr_scenario</span><span class="o">.</span><span class="n">lanelet_network</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">lanelet_network</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cr_scenario</span><span class="o">.</span><span class="n">add_objects</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_cr_obstacles</span><span class="p">(</span><span class="n">time_step</span><span class="p">,</span> <span class="n">add_ego</span><span class="o">=</span><span class="n">add_ego</span><span class="p">,</span> <span class="n">start_0</span><span class="o">=</span><span class="n">start_0</span><span class="p">))</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cr_scenario</span>
+
+<div class="viewcode-block" id="SumoSimulation.simulate_step"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.simulate_step">[docs]</a>    <span class="k">def</span> <span class="nf">simulate_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot; </span>
+<span class="sd">        Executes next simulation step (consisting of delta_steps sub-steps with dt_sumo=dt/delta_steps) in SUMO</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="c1"># simulate sumo scenario for delta_steps time steps</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">delta_steps</span><span class="p">):</span>
+            <span class="c1"># send ego vehicles to SUMO</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dummy_ego_simulation</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_send_ego_vehicles</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+
+            <span class="c1"># execute SUMO simulation step</span>
+            <span class="n">traci</span><span class="o">.</span><span class="n">simulationStep</span><span class="p">()</span>            
+            <span class="k">for</span> <span class="n">ego_veh</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+                <span class="n">ego_veh</span><span class="o">.</span><span class="n">_current_time_step</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="c1"># get updated obstacles from sumo</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_current_time_step</span> <span class="o">+=</span> <span class="mi">1</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_fetch_sumo_vehicles</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">__presimulation_silent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">presimulation_steps</span><span class="p">:</span><span class="nb">int</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Simulate SUMO without synchronization of interface. Used before starting interface simulation.</span>
+<span class="sd">        </span>
+<span class="sd">        :param presimulation_steps: the steps of simulation which are executed before checking the existence of ego vehicles and configured simulation step.</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_time_step</span> <span class="o">==</span> <span class="mi">0</span>
+        <span class="k">assert</span> <span class="n">presimulation_steps</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span> \
+            <span class="s1">&#39;ego_time_start=</span><span class="si">{}</span><span class="s1"> must be &gt;0&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">presimulation_steps</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">presimulation_steps</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_silent</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">presimulation_steps</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">delta_steps</span><span class="p">):</span>
+            <span class="n">traci</span><span class="o">.</span><span class="n">simulationStep</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_fetch_sumo_vehicles</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_silent</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="c1"># when ego vehicles has not entered simulation: continue simulation</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="p">)</span><span class="o">==</span><span class="mi">0</span> <span class="ow">and</span> <span class="n">j</span><span class="o">&lt;=</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">simulation_steps</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span><span class="p">:</span>
+            <span class="n">j</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">traci</span><span class="o">.</span><span class="n">simulationStep</span><span class="p">()</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">_fetch_sumo_vehicles</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="p">)</span><span class="o">==</span><span class="mi">0</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">&#39;No ego vehicles entered simulation.&#39;</span><span class="p">,</span><span class="n">stacklevel</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">j</span><span class="o">&gt;</span><span class="mi">1</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">&#39;Simulated </span><span class="si">{}</span><span class="s1"> more steps until ego vehicle entered simulation.&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">((</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span><span class="p">),</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_fetch_sumo_vehicles</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Gets and stores all vehicle states from SUMO. Initializes ego vehicles when they enter simulation.</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_time_step</span>
+        <span class="n">vehicle_ids</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getIDList</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">vehicle_ids</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">veh_id</span> <span class="ow">in</span> <span class="n">vehicle_ids</span><span class="p">:</span>
+                <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_current_state_from_sumo</span><span class="p">(</span><span class="n">veh_id</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">veh_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;all_ids&#39;</span><span class="p">]:</span>
+                    <span class="c1"># initializes new vehicle</span>
+                    <span class="k">if</span> <span class="n">veh_id</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">sumo_config</span><span class="o">.</span><span class="n">default</span><span class="o">.</span><span class="n">EGO_ID_START</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_silent</span><span class="p">:</span>
+                        <span class="c1"># new ego vehicle</span>
+                        <span class="n">cr_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_cr_id</span><span class="p">(</span><span class="n">sumo_config</span><span class="o">.</span><span class="n">default</span><span class="o">.</span><span class="n">EGO_ID_START</span><span class="p">,</span> <span class="n">veh_id</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dummy_ego_simulation</span><span class="p">:</span>
+                            <span class="n">state</span><span class="o">.</span><span class="n">time_step</span> <span class="o">=</span> <span class="n">step</span> <span class="o">-</span><span class="mi">1</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">state</span><span class="o">.</span><span class="n">time_step</span> <span class="o">=</span> <span class="n">step</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_add_ego_vehicle</span><span class="p">(</span>
+                            <span class="n">EgoVehicle</span><span class="p">(</span><span class="n">cr_id</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">ego_veh_width</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">ego_veh_length</span><span class="p">))</span>
+                    <span class="k">elif</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_silent</span><span class="p">:</span>
+                        <span class="c1"># new obstacle vehicle</span>
+                        <span class="n">cr_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_cr_id</span><span class="p">(</span><span class="s1">&#39;obstacleVehicle&#39;</span><span class="p">,</span> <span class="n">veh_id</span><span class="p">)</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">obstacle_shapes</span><span class="p">[</span><span class="n">cr_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">Rectangle</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getLength</span><span class="p">(</span><span class="n">veh_id</span><span class="p">),</span>
+                                                                <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getWidth</span><span class="p">(</span><span class="n">veh_id</span><span class="p">))</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">obstacle_states</span><span class="p">[</span><span class="n">step</span><span class="p">][</span><span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;obstacleVehicle&#39;</span><span class="p">][</span><span class="n">veh_id</span><span class="p">]]</span> <span class="o">=</span> <span class="n">state</span>
+                <span class="k">elif</span> <span class="n">veh_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;obstacleVehicle&#39;</span><span class="p">]:</span>
+                    <span class="c1"># get obstacle vehicle state</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">obstacle_states</span><span class="p">[</span><span class="n">step</span><span class="p">][</span><span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;obstacleVehicle&#39;</span><span class="p">][</span><span class="n">veh_id</span><span class="p">]]</span> <span class="o">=</span> <span class="n">state</span>
+                <span class="k">elif</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_silent</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">veh_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;egoVehicle&#39;</span><span class="p">]:</span>
+                    <span class="k">raise</span> <span class="bp">NotImplemented</span>
+
+                <span class="sd">&quot;&quot;&quot;For testing wit _dummy_ego_simulation&quot;&quot;&quot;</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_silent</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dummy_ego_simulation</span> <span class="ow">and</span> <span class="n">veh_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;egoVehicle&#39;</span><span class="p">]:</span>
+                    <span class="n">ego_veh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;egoVehicle&#39;</span><span class="p">][</span><span class="n">veh_id</span><span class="p">]]</span>
+                    <span class="n">ori</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">orientation</span>
+                    <span class="n">state_list</span> <span class="o">=</span> <span class="p">[]</span>
+                    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span><span class="p">):</span>
+                        <span class="n">state_tmp</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+                        <span class="n">state_tmp</span><span class="o">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">position</span> <span class="o">+</span> <span class="p">(</span><span class="n">t</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">state</span><span class="o">.</span><span class="n">velocity</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">dt</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">ori</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">ori</span><span class="p">)])</span>
+                        <span class="n">state_tmp</span><span class="o">.</span><span class="n">time_step</span> <span class="o">=</span> <span class="n">t</span> <span class="o">+</span><span class="mi">1</span>
+                        <span class="n">state_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">state_tmp</span><span class="p">)</span>
+
+                    <span class="n">ego_veh</span><span class="o">.</span><span class="n">set_planned_trajectory</span><span class="p">(</span><span class="n">state_list</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_get_current_state_from_sumo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">veh_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">State</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Gets the current state from sumo.</span>
+
+<span class="sd">        :param veh_id: the id of the vehicle, whose state will be returned from SUMO.</span>
+
+<span class="sd">        :return: the state of the given vehicle </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="n">State</span><span class="p">(</span><span class="n">position</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getPosition</span><span class="p">(</span><span class="n">veh_id</span><span class="p">)),</span>
+                      <span class="n">orientation</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getAngle</span><span class="p">(</span><span class="n">veh_id</span><span class="p">)</span> <span class="o">+</span> <span class="mi">90</span><span class="p">),</span>
+                      <span class="n">velocity</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getSpeed</span><span class="p">(</span><span class="n">veh_id</span><span class="p">),</span>
+                      <span class="n">acceleration</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getAcceleration</span><span class="p">(</span><span class="n">veh_id</span><span class="p">),</span>
+                      <span class="n">time_step</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">state</span>
+
+    <span class="k">def</span> <span class="nf">_get_cr_obstacles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_step</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">add_ego</span><span class="p">:</span><span class="nb">bool</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">start_0</span><span class="p">:</span><span class="nb">bool</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">DynamicObstacle</span><span class="p">]:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Gets all vehicles in commonroad format from recorded simulation.</span>
+
+<span class="sd">        :param time_step: time step of scenario</span>
+<span class="sd">        :param add_ego: if True, add ego vehicles as well</span>
+<span class="sd">        :param start_0: if True, initial time step of vehicles is 0, otherwise, the current time step</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">vehicle_dict</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span><span class="n">State</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">obstacle_states</span><span class="p">[</span><span class="n">time_step</span><span class="p">]</span>
+        <span class="n">obstacles</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">veh_id</span><span class="p">,</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">vehicle_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">start_0</span><span class="p">:</span>
+                <span class="n">state</span><span class="o">.</span><span class="n">time_step</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">state</span><span class="o">.</span><span class="n">time_step</span> <span class="o">=</span> <span class="n">time_step</span>
+
+            <span class="n">dynamic_obstacle</span> <span class="o">=</span> <span class="n">DynamicObstacle</span><span class="p">(</span><span class="n">obstacle_id</span><span class="o">=</span><span class="n">veh_id</span><span class="p">,</span> <span class="n">obstacle_type</span><span class="o">=</span><span class="n">ObstacleType</span><span class="o">.</span><span class="n">CAR</span><span class="p">,</span>
+                                               <span class="n">initial_state</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">obstacle_shape</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">obstacle_shapes</span><span class="p">[</span><span class="n">veh_id</span><span class="p">])</span>
+            <span class="n">obstacles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dynamic_obstacle</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">add_ego</span><span class="p">:</span>
+            <span class="n">obstacles</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_ego_obstacles</span><span class="p">(</span><span class="n">time_step</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">obstacles</span>
+
+<div class="viewcode-block" id="SumoSimulation.get_ego_obstacles"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.get_ego_obstacles">[docs]</a>    <span class="k">def</span> <span class="nf">get_ego_obstacles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_step</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">DynamicObstacle</span><span class="p">]:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Get list of ego vehicles converted to Dynamic obstacles</span>
+<span class="sd">        :param time_step: initial time step, if None, get complete driven trajectory</span>
+<span class="sd">        :return:</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">obstacles</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">veh_id</span><span class="p">,</span> <span class="n">ego_veh</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ego_vehicles</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">obs</span> <span class="o">=</span> <span class="n">ego_veh</span><span class="o">.</span><span class="n">get_dynamic_obstacle</span><span class="p">(</span><span class="n">time_step</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">obs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">obstacles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
+</div>
+        <span class="k">return</span> <span class="n">obstacles</span>
+
+    <span class="k">def</span> <span class="nf">_send_ego_vehicles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ego_vehicles</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">EgoVehicle</span><span class="p">],</span> <span class="n">delta_step</span><span class="p">:</span><span class="nb">int</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Sends the infomation of ego vehicles to SUMO.</span>
+
+<span class="sd">        :param ego_vehicles: list of dictionaries.</span>
+<span class="sd">            For each ego_vehicle, write tuple (cr_ego_id, cr_position, cr_lanelet_id, cr_orientation, cr_lanelet_id)</span>
+<span class="sd">            cr_lanelet_id can be omitted but this is not recommended, if the lanelet is known for sure.</span>
+<span class="sd">        :param delta_step: which time step of the planned trajectory should be sent</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">for</span> <span class="n">id_cr</span><span class="p">,</span> <span class="n">ego_vehicle</span> <span class="ow">in</span> <span class="n">ego_vehicles</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">assert</span> <span class="n">ego_vehicle</span><span class="o">.</span><span class="n">current_time_step</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_time_step</span><span class="p">,</span>\
+                <span class="s1">&#39;Trajectory of ego vehicle has not been updated. Still at time_step </span><span class="si">{}</span><span class="s1">, while simulation step </span><span class="si">{}</span><span class="s1"> should be simulated.&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">ego_vehicle</span><span class="o">.</span><span class="n">current_time_step</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">current_time_step</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+
+            <span class="c1"># Check if there is a lanelet change in the configured time window</span>
+            <span class="n">lc_future_status</span><span class="p">,</span> <span class="n">lc_duration</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_lanelets_future_change</span><span class="p">(</span><span class="n">ego_vehicle</span><span class="o">.</span><span class="n">current_state</span><span class="p">,</span><span class="n">ego_vehicle</span><span class="o">.</span><span class="n">get_planned_trajectory</span><span class="p">)</span>
+            <span class="c1"># If there is a lanelet change, check whether the change is just started</span>
+            <span class="n">lc_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_lc_start</span><span class="p">(</span><span class="n">id_cr</span><span class="p">,</span> <span class="n">lc_future_status</span><span class="p">)</span>
+            <span class="c1"># Calculate the sync mechanism based on the future information</span>
+            <span class="n">sync_mechanism</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_sync_mechanism</span><span class="p">(</span><span class="n">lc_status</span><span class="p">,</span> <span class="n">id_cr</span><span class="p">,</span> <span class="n">ego_vehicle</span><span class="o">.</span><span class="n">current_state</span><span class="p">)</span>
+            <span class="c1"># Execute MoveXY or SUMO lane change according to the sync mechanism</span>
+            <span class="n">planned_state</span> <span class="o">=</span> <span class="n">ego_vehicle</span><span class="o">.</span><span class="n">get_planned_state</span><span class="p">(</span><span class="n">delta_step</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">forward_info2sumo</span><span class="p">(</span><span class="n">planned_state</span><span class="p">,</span> <span class="n">sync_mechanism</span><span class="p">,</span>  <span class="n">lc_duration</span><span class="p">,</span> <span class="n">id_cr</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_get_ego_ids</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Returns a dictionary with all current ego vehicle ids and corresponding sumo ids</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">[</span><span class="n">sumo_config</span><span class="o">.</span><span class="n">default</span><span class="o">.</span><span class="n">EGO_ID_START</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">_create_sumo_id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Generates a new unused id for SUMO</span>
+<span class="sd">        :return:</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">id_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getIDList</span><span class="p">()</span>
+        <span class="nb">id</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">id_list</span><span class="p">))</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="n">i</span><span class="o">&lt;</span><span class="mi">1000</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">id_list</span><span class="p">:</span>
+                <span class="k">return</span> <span class="nb">id</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">id</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">i</span><span class="o">+=</span><span class="mi">1</span>
+
+    <span class="k">def</span> <span class="nf">_create_cr_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">type</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">sumo_id</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Generates a new cr ID and adds it to ID dictionaries</span>
+
+<span class="sd">        :param type: one of the keys in params.id_convention; the type defines the first digit of the cr_id</span>
+<span class="sd">        :param sumo_id: id in sumo simulation</span>
+
+<span class="sd">        :return: cr_id as int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">cr_id</span> <span class="o">=</span> <span class="n">generate_cr_id</span><span class="p">(</span><span class="nb">type</span><span class="p">,</span> <span class="n">sumo_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="nb">type</span><span class="p">][</span><span class="n">sumo_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">cr_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ids_sumo2cr</span><span class="p">[</span><span class="s1">&#39;all_ids&#39;</span><span class="p">][</span><span class="n">sumo_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">cr_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">[</span><span class="nb">type</span><span class="p">][</span><span class="n">cr_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">sumo_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">[</span><span class="s1">&#39;all_ids&#39;</span><span class="p">][</span><span class="n">cr_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">sumo_id</span>
+
+        <span class="k">return</span> <span class="n">cr_id</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">_silent</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;Ego vehicle is not synced in this mode.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silent</span>
+
+    <span class="nd">@_silent</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">_silent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">silent</span><span class="p">):</span>
+        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_time_step</span><span class="o">==</span><span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__silent</span> <span class="o">=</span> <span class="n">silent</span>
+
+<div class="viewcode-block" id="SumoSimulation.stop"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.stop">[docs]</a>    <span class="k">def</span> <span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot; Exits SUMO Simulation &quot;&quot;&quot;</span>
+        <span class="n">traci</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+        <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+
+    <span class="c1"># Ego sync functions</span>
+<div class="viewcode-block" id="SumoSimulation.check_lanelets_future_change"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.check_lanelets_future_change">[docs]</a>    <span class="k">def</span> <span class="nf">check_lanelets_future_change</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_state</span><span class="p">:</span><span class="n">State</span><span class="p">,</span> <span class="n">planned_traj</span><span class="p">:</span><span class="n">List</span><span class="p">[</span><span class="n">State</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Checks the lanelet changes of the ego vehicle in the future time_window.</span>
+
+<span class="sd">        :param lanelet_network: object of the lanelet network</span>
+<span class="sd">        :param time_window: the time of the window to check the lanelet change</span>
+<span class="sd">        :param traj_index: index of the planner output corresponding to the current time step</span>
+
+<span class="sd">        :return: lc_status, lc_duration: lc_status is the status of the lanelet change in the next time_window; lc_duration is the unit of time steps (using sumo dt)</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">lc_duration_max</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">lanelet_check_time_window</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">planned_traj</span><span class="p">))</span>
+        <span class="n">lanelet_network</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scenarios</span><span class="o">.</span><span class="n">lanelet_network</span>
+        <span class="n">lc_status</span> <span class="o">=</span> <span class="s1">&#39;NO_LC&#39;</span>
+        <span class="n">lc_duration</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="c1"># find current lanelets</span>
+        <span class="n">current_position</span><span class="o">=</span><span class="n">current_state</span><span class="o">.</span><span class="n">position</span>
+        <span class="n">current_lanelets_ids</span><span class="o">=</span><span class="n">lanelet_network</span><span class="o">.</span><span class="n">find_lanelet_by_position</span><span class="p">([</span><span class="n">current_position</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">current_lanelets</span><span class="o">=</span><span class="p">[</span><span class="n">lanelet_network</span><span class="o">.</span><span class="n">find_lanelet_by_id</span><span class="p">(</span><span class="nb">id</span><span class="p">)</span> <span class="k">for</span> <span class="nb">id</span> <span class="ow">in</span> <span class="n">current_lanelets_ids</span><span class="p">]</span>
+
+        <span class="c1"># check for lane change</span>
+        <span class="k">for</span> <span class="n">current_lanelet</span> <span class="ow">in</span> <span class="n">current_lanelets</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">lc_duration_max</span><span class="p">):</span>
+                    <span class="n">future_lanelet_ids</span><span class="o">=</span><span class="n">lanelet_network</span><span class="o">.</span><span class="n">find_lanelet_by_position</span><span class="p">([</span><span class="n">planned_traj</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">position</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">current_lanelet</span><span class="o">.</span><span class="n">adj_right</span> <span class="ow">in</span> <span class="n">future_lanelet_ids</span><span class="p">:</span>
+                        <span class="n">lc_status</span> <span class="o">=</span> <span class="s1">&#39;RIGHT_LC&#39;</span>
+                        <span class="n">lc_duration</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">t</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span>
+                        <span class="k">break</span>
+                    <span class="k">elif</span> <span class="n">current_lanelet</span><span class="o">.</span><span class="n">adj_left</span> <span class="ow">in</span> <span class="n">future_lanelet_ids</span><span class="p">:</span>
+                        <span class="n">lc_status</span> <span class="o">=</span> <span class="s1">&#39;LEFT_LC&#39;</span>
+                        <span class="n">lc_duration</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">t</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">delta_steps</span>
+                        <span class="k">break</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="k">pass</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">verbose</span><span class="o">==</span><span class="kc">True</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;current lanelets: &#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">current_lanelets</span><span class="p">))</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;lc_status=&#39;</span><span class="o">+</span><span class="n">lc_status</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;lc_duration=&#39;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">lc_duration</span><span class="p">))</span></div>
+        <span class="k">return</span> <span class="n">lc_status</span><span class="p">,</span><span class="n">lc_duration</span>
+
+<div class="viewcode-block" id="SumoSimulation.check_lc_start"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.check_lc_start">[docs]</a>    <span class="k">def</span> <span class="nf">check_lc_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">ego_id</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span><span class="n">lc_future_status</span><span class="p">:</span><span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span><span class="nb">str</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        This function checks if a lane change is started according to the change in the lateral position and the lanelet</span>
+<span class="sd">        change prediction. Note that checking the change of lateral position only is sensitive to the tiny changes, also</span>
+<span class="sd">        at the boundaries of the lanes the lateral position sign is changed because it will be calculated relative to</span>
+<span class="sd">        the new lane. So we check the future lanelet change to avoid these issues.</span>
+
+<span class="sd">        :param ego_id: id of the ego vehicle</span>
+<span class="sd">        :param lc_future_status: status of the future lanelet changes </span>
+
+<span class="sd">        :return: lc_status: the status whether the ego vehicle starts a lane change or no</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">lateral_position</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getLateralLanePosition</span><span class="p">(</span><span class="n">cr2sumo</span><span class="p">(</span><span class="n">ego_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">lc_future_status</span> <span class="o">==</span> <span class="s1">&#39;NO_LC&#39;</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lateral_position_buffer</span><span class="p">:</span>
+            <span class="n">lc_status</span> <span class="o">=</span> <span class="s1">&#39;NO_LC&#39;</span>
+        <span class="k">elif</span> <span class="n">lc_future_status</span><span class="o">==</span><span class="s1">&#39;RIGHT_LC&#39;</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">lateral_position_buffer</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">lane_change_tol</span> <span class="o">+</span> <span class="n">lateral_position</span><span class="p">:</span>
+            <span class="n">lc_status</span><span class="o">=</span><span class="s1">&#39;RIGHT_LC_STARTED&#39;</span>
+        <span class="k">elif</span> <span class="n">lc_future_status</span><span class="o">==</span><span class="s1">&#39;LEFT_LC&#39;</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">lateral_position_buffer</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="o">&lt;</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">lane_change_tol</span> <span class="o">+</span> <span class="n">lateral_position</span><span class="p">:</span>
+            <span class="n">lc_status</span><span class="o">=</span><span class="s1">&#39;LEFT_LC_STARTED&#39;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">lc_status</span><span class="o">=</span><span class="s1">&#39;NO_LC&#39;</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">verbose</span><span class="o">==</span><span class="kc">True</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;LC current status: &#39;</span><span class="o">+</span> <span class="n">lc_status</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">lateral_position_buffer</span><span class="p">[</span><span class="nb">id</span><span class="p">]</span> <span class="o">=</span> <span class="n">lateral_position</span>
+</div>
+        <span class="k">return</span> <span class="n">lc_status</span>
+
+    <span class="k">def</span> <span class="nf">_consistency_protection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">ego_id</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">current_state</span><span class="p">:</span><span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Checks the L2 distance between SUMO position and the planner position and returns CONSISTENCY_ERROR if it is</span>
+<span class="sd">        above the configured margin.</span>
+
+<span class="sd">        :param ego_id: id of the ego vehicle (string)</span>
+<span class="sd">        :param current_state: the current state read from the commonroad motion planner</span>
+
+<span class="sd">        :return: retval: the status whether there is a consistency error between sumo and planner positions or not</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">cons_error</span> <span class="o">=</span> <span class="s1">&#39;CONSISTENCY_NO_ERROR&#39;</span>
+
+        <span class="n">pos_sumo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getPosition</span><span class="p">(</span><span class="n">cr2sumo</span><span class="p">(</span><span class="n">ego_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">))</span>
+        <span class="n">pos_cr</span> <span class="o">=</span> <span class="n">current_state</span><span class="o">.</span><span class="n">position</span>
+        <span class="n">dist_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">pos_cr</span> <span class="o">-</span> <span class="n">pos_sumo</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">dist_error</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">protection_margin</span><span class="p">:</span>
+            <span class="n">cons_error</span><span class="o">=</span><span class="s1">&#39;CONSISTENCY_ERROR&#39;</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">verbose</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;SUMO X: &#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">pos_sumo</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">+</span><span class="s1">&#39; **** SUMO Y: &#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">pos_sumo</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;TRAJ X: &#39;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">pos_cr</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="s1">&#39; **** TRAJ Y: &#39;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">pos_cr</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Error Value: &#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">dist_error</span><span class="p">))</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Error Status: &#39;</span><span class="o">+</span><span class="n">cons_error</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lc_inaction</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">cons_error</span> <span class="o">=</span> <span class="s1">&#39;CONSISTENCY_NO_ERROR&#39;</span>
+        <span class="k">return</span> <span class="n">cons_error</span>
+
+<div class="viewcode-block" id="SumoSimulation.check_sync_mechanism"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.check_sync_mechanism">[docs]</a>    <span class="k">def</span> <span class="nf">check_sync_mechanism</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lc_status</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">ego_id</span><span class="p">:</span><span class="nb">int</span><span class="p">,</span> <span class="n">current_state</span><span class="p">:</span><span class="n">State</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Defines the sync mechanism type that should be executed according to the ego vehicle motion.</span>
+
+<span class="sd">        :param lc_status: status of the lanelet change in the next time_window</span>
+<span class="sd">        :param ego_id: id of the ego vehicle (string)</span>
+<span class="sd">        :param current_state: the current state read from the commonroad motion planner</span>
+<span class="sd">        </span>
+<span class="sd">        :return: retval: the sync mechanism that should be followed while communicating from the interface to sumo</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">lane_change_sync</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="c1">#Check the error between SUMO and CR positions</span>
+            <span class="n">cons_error</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_consistency_protection</span><span class="p">(</span><span class="n">ego_id</span><span class="p">,</span> <span class="n">current_state</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">cons_error</span><span class="o">==</span><span class="s1">&#39;CONSISTENCY_NO_ERROR&#39;</span><span class="p">:</span> <span class="c1">#CONSISTENCY_NO_ERROR means error below the configured margin</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lc_inaction</span><span class="o">==</span><span class="mi">0</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">lc_status</span> <span class="o">==</span> <span class="s1">&#39;RIGHT_LC_STARTED&#39;</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_lc_inaction</span> <span class="o">=</span> <span class="mi">1</span>
+                        <span class="n">retval</span><span class="o">=</span><span class="s1">&#39;SYNC_SUMO_R_LC&#39;</span>
+                    <span class="k">elif</span> <span class="n">lc_status</span> <span class="o">==</span> <span class="s1">&#39;LEFT_LC_STARTED&#39;</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_lc_inaction</span> <span class="o">=</span> <span class="mi">1</span>
+                        <span class="n">retval</span><span class="o">=</span><span class="s1">&#39;SYNC_SUMO_L_LC&#39;</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">retval</span> <span class="o">=</span> <span class="s1">&#39;SYNC_MOVE_XY&#39;</span>
+                <span class="k">else</span><span class="p">:</span> <span class="c1">#There is a lane change currently in action so do nothing and just increament the counter</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_lc_counter</span><span class="o">+=</span><span class="mi">1</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lc_counter</span><span class="o">&gt;=</span><span class="bp">self</span><span class="o">.</span><span class="n">_lc_duration_max</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_lc_counter</span><span class="o">=</span><span class="mi">0</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_lc_inaction</span><span class="o">=</span><span class="mi">0</span>
+                    <span class="n">retval</span><span class="o">=</span><span class="s1">&#39;SYNC_DO_NOTHING&#39;</span>
+            <span class="k">else</span><span class="p">:</span> <span class="c1">#There is a consistency error so force the sync mechanism to moveToXY to return back to zero error</span>
+                <span class="n">retval</span> <span class="o">=</span> <span class="s1">&#39;SYNC_MOVE_XY&#39;</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_lc_counter</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_lc_inaction</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">retval</span> <span class="o">=</span> <span class="s1">&#39;SYNC_MOVE_XY&#39;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">verbose</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Sync Mechanism is: &#39;</span> <span class="o">+</span> <span class="n">retval</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Lane change performed since &#39;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_lc_counter</span><span class="p">))</span></div>
+        <span class="k">return</span> <span class="n">retval</span>
+
+<div class="viewcode-block" id="SumoSimulation.forward_info2sumo"><a class="viewcode-back" href="../../api/interface.html#interface.sumo_simulation.SumoSimulation.forward_info2sumo">[docs]</a>    <span class="k">def</span> <span class="nf">forward_info2sumo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">planned_state</span><span class="p">:</span><span class="n">State</span><span class="p">,</span> <span class="n">sync_mechanism</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">lc_duration</span><span class="p">:</span><span class="nb">int</span><span class="p">,</span> <span class="n">ego_id</span><span class="p">:</span><span class="nb">str</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Forwards the information to sumo (either initiate moveToXY or changeLane) according to the sync mechanism.</span>
+<span class="sd">        </span>
+<span class="sd">        :param planned_state: the planned state from commonroad motion planner</span>
+<span class="sd">        :param sync_mechanism: the sync mechanism that should be followed while communicating from the interface to sumo</span>
+<span class="sd">        :param lc_duration: lane change duration, expressed in number of time steps</span>
+<span class="sd">        :param ego_id: id of the ego vehicle</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">id_sumo</span> <span class="o">=</span> <span class="n">cr2sumo</span><span class="p">(</span><span class="n">ego_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ids_cr2sumo</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">sync_mechanism</span><span class="o">==</span><span class="s1">&#39;SYNC_MOVE_XY&#39;</span><span class="p">:</span>
+            <span class="n">position</span> <span class="o">=</span> <span class="n">planned_state</span><span class="o">.</span><span class="n">position</span>
+            <span class="n">sumo_angle</span> <span class="o">=</span> <span class="mi">90</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">planned_state</span><span class="o">.</span><span class="n">orientation</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">moveToXY</span><span class="p">(</span><span class="n">vehID</span><span class="o">=</span><span class="n">id_sumo</span><span class="p">,</span> <span class="n">edgeID</span><span class="o">=</span><span class="s1">&#39;dummy&#39;</span><span class="p">,</span> <span class="n">lane</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">position</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="n">position</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                                        <span class="n">angle</span><span class="o">=</span><span class="n">sumo_angle</span><span class="p">,</span> <span class="n">keepRoute</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">setSpeedMode</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">setSpeed</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">,</span> <span class="n">planned_state</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span>
+
+        <span class="k">elif</span> <span class="n">sync_mechanism</span><span class="o">==</span><span class="s1">&#39;SYNC_SUMO_R_LC&#39;</span><span class="p">:</span>
+            <span class="c1"># A lane change (right lane change) is just started, so we will initiate lane change request by traci</span>
+            <span class="c1"># self.vehicledomain.setLaneChangeDuration(cr2sumo(ego_id, self.ids_cr2sumo), lc_duration)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">setLaneChangeMode</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">,</span> <span class="mi">512</span><span class="p">)</span>
+            <span class="n">targetlane</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getLaneIndex</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">changeLane</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">,</span> <span class="n">targetlane</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">sync_mechanism</span><span class="o">==</span><span class="s1">&#39;SYNC_SUMO_L_LC&#39;</span><span class="p">:</span>
+            <span class="c1"># A lane change (left lane change) is just started, so we will initiate lane change request by traci</span>
+            <span class="c1"># self.vehicledomain.setLaneChangeDuration(cr2sumo(ego_id, self.ids_cr2sumo), lc_duration)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">setLaneChangeMode</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">,</span> <span class="mi">512</span><span class="p">)</span>
+            <span class="n">targetlane</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">getLaneIndex</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">vehicledomain</span><span class="o">.</span><span class="n">changeLane</span><span class="p">(</span><span class="n">id_sumo</span><span class="p">,</span> <span class="n">targetlane</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">sync_mechanism</span><span class="o">==</span><span class="s1">&#39;SYNC_DO_NOTHING&#39;</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="k">else</span><span class="p">:</span></div></div>
+            <span class="k">pass</span>
+</pre></div>
+
+           </div>
+           
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2019, Moritz Klischat.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/rtfd/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'2019a',
+            LANGUAGE:'None',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  <script type="text/javascript" src="../../_static/js/theme.js"></script>
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

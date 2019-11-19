@@ -1,0 +1,536 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Maps &mdash; commonroad-sumo-interface 2019a documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Video" href="visualization.html" />
+    <link rel="prev" title="Interface" href="interface.html" /> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> commonroad-sumo-interface
+          
+
+          
+            
+            <img src="../_static/commonroad_white150.png" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                2019a
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/install.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../install/install.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/install.html#install-sumo">Install SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/install.html#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../install/example.html">Using the interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#configuration-of-scenarios">Configuration of scenarios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#map-conversion">Map conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#create-rou-xml-files">Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#smooth-lane-changes-with-sumo">Smooth lane changes with SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#minimal-example-for-using-the-interface">Minimal example for using the interface</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Sumo2cr API</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#modules">Modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="interface.html">Interface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="interface.html#sumo-simulation">Sumo Simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="interface.html#ego-vehicle">Ego Vehicle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="interface.html#module-interface.util">Helper Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Maps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-maps.sumo_scenario">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#helper-functions">Helper functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="visualization.html">Video</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="visualization.html#video-creation">Video Creation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">commonroad-sumo-interface</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="index.html">Sumo2cr API</a> &raquo;</li>
+        
+      <li>Maps</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../_sources/api/maps.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="maps">
+<h1>Maps<a class="headerlink" href="#maps" title="Permalink to this headline">¶</a></h1>
+<p>This module includes the interface for map conversions.</p>
+<div class="section" id="module-maps.sumo_scenario">
+<span id="scenario-wrapper"></span><h2>Scenario Wrapper<a class="headerlink" href="#module-maps.sumo_scenario" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="scenariowrapper-class">
+<h3><code class="docutils literal notranslate"><span class="pre">ScenarioWrapper</span></code> class<a class="headerlink" href="#scenariowrapper-class" title="Permalink to this headline">¶</a></h3>
+<dl class="class">
+<dt id="maps.sumo_scenario.ScenarioWrapper">
+<em class="property">class </em><code class="descclassname">maps.sumo_scenario.</code><code class="descname">ScenarioWrapper</code><a class="reference internal" href="../_modules/maps/sumo_scenario.html#ScenarioWrapper"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.sumo_scenario.ScenarioWrapper" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="method">
+<dt id="maps.sumo_scenario.ScenarioWrapper.initialize">
+<code class="descname">initialize</code><span class="sig-paren">(</span><em>scenario_name</em>, <em>sumo_cfg_file</em>, <em>cr_map_file</em>, <em>ego_start_time=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/sumo_scenario.html#ScenarioWrapper.initialize"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.sumo_scenario.ScenarioWrapper.initialize" title="Permalink to this definition">¶</a></dt>
+<dd><p>Initializes the ScenarioWrapper.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>scenario_name</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – the name of the scenario</li>
+<li><strong>sumo_cfg_file</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – the .sumocfg file</li>
+<li><strong>cr_map_file</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – the commonroad map file</li>
+<li><strong>ego_start_time</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – the start time of the ego vehicle</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="classmethod">
+<dt id="maps.sumo_scenario.ScenarioWrapper.init_from_scenario">
+<em class="property">classmethod </em><code class="descname">init_from_scenario</code><span class="sig-paren">(</span><em>scenario_name</em>, <em>ego_start_time=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/sumo_scenario.html#ScenarioWrapper.init_from_scenario"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.sumo_scenario.ScenarioWrapper.init_from_scenario" title="Permalink to this definition">¶</a></dt>
+<dd><p>Initializes the ScenarioWrapper according to the given scenario_name/ego_start_time and returns the ScenarioWrapper.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>cls</strong> – </li>
+<li><strong>scenario_name</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – name of the scenario usef for the initialization.</li>
+<li><strong>ego_start_time</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – the start time of the ego vehicle.</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><a class="reference internal" href="#maps.sumo_scenario.ScenarioWrapper" title="maps.sumo_scenario.ScenarioWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScenarioWrapper</span></code></a></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="classmethod">
+<dt id="maps.sumo_scenario.ScenarioWrapper.recreate_route_file">
+<em class="property">classmethod </em><code class="descname">recreate_route_file</code><span class="sig-paren">(</span><em>sumo_cfg_file</em>, <em>dt</em>, <em>n_vehicles_max</em>, <em>n_ego_vehicles</em>, <em>ego_ids=[]</em>, <em>ego_start_time=0</em>, <em>departure_time_ego=0</em>, <em>departure_interval_vehicles=&lt;commonroad.common.util.Interval object&gt;</em>, <em>veh_per_second=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/sumo_scenario.html#ScenarioWrapper.recreate_route_file"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.sumo_scenario.ScenarioWrapper.recreate_route_file" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates new .rou.xml file and returns ScenarioWrapper. Assumes .cr.xml, .net.xml and .sumo.cfg file have already been created in scenario folder.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>sumo_cfg_file</strong> – </li>
+<li><strong>n_vehicles_max</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – </li>
+<li><strong>n_ego_vehicles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – </li>
+<li><strong>ego_ids</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – </li>
+<li><strong>ego_start_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – </li>
+<li><strong>departure_interval_vehicles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Interval</span></code>) – </li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><a class="reference internal" href="#maps.sumo_scenario.ScenarioWrapper" title="maps.sumo_scenario.ScenarioWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScenarioWrapper</span></code></a></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="classmethod">
+<dt id="maps.sumo_scenario.ScenarioWrapper.full_conversion_from_net">
+<em class="property">classmethod </em><code class="descname">full_conversion_from_net</code><span class="sig-paren">(</span><em>net_file</em>, <em>dt</em>, <em>n_vehicles_max</em>, <em>n_ego_vehicles</em>, <em>ego_ids=[]</em>, <em>ego_start_time=0</em>, <em>departure_time_ego=0</em>, <em>departure_interval_vehicles=&lt;commonroad.common.util.Interval object&gt;</em>, <em>veh_per_second=None</em>, <em>scenario_folder=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/sumo_scenario.html#ScenarioWrapper.full_conversion_from_net"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.sumo_scenario.ScenarioWrapper.full_conversion_from_net" title="Permalink to this definition">¶</a></dt>
+<dd><p>Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>net_file</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – path of .net.xml file</li>
+<li><strong>dt</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>) – length of time step</li>
+<li><strong>n_vehicles_max</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – max number of vehicles</li>
+<li><strong>n_ego_vehicles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – total number of ego vehicles that are generated</li>
+<li><strong>ego_ids</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – if specified, vehicle with given id from .rou file is marked as ego_vehicle</li>
+<li><strong>ego_start_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – the starting time of ego vehicles</li>
+<li><strong>departure_time_ego</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – interval of departure times for ego vehicles</li>
+<li><strong>departure_interval_vehicles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Interval</span></code>) – interval of departure times for vehicles</li>
+<li><strong>veh_per_second</strong> – number of vehicle departures per second</li>
+<li><strong>scenario_folder</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]) – folder that contains all scenario folders. If not given, use commonroad-sumo-interface/scenarios/scenario_name</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><a class="reference internal" href="#maps.sumo_scenario.ScenarioWrapper" title="maps.sumo_scenario.ScenarioWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScenarioWrapper</span></code></a></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="maps.sumo_scenario.ScenarioWrapper.generate_cfg_file">
+<code class="descname">generate_cfg_file</code><span class="sig-paren">(</span><em>scenario_name</em>, <em>output_folder</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/sumo_scenario.html#ScenarioWrapper.generate_cfg_file"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.sumo_scenario.ScenarioWrapper.generate_cfg_file" title="Permalink to this definition">¶</a></dt>
+<dd><p>Generates the configuration file according to the scenario name to the specified output folder.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>scenario_name</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – name of the scenario used for the cfg file generation.</li>
+<li><strong>output_folder</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – the generated cfg file will be saved here</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></p>
+</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body"><p class="first last">the path of the generated cfg file.</p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="maps.sumo_scenario.ScenarioWrapper.print_lanelet_net">
+<code class="descname">print_lanelet_net</code><span class="sig-paren">(</span><em>with_lane_id=True</em>, <em>with_succ_pred=False</em>, <em>with_adj=False</em>, <em>with_speed=False</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/sumo_scenario.html#ScenarioWrapper.print_lanelet_net"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.sumo_scenario.ScenarioWrapper.print_lanelet_net" title="Permalink to this definition">¶</a></dt>
+<dd><p>Prints the lanelet net.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>with_lane_id</strong> – if true, shows the lane id.</li>
+<li><strong>with_succ_pred</strong> – if true, shows the successors and precessors.</li>
+<li><strong>with_adj</strong> – if true, show the adjacent lanelets.</li>
+<li><strong>with_speed</strong> – if true, shows the speed limit of the lanelt.</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+</dd></dl>
+
+<span class="target" id="module-maps.util"></span></div>
+</div>
+<div class="section" id="helper-functions">
+<h2>Helper functions<a class="headerlink" href="#helper-functions" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="maps.util.convert_net_to_cr">
+<code class="descclassname">maps.util.</code><code class="descname">convert_net_to_cr</code><span class="sig-paren">(</span><em>net_file</em>, <em>out_folder=None</em>, <em>verbose=False</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/util.html#convert_net_to_cr"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.util.convert_net_to_cr" title="Permalink to this definition">¶</a></dt>
+<dd><p>Converts .net file to CommonRoad xml using netconvert and OpenDRIVE 2 Lanelet Converter.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>net_file</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – path of .net.xml file</li>
+<li><strong>out_folder</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]) – path of output folder for CommonRoad scenario.</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></p>
+</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body"><p class="first last">commonroad map file</p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="maps.util.find_ego_ids_by_departure_time">
+<code class="descclassname">maps.util.</code><code class="descname">find_ego_ids_by_departure_time</code><span class="sig-paren">(</span><em>rou_file</em>, <em>n_ego_vehicles</em>, <em>departure_time_ego</em>, <em>ego_ids</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/util.html#find_ego_ids_by_departure_time"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.util.find_ego_ids_by_departure_time" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns ids of vehicles from route file which match desired departure time as close as possible.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>rou_file</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – path of route file</li>
+<li><strong>n_ego_vehicles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – number of ego vehicles</li>
+<li><strong>departure_time_ego</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – desired departure time ego vehicle</li>
+<li><strong>ego_ids</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>) – if desired ids of ego_vehicle known, specify here</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="maps.util.get_scenario_name_from_netfile">
+<code class="descclassname">maps.util.</code><code class="descname">get_scenario_name_from_netfile</code><span class="sig-paren">(</span><em>filepath</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/util.html#get_scenario_name_from_netfile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.util.get_scenario_name_from_netfile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the scenario name specified in the net file.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>filepath</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – the path of the net file</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="maps.util.generate_rou_file">
+<code class="descclassname">maps.util.</code><code class="descname">generate_rou_file</code><span class="sig-paren">(</span><em>net_file</em>, <em>dt</em>, <em>n_vehicles_max</em>, <em>departure_time</em>, <em>n_ego_vehicles</em>, <em>departure_time_ego</em>, <em>ego_ids=None</em>, <em>veh_per_second=None</em>, <em>out_folder=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/util.html#generate_rou_file"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.util.generate_rou_file" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates route &amp; trips files using randomTrips generator.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>net_file</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – path of .net.xml file</li>
+<li><strong>dt</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>) – length of the time step</li>
+<li><strong>n_vehicles_max</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – max. number of vehicles in route file</li>
+<li><strong>departure_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Interval</span></code>) – Interval of departure times for vehicles</li>
+<li><strong>n_ego_vehicles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – number of ego vehicles</li>
+<li><strong>departure_time_ego</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – desired departure time ego vehicle</li>
+<li><strong>ego_ids</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]]) – if desired ids of ego_vehicle known, specify here</li>
+<li><strong>veh_per_second</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>]) – number of vehicle departures per second</li>
+<li><strong>out_folder</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]) – output folder of route file (same as net_file if None)</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></p>
+</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body"><p class="first last">path of route file</p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="maps.util.write_ego_ids_to_rou_file">
+<code class="descclassname">maps.util.</code><code class="descname">write_ego_ids_to_rou_file</code><span class="sig-paren">(</span><em>rou_file</em>, <em>ego_ids</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/maps/util.html#write_ego_ids_to_rou_file"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#maps.util.write_ego_ids_to_rou_file" title="Permalink to this definition">¶</a></dt>
+<dd><p>Writes ids of ego vehicles to the route file.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>rou_file</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – the route file</li>
+<li><strong>ego_ids</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – a list of ego vehicle ids</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+</div>
+</div>
+
+
+           </div>
+           
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="visualization.html" class="btn btn-neutral float-right" title="Video" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="interface.html" class="btn btn-neutral" title="Interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2019, Moritz Klischat.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/rtfd/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'2019a',
+            LANGUAGE:'None',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  <script type="text/javascript" src="../_static/js/theme.js"></script>
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
