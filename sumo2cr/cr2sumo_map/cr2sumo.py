@@ -16,6 +16,7 @@ import xml.dom.minidom as minidom
 import subprocess
 import os
 import sys
+import numpy as np
 
 class RoadConverter:
 
@@ -58,11 +59,11 @@ class RoadConverter:
         # globals because used more than one time
         self.edge_priority = 1
         self.edge_function = 'normal'
-        self.width = 2.5 #lane width
         #The shape are needed from the beginning
         self.createshapes()
 
         for lanelet in self.lanelet_network.lanelets:
+            lanelet_width = self.calculate_lanelet_width_from_cr(lanelet)
             edge_id = lanelet.lanelet_id
             successors = lanelet.successor
             self.connections.update({edge_id: successors})
@@ -147,17 +148,17 @@ class RoadConverter:
             #right most lane must be the first
             if right_same_direction and right_same_direction not in self.explored_lanelets:
                 shape = self.points_dict.get(adj_right_id)
-                Lane(edge, speed_limit, length, width=self.width, allow=None, disallow=None, shape=shape)
+                Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=shape)
                 lanes.append(adj_right_id)
 
             # creation of a lane, every edge by default must have at least one lane
-            Lane(edge, speed_limit, length, width=self.width, allow=None, disallow=None, shape=points_list)
+            Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=points_list)
             lanes.append(edge_id)
 
             # creation of an additional lane if there is a left adjacent lanelet
             if left_same_direction and left_same_direction not in self.explored_lanelets:
                 shape = self.points_dict.get(adj_left_id)
-                Lane(edge, speed_limit, length, width=self.width, allow=None, disallow=None, shape=shape)
+                Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=shape)
                 lanes.append(adj_left_id)
 
             self.lanes_dict.update({edge_id: lanes})
@@ -174,6 +175,18 @@ class RoadConverter:
         speeds_list = self.get_speeds_list()
 
         return self.points_dict, self.boundaries, total_lanes_length, number_of_junctions, speeds_list
+
+
+    def calculate_lanelet_width_from_cr(self, lanelet):
+        """
+        Calculate the average width of a lanelet.
+        :param lanelet: the lane whose width is to be calculated
+        :return: average_width
+        """
+        helper_matrix = lanelet.right_vertices - lanelet.left_vertices
+        distance_array = np.sqrt(helper_matrix[:,0] ** 2 + helper_matrix[:,1] ** 2)
+        average_width = np.average(distance_array)
+        return average_width
 
 
     def calculate_total_lanes_length(self):
@@ -591,10 +604,10 @@ class RoadConverter:
                 if not any(word in line for word in toRemove):
                     file.write(line)
 
-        nodesFile = os.path.join(os.path.dirname(__file__), output_path + '_nodes.net.xml')
-        edgesFile = os.path.join(os.path.dirname(__file__), output_path + '_edges.net.xml')
-        connectionsFile = os.path.join(os.path.dirname(__file__), output_path + '_connections.net.xml')
-        output = os.path.join(os.path.dirname(__file__), output_path)
+        nodesFile = os.path.join(os.path.dirname(__file__), '../../../', output_path + '_nodes.net.xml')
+        edgesFile = os.path.join(os.path.dirname(__file__), '../../../', output_path + '_edges.net.xml')
+        connectionsFile = os.path.join(os.path.dirname(__file__), '../../../', output_path + '_connections.net.xml')
+        output = os.path.join(os.path.dirname(__file__), '../../../', output_path)
 
         output = output[:-13]
         output += "net.xml"
