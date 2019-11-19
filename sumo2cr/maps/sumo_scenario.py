@@ -119,13 +119,8 @@ class ScenarioWrapper:
         return sumo_scenario
 
     @classmethod
-<<<<<<< HEAD
-    def full_conversion_from_net(cls, net_file: str, dt:float, n_vehicles_max:int, n_ego_vehicles:int, fringe_factor:float, ego_ids:List[int]=[],
-                                 initial_states:List[State]=None, ego_start_time:int=0, departure_time_ego:int=0,
-=======
     def full_conversion_from_net(cls, net_file: str, dt:float, n_vehicles_max:int, n_ego_vehicles:int, ego_ids:List[int]=[],
                                  ego_start_time:int=0, departure_time_ego:int=0,
->>>>>>> master
                                  departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps), veh_per_second=None,scenario_folder:str=None) -> 'ScenarioWrapper':
         """
         Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.

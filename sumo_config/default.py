@@ -19,6 +19,7 @@ class SumoCommonRoadConfig():
     scenario_name = '<scenario_name>'
     # autoscale plot limits; plot_x1,plot_x2, plot_y1, plot_y2 only works if plot_auto is False
     plot_auto = True
+    center_ego_vehicle = True  # video is centered at ego vehicle
     # axis limits of plot
     plot_x1 = 450
     plot_x2 = 550
