@@ -652,6 +652,7 @@ class RoadConverter:
         plt.show()
 
     def convert_to_cr(self, output_file:str):
+        """Convert the Commonroad scenario to a net.xml file, specified by the absolute  path output_file."""
         self.convert_net()
         self.write_net(output_file)
         self.merge_files(output_file)
