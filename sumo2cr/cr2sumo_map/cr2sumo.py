@@ -4,10 +4,9 @@ This class contains functions for converting a CommonRoad map into a SUMO map
 import random
 import matplotlib.pyplot as plt
 from commonroad.common.file_reader import CommonRoadFileReader
-from commonroad.scenario.lanelet import *
+from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.visualization.draw_dispatch_cr import draw_object
 import sumolib
-
 from sumolib_net.node import Node
 from sumolib_net.edge import Edge
 from sumolib_net.lane import Lane
@@ -18,18 +17,38 @@ import os
 import sys
 import numpy as np
 
-class RoadConverter:
 
-    def __init__(self, net_file, max_node_distance):
+class RoadConverter:
+    """Converts CommonRoad map to sumo map .net.xml"""
+    def __init__(self, lanelet_network:LaneletNetwork, max_node_distance=15.0):
+        """
+
+        :param scenario: CommonRoad scenario to be converted
+        :param max_node_distance:
+        """
         self.lanelet_network = None
         self.max_node_distance = max_node_distance
-        self.scenario, _ = CommonRoadFileReader(net_file).open()
-        self.lanelet_network = self.scenario.lanelet_network
+        self.lanelet_network = lanelet_network
 
+        self.nodes = {}  # all the nodes of the map, key is the node ID
+        self.edges = {}  # all the edges of the map, key is the edge ID
+        self.points_dict = {}  # dictionary for the shape of the edges
+        self.boundaries = []  # boundaries of the map
+        self.connections = {}  # all the connections of the map
+        self.lanes_dict = {}  # key is the ID of the edges and value the ID of the lanelets that compose it
+        self.explored_lanelets = []  # list of the already explored lanelets
+        # globals because used more than one time
+        self.edge_priority = 1
+        self.edge_function = 'normal'
         # draw incoming network
         #self.print_lanelet_net(figure_title='CommonRoad network to be converted')
 
-    def createshapes(self):
+    @classmethod
+    def from_file(cls, file_path_cr, max_node_distance=15.0):
+        scenario, _ = CommonRoadFileReader(file_path_cr).open()
+        return cls(scenario.lanelet_network,max_node_distance)
+
+    def _create_shapes(self):
         """
         Create a dictionary containing the shapes of all the lanelets in the network
         :return: nothing
@@ -49,21 +68,11 @@ class RoadConverter:
         :return: sumo_net, points_dict, boundaries, total_lanes_length
         """
         node_id = 0  # running node_id, will be increased for every new node
-        self.nodes = {}  # all the nodes of the map, key is the node ID
-        self.edges = {}  # all the edges of the map, key is the edge ID
-        self.points_dict = {}  # dictionary for the shape of the edges
-        self.boundaries = []  # boundaries of the map
-        self.connections = {}  # all the connections of the map
-        self.lanes_dict = {}  # key is the ID of the edges and value the ID of the lanelets that compose it
-        self.explored_lanelets = []  # list of the already explored lanelets
-        # globals because used more than one time
-        self.edge_priority = 1
-        self.edge_function = 'normal'
         #The shape are needed from the beginning
-        self.createshapes()
+        self._create_shapes()
 
         for lanelet in self.lanelet_network.lanelets:
-            lanelet_width = self.calculate_lanelet_width_from_cr(lanelet)
+            lanelet_width = self._calculate_lanelet_width_from_cr(lanelet)
             edge_id = lanelet.lanelet_id
             successors = lanelet.successor
             self.connections.update({edge_id: successors})
@@ -164,20 +173,19 @@ class RoadConverter:
             self.lanes_dict.update({edge_id: lanes})
 
         # simplification steps
-        self.merge_junctions(self.max_node_distance)
-        self.filter_edges()
-        self.simplify_connections()
+        self._merge_junctions(self.max_node_distance)
+        self._filter_edges()
+        self._simplify_connections()
 
         # getting the parameters that will be returned
-        self.boundaries = self.calculate_boundaries()
-        number_of_junctions = self.calculate_number_junctions()
-        total_lanes_length = self.calculate_total_lanes_length()
-        speeds_list = self.get_speeds_list()
+        self.boundaries = self._calculate_boundaries()
+        number_of_junctions = self._calculate_number_junctions()
+        total_lanes_length = self._calculate_total_lanes_length()
+        speeds_list = self._get_speeds_list()
 
         return self.points_dict, self.boundaries, total_lanes_length, number_of_junctions, speeds_list
 
-
-    def calculate_lanelet_width_from_cr(self, lanelet):
+    def _calculate_lanelet_width_from_cr(self, lanelet):
         """
         Calculate the average width of a lanelet.
         :param lanelet: the lane whose width is to be calculated
@@ -188,8 +196,7 @@ class RoadConverter:
         average_width = np.average(distance_array)
         return average_width
 
-
-    def calculate_total_lanes_length(self):
+    def _calculate_total_lanes_length(self):
         """
         Calculate the total lanes length of the map
         :return: total_lanes_length
@@ -201,8 +208,7 @@ class RoadConverter:
 
         return total_lanes_length
 
-
-    def get_speeds_list(self):
+    def _get_speeds_list(self):
         """
         Return a set of the speed limits of the edges
         :return: speeds_list
@@ -214,8 +220,7 @@ class RoadConverter:
         speeds_list = set(speeds_list)
         return speeds_list
 
-
-    def calculate_number_junctions(self):
+    def _calculate_number_junctions(self):
         """
         Calculate the number of junctions, nodes that don't represent a junction are not counted
         :return: number of junctions
@@ -226,8 +231,7 @@ class RoadConverter:
                 number_of_junctions += 1
         return number_of_junctions
 
-
-    def merge_junctions(self, max_node_distance):
+    def _merge_junctions(self, max_node_distance):
         """
         Merging nodes into one junction based on the parameter max_node_distance
         :param max_node_distance: nodes that are closer than this value will be merged (value in meters)
@@ -257,7 +261,7 @@ class RoadConverter:
                     if distance < max_node_distance:
                         merged_nodes.append(node)
                         explored_nodes.append(node)
-                x_coord, y_coord = self.calculate_avg_nodes(merged_nodes)
+                x_coord, y_coord = self._calculate_avg_nodes(merged_nodes)
                 coordinates = []
                 coordinates.append(x_coord)
                 coordinates.append(y_coord)
@@ -265,14 +269,13 @@ class RoadConverter:
                 self.new_nodes.update({node_id: merged_node})
                 self.merged_dictionary.update({current_node: merged_nodes})
 
-
-    def filter_edges(self):
+    def _filter_edges(self):
         """
         Remove edges that lie inside a junction. Those will be replaced by internal edges
         :return: nothing
         """
         for edge in self.edges.values():
-            removeEdge = self.consider_edge(edge)
+            removeEdge = self._consider_edge(edge)
             if removeEdge:
                 continue
             id = edge.getID()
@@ -304,8 +307,7 @@ class RoadConverter:
                 edge.setTo(newEnd)
             self.new_edges.update({id: edge})
 
-
-    def consider_edge(self, edge):
+    def _consider_edge(self, edge):
         """
         returns True if the edge must be removed, False otherwise
         :param edge: the edge to consider
@@ -326,8 +328,7 @@ class RoadConverter:
 
         return removeEdge
 
-
-    def simplify_connections(self):
+    def _simplify_connections(self):
         """
         Instantiate a new dictionary with only the connections that are meaningful after the simplification of the net
         :return: nothing
@@ -336,10 +337,10 @@ class RoadConverter:
         for keyEdge, connections in self.connections.items():
             toEdges = []
             for connection in connections:
-                next = self.get_next(connection)
+                next = self._get_next(connection)
                 toEdges = toEdges + next
-            fromEdgeNew, toEdgesNew = self.redifine_connection(keyEdge, toEdges)
-            mustAdd = self.check_addition(toEdgesNew)
+            fromEdgeNew, toEdgesNew = self._redifine_connection(keyEdge, toEdges)
+            mustAdd = self._check_addition(toEdgesNew)
             alreadyUpdated = False
             if len(toEdges) != 0 and mustAdd and fromEdgeNew in self.new_edges.keys():
                 if fromEdgeNew in self.simplified_connections.keys():
@@ -350,8 +351,7 @@ class RoadConverter:
                 if alreadyUpdated is False:
                     self.simplified_connections.update({fromEdgeNew: toEdgesNew})
 
-
-    def check_addition(self, toEdges):
+    def _check_addition(self, toEdges):
         """
         Check if the connection is really to add
         :param toEdges: destination edges to check
@@ -363,8 +363,7 @@ class RoadConverter:
                 mustAdd = False
         return mustAdd
 
-
-    def redifine_connection(self, fromEdge, toEdges):
+    def _redifine_connection(self, fromEdge, toEdges):
         """
         Substitute the ID of edges that were transformed into lanes with their corresponding edge ID
         :param fromEdge: source Edge ID
@@ -380,8 +379,7 @@ class RoadConverter:
                     toEdgesNew.append(mastereEdge)
         return fromEdgeNew, toEdgesNew
 
-
-    def redifine_connections(self):
+    def _redefine_connections(self):
         """
         Substitute edges that were transformed into lanes with their corresponding edge
         :return: nothing
@@ -404,8 +402,7 @@ class RoadConverter:
             if alreadyUpdated is False:
                 self.new_connections.update({fromEdgeNew: toEdgesNew})
 
-
-    def get_next(self, connection):
+    def _get_next(self, connection):
         """
         Gets the edge which is consecutive to a given connection
         :param connection: a connection
@@ -417,8 +414,7 @@ class RoadConverter:
                 next = self.connections.get(key)
         return next
 
-
-    def calculate_boundaries(self):
+    def _calculate_boundaries(self):
         """
         Get a list containing the boundaries of the nodes in the net
         :return: a list containing the boundaries of the nodes in the net
@@ -447,8 +443,7 @@ class RoadConverter:
         boundaries.append(max_y)
         return boundaries
 
-
-    def calculate_avg_nodes(self, nodes):
+    def _calculate_avg_nodes(self, nodes):
         """
         Calculate the average of a given list of nodes
         :param nodes: list containing nodes
@@ -464,8 +459,7 @@ class RoadConverter:
         average_y = np.sum(list_y) / len(list_y)
         return average_x, average_y
 
-
-    def getShapeString(self, shape):
+    def _getShapeString(self, shape):
         """
         Convert a collection of points from format shape  to string
         :param shape: a collection of point defining and edge
@@ -479,25 +473,23 @@ class RoadConverter:
             shapeString += pointString + " "
         return shapeString
 
-
     def write_net(self, output_path):
         """
         Function for writing the edges and nodes files in xml format
         :param output_path: the relative path of the output
         :return: nothing
         """
-        self.writeEdgesFile(output_path)
-        self.writeNodesFile(output_path)
-        self.writeConnectionsFile(output_path)
+        self._writeEdgesFile(output_path)
+        self._write_nodes_file(output_path)
+        self._write_connections_file(output_path)
 
-
-    def writeEdgesFile(self, output_path):
+    def _writeEdgesFile(self, output_path):
         """
         Function for writing the edges file
         :param output_path: path for the file
         :return: nothing
         """
-        with open(output_path + '_edges.net.xml', 'w+') as output_file:
+        with open(os.path.join(os.path.dirname(output_path), '_edges.net.xml'), 'w+') as output_file:
             sumolib.writeXMLHeader(output_file, '')
             root = ET.Element('root')
             edges = ET.SubElement(root, 'edges')
@@ -521,7 +513,7 @@ class RoadConverter:
                     length = str(lane.getLength())
                     width = str(lane.getWidth())
                     shape = lane.getShape()
-                    shapeString = self.getShapeString(shape)
+                    shapeString = self._getShapeString(shape)
                     lane = ET.SubElement(edge_et, 'lane')
                     lane.set('index', laneID)
                     lane.set('speed', speed)
@@ -532,14 +524,13 @@ class RoadConverter:
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
 
-
-    def writeNodesFile(self, output_path):
+    def _write_nodes_file(self, output_path):
         """
         Functio for writing the nodes file
         :param output_path: path for the file
         :return: nothing
         """
-        with open(output_path + '_nodes.net.xml', 'w+') as output_file:
+        with open(os.path.join(os.path.dirname(output_path), '_nodes.net.xml'), 'w+') as output_file:
             sumolib.writeXMLHeader(output_file, '')
             root = ET.Element('root')
             nodes = ET.SubElement(root, 'nodes')
@@ -550,14 +541,13 @@ class RoadConverter:
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
 
-
-    def writeConnectionsFile(self, output_path):
+    def _write_connections_file(self, output_path):
         """
         Function for writing the connections file
         :param output_path: path for the file
         :return: nothing
         """
-        with open(output_path + '_connections.net.xml', 'w+') as output_file:
+        with open(os.path.join(os.path.dirname(output_path), '_connections.net.xml'), 'w+') as output_file:
             sumolib.writeXMLHeader(output_file, '')
             root = ET.Element('root')
             connections = ET.SubElement(root, 'connections')
@@ -570,8 +560,7 @@ class RoadConverter:
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
 
-
-    def mergeFiles(self, output_path):
+    def merge_files(self, output_path:str):
         """
         Function that merges the edges and nodes files into one using netconvert
         :param output_path: the relative path of the output
@@ -581,36 +570,34 @@ class RoadConverter:
         toRemove = ["options", "xml"]
 
         # Removing header in edges file
-        with open(output_path + '_edges.net.xml', 'r') as file:
+        with open(os.path.join(os.path.dirname(output_path), '_edges.net.xml'), 'r') as file:
             lines = file.readlines()
-        with open(output_path + '_edges.net.xml', 'w') as file:
+        with open(os.path.join(os.path.dirname(output_path), '_edges.net.xml'), 'w') as file:
             for line in lines:
                 if not any(word in line for word in toRemove):
                     file.write(line)
 
         # Removing header in nodes file
-        with open(output_path + '_nodes.net.xml', 'r') as file:
+        with open(os.path.join(os.path.dirname(output_path), '_nodes.net.xml'), 'r') as file:
             lines = file.readlines()
-        with open(output_path + '_nodes.net.xml', 'w') as file:
+        with open(os.path.join(os.path.dirname(output_path), '_nodes.net.xml'), 'w') as file:
             for line in lines:
                 if not any(word in line for word in toRemove):
                     file.write(line)
 
         # Removing header in connections file
-        with open(output_path + '_connections.net.xml', 'r') as file:
+        with open(os.path.join(os.path.dirname(output_path), '_connections.net.xml'), 'r') as file:
             lines = file.readlines()
-        with open(output_path + '_connections.net.xml', 'w') as file:
+        with open(os.path.join(os.path.dirname(output_path), '_connections.net.xml'), 'w') as file:
             for line in lines:
                 if not any(word in line for word in toRemove):
                     file.write(line)
 
-        nodesFile = os.path.join(os.path.dirname(__file__), '../../../', output_path + '_nodes.net.xml')
-        edgesFile = os.path.join(os.path.dirname(__file__), '../../../', output_path + '_edges.net.xml')
-        connectionsFile = os.path.join(os.path.dirname(__file__), '../../../', output_path + '_connections.net.xml')
-        output = os.path.join(os.path.dirname(__file__), '../../../', output_path)
+        nodesFile = os.path.join(os.path.dirname(output_path), '_nodes.net.xml')
+        edgesFile = os.path.join(os.path.dirname(output_path), '_edges.net.xml')
+        connectionsFile = os.path.join(os.path.dirname(output_path), '_connections.net.xml')
+        output = output_path
 
-        output = output[:-13]
-        output += "net.xml"
         # Calling of Netconvert
         bashCommand = "netconvert --plain.extend-edge-shape=false " \
                       "--no-turnarounds=true " \
@@ -622,7 +609,6 @@ class RoadConverter:
                       " --output-file=" + str(output)
 
         process = subprocess.Popen(bashCommand.split(), stdout=subprocess.PIPE)
-
 
     def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False,
                           figure_title=None):
@@ -664,3 +650,8 @@ class RoadConverter:
             plt.text(l.center_vertices[0, 0] + noise, l.center_vertices[0, 1] + noise, info, zorder=100, size=8,
                      verticalalignment='top')
         plt.show()
+
+    def convert_to_cr(self, output_file:str):
+        self.convert_net()
+        self.write_net(output_file)
+        self.merge_files(output_file)
