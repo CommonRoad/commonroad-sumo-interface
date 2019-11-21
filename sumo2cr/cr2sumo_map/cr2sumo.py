@@ -608,7 +608,7 @@ class RoadConverter:
                       " --connection-files=" + str(connectionsFile) + \
                       " --output-file=" + str(output)
 
-        process = subprocess.Popen(bashCommand.split(), stdout=subprocess.PIPE)
+        process = subprocess.call(bashCommand.split(), stdout=subprocess.PIPE)
 
     def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False,
                           figure_title=None):
