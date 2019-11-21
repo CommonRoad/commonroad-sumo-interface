@@ -1,4 +1,4 @@
-# visualization parameter
+# visualization parameters
 basic_shape_parameters_obs = {'opacity': 1.0,
                                'facecolor': '#1d7eea',
                                'edgecolor': '#0066cc',
