@@ -16,7 +16,7 @@ import copy
 import random
 from commonroad.scenario.trajectory import State,Trajectory
 from commonroad.planning.planning_problem import PlanningProblemSet, PlanningProblem
-from commonroad.scenario.scenario import Scenario
+from commonroad.scenario.scenario import Scenario, LaneletNetwork
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.geometry.shape import Rectangle
 from sumo2cr.interface.ego_vehicle import EgoVehicle
@@ -106,7 +106,8 @@ class SumoSimulation:
                 warnings.warn('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined through .rou file and planning problem. Is that intended?')
             self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
 
-    def initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, sumo_scenario_folder=None) -> None:
+    # only for cr_scenario automatic generation tool
+    def initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, sumo_scenario_folder:str=None) -> None:
         # only for cr_scenario automatic generation tool
         """
         Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
@@ -234,37 +235,17 @@ class SumoSimulation:
         self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
-    def commonroad_scenarios_all_time_steps(self, planning_pro_with_lanelet=False, lanelet_network=None,
-                                            planning_pro_per_scen=1, visualize_ego=False,
-                                            record_veh_after_simstart=True) -> Union[List[Scenario], tuple]:
-        # only for cr_scenario automatic generation tool
+    # only for cr_scenario automatic generation tool
+    def commonroad_scenarios_all_time_steps(self, lanelet_network:LaneletNetwork=None) -> Scenario:
         """
-        creates a commonroad scenario at time_step. Initial time_step=0 for all obstacles.
-        :param planning_problem: default true, return planning problem set together with cr scenarios
-        :param lanelet: default false, not define goal state in planning problem with lanelet
-        :return: Union(scenario, planning problem set)
+        Creates and returns a commonroad scenario with all the dynamic obstacles.
+        :param lanelet_network:
+        :return: list of cr scenarios, list of cr scenarios with ego, list of planning problem sets)
         """
         self.cr_scenario = Scenario(self.dt, '1')
-        self.cr_scenario.lanelet_network = lanelet_network # get lanelet from original cr file
-        obstacles = self._get_cr_obstacles_new()
-        list_cr_scenarios = []
-        list_cr_scenarios_with_ego = []
-        list_obstacles, list_obstacles_with_ego, list_planning_problem_set = self.create_planning_problem(obstacles, planning_pro_with_lanelet,
-                                                                                 visualize_ego,
-                                                                                 planning_pro_per_scen)
-        for obstacles in list_obstacles:
-            self.cr_scenario = Scenario(self.dt, '1')
-            self.cr_scenario.lanelet_network = lanelet_network
-            self.cr_scenario.add_objects(obstacles)
-            list_cr_scenarios.append(self.cr_scenario)
-        if visualize_ego is True:
-            for obstacles_with_ego in list_obstacles_with_ego:
-                cr_scenario_with_ego = Scenario(self.dt, '1')
-                cr_scenario_with_ego.lanelet_network = lanelet_network
-                cr_scenario_with_ego.add_objects(obstacles_with_ego)
-                list_cr_scenarios_with_ego.append(cr_scenario_with_ego)
-
-        return list_cr_scenarios, list_cr_scenarios_with_ego, list_planning_problem_set
+        self.cr_scenario.lanelet_network = lanelet_network #lanelet_network could be the map converted from osm
+        self.cr_scenario.add_objects(self._get_all_cr_obstacles())
+        return self.cr_scenario
 
     def simulate_step(self) -> None:
         """ 
@@ -413,15 +394,11 @@ class SumoSimulation:
         return obstacles
 
     # only for cr_scenario automatic generation tool
-    def _get_cr_obstacles_new(self) -> List[DynamicObstacle]:
+    def _get_all_cr_obstacles(self) -> List[DynamicObstacle]:
         """
         For simulation_steps, get states of all obstacles and convert them into commonroad dynamic obstacles.
         :return: list of dynamic obstacles
         """
-
-        for step in range(self.conf.simulation_steps):
-            self.simulate_step()
-
         # transform self.obstacle_states:Dict[time_step:[veh_id:State]] to veh_state:Dict[veh_id:[time_step:State]]
         veh_state = {}
         for time_steps, veh_dicts in self.obstacle_states.items():
@@ -430,13 +407,17 @@ class SumoSimulation:
 
         for time_steps, veh_dicts in self.obstacle_states.items():
             for veh_id, state in veh_dicts.items():
-                state.time_step = time_steps # =1,2,3,4,5...
+                state.time_step = time_steps
                 veh_state[veh_id][time_steps] = state
 
-        # get cr obstacles
+        # get all vehicles' ids for id conflict check between lanelet_id and veh_id
+        self.veh_ids: List = [*veh_state]
+
+        # create cr obstacles
         obstacles = []
-        for veh_id, time_dict in veh_state.items():  # loop for every obstacle
+        for veh_id, time_dict in veh_state.items():
             state_list = []
+            # coordinate transformation for all positions from sumo format to commonroad format
             for time_step, state in time_dict.items():
                 state.position[0] = state.position[0] - (self.obstacle_shapes[veh_id].length / 2) * math.cos(
                     state.orientation)
@@ -468,206 +449,69 @@ class SumoSimulation:
             else:
                 print(
                     'Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(
-                        veh_id))  # TODO: could be more reasonable
+                        veh_id))
         return obstacles
 
     # only for cr_scenario automatic generation tool
-    def create_planning_problem(self, obstacles:List[DynamicObstacle], planning_pro_with_lanelet=False,
-                                visualize_ego=False, planning_pro_per_scen = 1):
+    def scenario_id_check(self, scenario:Scenario, lanelet_network: LaneletNetwork) -> Tuple[Dict, List]:
         """
-        Define planning problem for commonroad scenarios.
-        :param obstacles: commonroad scenarios converted by _get_cr_obstacles_new
-        :param planning_pro_with_lanelet: define goal area in the planning problem by state or lanelet.
-        :param planning_pro_per_scen: number of planning problems generated from one scenario
-        :return: list of dynamic obstacles
-        :return: list of planning problem sets
+        Check ID conflict between dynamic vehicles and lanelets. If conflict exists, change the obstacle ID.
+        This step should only be used after all the simulation steps finish.
+        :param scenario: scenario to be checked
+        :param lanelet_network: lanelet network to be checked
+        :return: sumo state dictionary with vehicle ID updated
+        :return: list of updated vehicle IDs
         """
-        lanelet_network = self.cr_scenario.lanelet_network
-
-        # find some ego vehicles
-        num_planning_pro, ego_list, obs_list, obs_list_with_ego = self.choose_ego_from_obstacles(planning_pro_per_scen, obstacles, lanelet_network)
-
-        list_obstacles = []
-        list_obstacles_with_ego = [] # used when parameter "visualize_ego" is true
-        list_planning_problem_set = []
-        for i in range(num_planning_pro):
-            ego = ego_list[i]
-            obstacles_short = obs_list[i]
-
-            # define planning problem id
-            planing_problem_id = 1
-
-            # define initialState
-            # TODO: not start at lane change status?
-            initial_pos = ego.initial_state.position
-            initial_v = ego.initial_state.velocity
-            initial_orientation = ego.initial_state.orientation
-            initial_yaw_rate = 0.0
-            initial_slip_angle = 0.0
-            initial_time_step = ego.initial_state.time_step
-            initial_state = State(position=initial_pos,
-                                  velocity=initial_v,
-                                  orientation=initial_orientation,
-                                  yaw_rate=initial_yaw_rate,
-                                  slip_angle=initial_slip_angle,
-                                  time_step=initial_time_step)
-
-            # define goalState using the final state
-            last_state = ego.prediction.trajectory.final_state
-            goal_center = last_state.position
-            goal_orientation = last_state.orientation
-
-            goal_state = last_state
-            goal_state.position = Rectangle(length=6, width=2, center=goal_center, orientation=goal_orientation)
-            goal_state.orientation = AngleInterval(goal_orientation - 0.10, goal_orientation + 0.10)
-            goal_state.velocity = Interval(goal_state.velocity-2, goal_state.velocity+2)
-            goal_state.time_step = Interval(goal_state.time_step-5, goal_state.time_step+5)
-            # verified --> no accelaration allowed
-
-            goal_state = State(time_step=goal_state.time_step,
-                               position=goal_state.position,
-                               orientation=goal_state.orientation,
-                               velocity=goal_state.velocity)
-            state_list = [goal_state]
-            goal_region = GoalRegion(state_list)
-
-            # define goalState using the final lanelet
-            if planning_pro_with_lanelet is True:
-                lanelet_of_goal_position = lanelet_network.find_lanelet_by_position([goal_center])[0] #list of id
-                print(str(i+1) + "th " + "goal lanelet defined at lanelet " + str(lanelet_of_goal_position[0]))
-                goal_lanelet = {0: lanelet_of_goal_position}
-                state_list[0].position = lanelet_network.find_lanelet_by_id(lanelet_of_goal_position[0]).convert_to_polygon()
-                goal_region = GoalRegion(state_list, goal_lanelet)
-
-            # combine elements of a planning problem and generate planning problem set
-            planning_problem = PlanningProblem(planing_problem_id, initial_state, goal_region)
-            planning_problem_set = PlanningProblemSet()
-            planning_problem_set.add_planning_problem(planning_problem)
-
-            list_obstacles.append(obstacles_short)
-            list_planning_problem_set.append(planning_problem_set)
-            if visualize_ego is True:
-                obstacles_with_ego = obs_list_with_ego[i]
-                list_obstacles_with_ego.append(obstacles_with_ego)
-
-        return list_obstacles, list_obstacles_with_ego, list_planning_problem_set
+        self.id_changes = {}
+        lanelet_ids: List = self._get_ids_of_all_lanelets(lanelet_network)
+        # check id conflict and change conflict vehicle id
+        for obstacle in scenario.obstacles:
+            veh_id = self._veh_id_check(obstacle.obstacle_id, lanelet_ids)
+            if veh_id != obstacle.obstacle_id:
+                self.id_changes[obstacle.obstacle_id] = veh_id  # {original_id: new_id}
+                obstacle._obstacle_id = veh_id
+        # update changes for vehicle ids in the sumo vehicle state dictionary
+        self.state_dict = copy.deepcopy(self.obstacle_states)
+        self.state_dict_copy = copy.deepcopy(self.obstacle_states)
+        for time_step, veh_dict in self.state_dict_copy.items():
+            for veh_id, state in veh_dict.items():
+                if veh_id in self.id_changes:
+                    self.state_dict[time_step][self.id_changes[veh_id]] = self.state_dict[time_step][veh_id]
+                    self.state_dict[time_step].pop(veh_id)
+        return self.state_dict, self.veh_ids
 
     # only for cr_scenario automatic generation tool
-    def choose_ego_from_obstacles(self, planning_pro_per_scen, obstacles, lanelet_network):
+    def _veh_id_check(self, id:int, lanelet_ids:List) -> int:
         """
-         For each planning problem, choose one obstacle as ego vehicle
-        :param planning_pro_per_scen: number of planning problems generated from one scenario
-        :param obstacles: CommonRoad obstacles in the scenario
-        :param lanelet_network: lanelet network of the scenario
-        :return: num_planning_pro: number of planning problems
-        :return: ego_list
-        :return: obs_list
+        Check whether the vehicle id conflicts with lanelet ids.
+        :param id: the vehicle id
+        :param lanelet_ids: list of lanelet ids
+        :return: Original id if there is no conflict; New id if conflict exists.
         """
-        # TODO: it's better to know which is the main lane
-        mapping = lanelet_network.map_obstacles_to_lanelets(obstacles)  # Mapping vehicles on one lane to the lane id.
-
-        ego_list = []
-        obs_list = []
-        obs_list_with_ego = []
-        ego_ids = []
-        if planning_pro_per_scen > len(obstacles):
-            # every obstacle is chosen once to be the ego vehicle
-            num_planning_pro = len(obstacles)
-            print(
-                "Requested number of planning problems (number of the ego vehicles) is larger than the number of total vehicles. Only " + str(
-                    num_planning_pro) + " planning problems are created.")
-            for _, obs in enumerate(obstacles):
-                obstacles_copy = copy.deepcopy(obstacles)
-                obstacles_copy_with_ego = copy.deepcopy(obstacles_copy)
-                ego = obs
-                for item in obstacles_copy_with_ego:
-                    if item.obstacle_id == ego.obstacle_id:
-                        item._obstacle_id = 4444
-                obs_list_with_ego.append(obstacles_copy_with_ego)
-                for obstacle in obstacles_copy:
-                    self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
-                ego_list.append(ego)
-                obs_list.append(obstacles_copy)
+        if id in lanelet_ids:
+            try_id = max(self.veh_ids) + 1
+            if int(str(try_id)[0]) != 3:
+                new_id = int(str(3) + str(int(str(max(self.veh_ids))[1:]) + 1))
+            else:
+                new_id = try_id
+            self.veh_ids.append(new_id)
+            self.veh_ids.remove(id)
+            return new_id
         else:
-            num_planning_pro = planning_pro_per_scen
-            for lane_id, obs in mapping.items():
-                lane = lanelet_network.find_lanelet_by_id(lane_id)
-                for i, veh in enumerate(obs):
-                    obstacles_copy = copy.deepcopy(obstacles)  # ATTENTION: object id for a dynamicObstacle changes when copy
-                    obstacles_copy_with_ego = copy.deepcopy(obstacles_copy)
-                    #if len(lane.successor) != 0 and len(obs) >= 3 and i > 0 and i < (len(obs) - 1):
-                    if len(obs) >= 3 and i > 0 and i < (len(obs) - 1): # only for one road map, more than three obstacles on the lane, not the first one nor the last one
-                        ego = veh
-                        if self.velocity_diff_of_trajectory(ego) > 2 and ego.initial_state.velocity > 3.3 and ego.obstacle_id not in ego_ids:  # only choose moving cars as ego
-                            for item in obstacles_copy_with_ego:
-                                if item.obstacle_id == ego.obstacle_id:
-                                    item._obstacle_id = 4444
-                            obs_list_with_ego.append(obstacles_copy_with_ego)
-                            for obstacle in obstacles_copy:
-                                self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
-                            ego_list.append(ego)
-                            ego_ids.append(ego.obstacle_id)
-                            obs_list.append(obstacles_copy)
-                if len(ego_list) >= 2 * num_planning_pro:
-                    # choose more candidates than needed and then randomly choose some from candidates
-                    break
-            if len(ego_list) < num_planning_pro:
-                for lane_id, obs in mapping.items():
-                    for i, veh in enumerate(obs):
-                        obstacles_copy = copy.deepcopy(obstacles)
-                        obstacles_copy_with_ego = copy.deepcopy(obstacles_copy)
-                        if i == 0 or i == len(obs) - 1:
-                            ego = veh
-                            if ego.initial_state.velocity > 3.3 and ego.obstacle_id not in ego_ids:
-                                for item in obstacles_copy_with_ego:
-                                    if item.obstacle_id == ego.obstacle_id:
-                                        item._obstacle_id = 4444
-                                obs_list_with_ego.append(obstacles_copy_with_ego)
-                                for obstacle in obstacles_copy:
-                                    self.remove_ego_from_obs(ego, obstacle, obstacles_copy)
-                                ego_list.append(ego)
-                                ego_ids.append(ego.obstacle_id)
-                                obs_list.append(obstacles_copy)
-                    if len(ego_list) >= 2 * num_planning_pro:
-                        break
-        if len(ego_list) < num_planning_pro:
-            print("Only " + str(len(ego_list)) + " planning problems found.")
-            num_planning_pro = len(ego_list)
-        if len(ego_list) > num_planning_pro:
-            ego_idx = random.sample(range(len(ego_list)), int(num_planning_pro))
-            ego_list = [ego_list[idx] for idx in ego_idx]
-            obs_list = [obs_list[idx] for idx in ego_idx]
-            obs_list_with_ego = [obs_list_with_ego[idx] for idx in ego_idx]
-
-        return num_planning_pro, ego_list, obs_list, obs_list_with_ego
+            return id
 
     # only for cr_scenario automatic generation tool
-    def velocity_diff_of_trajectory(self, obstacle:DynamicObstacle) -> float:
+    def _get_ids_of_all_lanelets(self, lanelet_network:LaneletNetwork) -> List[int]:
         """
-        Compute the difference between the maximum and minimum velocity of one obstacle's trajectory.
-        :param obstacle: the chosen obstacle
-        :return: velocity difference of the obstalce's trajectory
+        Get a list of ids of all the lanelets from the cr map which is converted from a osm map.
+        :return: list of lanelets' ids
         """
-        state_list = obstacle.prediction.trajectory.state_list
-        speed_list = []
-        for state in state_list:
-            speed_list.append(state.velocity)
-        return (max(speed_list)-min(speed_list))
-
-    # only for cr_scenario automatic generation tool
-    def remove_ego_from_obs(self, ego, obstacle, obstacles_copy):
-        """
-        Take the ego and remove it from the obstacles list
-        :param ego: ego vehicle chosen
-        :param obstacle: corresponding ego from the original obstacles list
-        :param obstacles_copy: copy of obstacles list
-        :return: nothing
-        """
-        while ego.obstacle_id == obstacle.obstacle_id:
-            try:
-                obstacles_copy.remove(obstacle)
-            except:
-                break
+        lanelets_ids = []
+        for lanelet in lanelet_network.lanelets:
+            id = lanelet.lanelet_id
+            if id not in lanelets_ids:
+                lanelets_ids.append(id)
+        return lanelets_ids
 
     def get_ego_obstacles(self, time_step: Union[int, None] = None) -> List[DynamicObstacle]:
         """
