@@ -28,6 +28,7 @@ dt = 0.1
 convert_map = True
 n_vehicles_max:int = 30
 veh_per_second = 50
+max_veh_per_km:int = 50
 n_ego_vehicles:int = 1
 ego_ids:List[int] = []
 initial_states:List[State] = []
@@ -37,10 +38,10 @@ departure_interval_vehicles = Interval(0,20)
 
 if convert_map:
     # generate commonroad map + rou file + cfg file
-    scenario = ScenarioWrapper.full_conversion_from_net(net_file, dt, n_vehicles_max, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles,veh_per_second)
+    scenario = ScenarioWrapper.full_conversion_from_net(net_file, dt, n_vehicles_max, max_veh_per_km, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles,veh_per_second)
 else:
     # generate rou file
-    scenario = ScenarioWrapper.recreate_route_file(sumo_cfg_file, dt, n_vehicles_max, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles,veh_per_second)
+    scenario = ScenarioWrapper.recreate_route_file(sumo_cfg_file, dt, n_vehicles_max, max_veh_per_km, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles,veh_per_second)
 
 plt.figure(figsize=(25, 25))
 draw_object(scenario.lanelet_network)

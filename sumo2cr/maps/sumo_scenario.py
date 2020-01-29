@@ -6,7 +6,7 @@ import pathlib
 import xml.etree.ElementTree as et
 from xml.dom import minidom
 from sumo2cr.interface.util import NetError
-from sumo2cr.maps.util import get_scenario_name_from_netfile, convert_net_to_cr, generate_rou_file
+from sumo2cr.maps.util import get_scenario_name_from_netfile, convert_net_to_cr, generate_rou_file, add_params_in_rou_file
 from pathConfig import DEFAULT_CFG_FILE
 from commonroad.scenario.trajectory import State
 from commonroad.scenario.lanelet import LaneletNetwork
@@ -85,7 +85,7 @@ class ScenarioWrapper:
     def init_from_scenario_new(cls, scenario_folder:str = None, scenario_name:str = None, ego_start_time=None) -> 'ScenarioWrapper':
         obj = cls()
         sumo_cfg_file = os.path.join(os.path.dirname(__file__), '../../../', scenario_folder, scenario_name + '.sumo.cfg')
-        cr_map_file = os.path.join(os.path.dirname(__file__), '../../../', scenario_folder, scenario_name + '.cr.xml')
+        cr_map_file = os.path.join(os.path.dirname(__file__), '../../../', scenario_folder, scenario_name + '.cr.xml') # TODO: change to original xml file
         if not os.path.exists(cr_map_file):
             warnings.warn('<ScenarioWrapper/init_from_scenario> CR file {} does not exist. Converting from .net.xml file.'
                           .format(cr_map_file),stacklevel=2)
@@ -95,8 +95,10 @@ class ScenarioWrapper:
         return obj
 
     @classmethod
-    def recreate_route_file(cls, sumo_cfg_file, dt:float, n_vehicles_max:int, n_ego_vehicles:int, ego_ids:List[int]=[], ego_start_time:int=0,
-                            departure_time_ego:int=0, departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps),veh_per_second=None) -> 'ScenarioWrapper':
+    def recreate_route_file(cls, sumo_cfg_file, dt:float, n_vehicles_max:int, max_veh_per_km:int, n_ego_vehicles:int,
+                            ego_ids:List[int]=[], ego_start_time:int=0, departure_time_ego:int=0,
+                            departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps),veh_per_second=None,
+                            fringe_factor:int=10000000, total_lane_length=None) -> 'ScenarioWrapper':
         """
         Creates new .rou.xml file and returns ScenarioWrapper. Assumes .cr.xml, .net.xml and .sumo.cfg file have already been created in scenario folder.
 
@@ -112,16 +114,19 @@ class ScenarioWrapper:
         out_folder = os.path.dirname(sumo_cfg_file)
         net_file = sumo_scenario._get_net_file(sumo_cfg_file)
         scenario_name = get_scenario_name_from_netfile(net_file)
-        generate_rou_file(net_file, dt, n_vehicles_max, departure_interval_vehicles, n_ego_vehicles, departure_time_ego, ego_ids, veh_per_second, out_folder)
+        generate_rou_file(net_file, dt, n_vehicles_max, max_veh_per_km, fringe_factor, departure_interval_vehicles, n_ego_vehicles, departure_time_ego, ego_ids, veh_per_second, total_lane_length, out_folder)
+
         cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/', scenario_name, scenario_name + '.cr.xml')
 
         sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_file, ego_start_time)
         return sumo_scenario
 
     @classmethod
-    def full_conversion_from_net(cls, net_file: str, dt:float, n_vehicles_max:int, n_ego_vehicles:int, ego_ids:List[int]=[],
-                                 ego_start_time:int=0, departure_time_ego:int=0,
-                                 departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps), veh_per_second=None,scenario_folder:str=None) -> 'ScenarioWrapper':
+    def full_conversion_from_net(cls, net_file: str, dt:float, n_vehicles_max:int, max_veh_per_km:int, n_ego_vehicles:int,
+                                 ego_ids:List[int]=[], ego_start_time:int=0, departure_time_ego:int=0,
+                                 departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps),
+                                 veh_per_second=None, scenario_folder:str=None, fringe_factor: float = 10000000,
+                                 add_driving_params=False, driving_params={}, total_lane_length:float=None) -> 'ScenarioWrapper':
         """
         Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.
 
@@ -151,8 +156,16 @@ class ScenarioWrapper:
 
         # create files
         cr_map_file = convert_net_to_cr(net_file, out_folder)
-        generate_rou_file(net_file, dt, n_vehicles_max, departure_interval_vehicles, n_ego_vehicles, departure_time_ego, fringe_factor, ego_ids, veh_per_second, out_folder)
-        sumo_cfg_file = sumo_scenario.generate_cfg_file(scenario_name,out_folder)
+        rou_file = generate_rou_file(net_file, dt, n_vehicles_max, max_veh_per_km, fringe_factor, departure_interval_vehicles,
+                                     n_ego_vehicles, departure_time_ego, ego_ids, veh_per_second, total_lane_length, out_folder)
+        sumo_cfg_file = sumo_scenario.generate_cfg_file(scenario_name, out_folder)
+
+        # add driving params to route file
+        if add_driving_params is True:
+            if bool(driving_params) is True:
+                add_params_in_rou_file(rou_file, driving_params=driving_params)
+            else:
+                warnings.warn('The dictionary drving_params is empty. No drving parameters could be set.')
 
         sumo_scenario.initialize(scenario_name,sumo_cfg_file,cr_map_file,ego_start_time)
         return sumo_scenario
