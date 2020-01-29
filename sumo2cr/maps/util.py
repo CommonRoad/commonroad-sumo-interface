@@ -121,30 +121,58 @@ def get_scenario_name_from_netfile(filepath:str) -> str:
     scenario_name:str = (os.path.splitext(os.path.basename(filepath))[0]).split('.')[0]
     return scenario_name
 
-def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, ego_ids:List[int]=None, veh_per_second:float=None, out_folder:str=None) -> str:
+def get_boundary_from_netfile(filepath:str) -> list:
+    """
+    Get the boundary of the netfile.
+    :param filepath:
+    :return: boundary as a list containing min_x, max_x, min_y, max_y coordinates
+    """
+    tree = et.parse(filepath)
+    root = tree.getroot()
+    location = root.find("location")
+    boundary_list = location.attrib['convBoundary']
+    min_x, min_y, max_x, max_y = boundary_list.split(',')
+    boundary = [float(min_x), float(max_x), float(min_y), float(max_y)]
+    return boundary
+
+def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, max_veh_per_km:int, fringe_factor:int,
+                      departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, ego_ids:List[int]=None,
+                      veh_per_second:float=None, total_lane_length:float=None, out_folder:str=None) -> str:
     """
     Creates route & trips files using randomTrips generator.
 
     :param net_file: path of .net.xml file
     :param dt: length of the time step
     :param n_vehicles_max: max. number of vehicles in route file
+    :param max_veh_per_km: max. number of vehicles per km
+    :param fringe_factor: probability that vehicles will start at the fringe of the network (edges without
+        predecessor), and end at the fringe of the network (edges without successor).
     :param departure_time: Interval of departure times for vehicles
     :param n_ego_vehicles: number of ego vehicles
     :param departure_time_ego: desired departure time ego vehicle
     :param ego_ids: if desired ids of ego_vehicle known, specify here
     :param veh_per_second: number of vehicle departures per second
+    :param total_lane_length: total lane length of the network
     :param out_folder: output folder of route file (same as net_file if None)
-
     :return: path of route file
     """
     if out_folder is None:
         out_folder = os.path.dirname(net_file)
 
-    # vehicles per second
-    if veh_per_second is not None:
+    if total_lane_length is not None:
+        # calculate period based on traffic frequency depending on map size
+        period = 1 / (max_veh_per_km * (total_lane_length / 1000) * dt)
+        print('SUMO traffic generation: traffic frequency is defined based on the total lane length of the road network.')
+    elif veh_per_second is not None:
+        # vehicles per second
         period = 1 / (veh_per_second * dt)
+        print('SUMO traffic generation: the total_lane_length of the road network is not available. '
+              'Traffic frequency is defined based on equidistant depature time.')
     else:
-        period = 1
+        period = 0.5
+        print('SUMO traffic generation: neither total_lane_length nor veh_per_second is defined. '
+              'For each second there are two vehicles generated.')
+    #step_per_departure = ((departure_time.end - departure_time.start) / n_vehicles_max)
 
     # filenames
     scenario_name = get_scenario_name_from_netfile(net_file)
@@ -152,23 +180,45 @@ def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, departure_time
     trip_file = os.path.join(out_folder, scenario_name + '.trips.xml')
 
     # create route file
-    step_per_departure = ((departure_time.end - departure_time.start) / n_vehicles_max)
     try:
-        subprocess.check_output(['python', os.path.join(os.environ['SUMO_HOME'],'tools/randomTrips.py'), '-n', net_file,
-                                    '-o', trip_file, '-r', rou_file, '-b', str(departure_time.start),
-                                    '-e', str(departure_time.end), '-p', str(step_per_departure),'--allow-fringe',
-                                     '--vehicle-class',str('passenger'),
-                                     '--trip-attributes=departLane=\"free\" departSpeed=\"random\" departPos=\"base\"',
-                                     '--period',str(period),  '--fringe-factor', str(fringe_factor)
-                                     ])
+        subprocess.check_output(['python', os.path.join(os.environ['SUMO_HOME'],'tools/randomTrips.py'),
+                                 '-n', net_file,
+                                 '-o', trip_file,
+                                 '-r', rou_file,
+                                 '-b', str(departure_time.start),
+                                 '-e', str(departure_time.end),
+                                 '-p', str(period),
+                                 '--allow-fringe',
+                                 '--fringe-factor', str(fringe_factor),
+                                 '--vehicle-class', 'passenger',
+                                 '--trip-attributes=departLane=\"free\" departSpeed=\"random\" departPos=\"base\"',
+                                 ])
     except subprocess.CalledProcessError as e:
         raise RuntimeError("Command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
 
-    # get ego ids and add EGO_ID_START prefix
-    #ego_ids = find_ego_ids_by_departure_time(rou_file, n_ego_vehicles, departure_time_ego, ego_ids)
-    #write_ego_ids_to_rou_file(rou_file, ego_ids)
+    if n_ego_vehicles != 0:
+        #get ego ids and add EGO_ID_START prefix
+        ego_ids = find_ego_ids_by_departure_time(rou_file, n_ego_vehicles, departure_time_ego, ego_ids)
+        write_ego_ids_to_rou_file(rou_file, ego_ids)
 
     return rou_file
+
+
+def add_params_in_rou_file(rou_file:str, driving_params:dict) -> None:
+    """
+    Add parameters for the vType setting in the route file generated by SUMO. Parameters are sampled from uniform distribution.
+    :param rou_file: the route file to be modified
+    :param driving_params: dictionary with driving parameter as keys and interval of sampling as values
+    :return:
+    """
+    tree = et.parse(rou_file)
+    root = tree.getroot()
+    vType = root.find("vType")
+    if vType is not None:
+        for key, value_interval in driving_params.items():
+            random_value = np.random.uniform(value_interval.start, value_interval.end, 1)[0]
+            vType.set(key, str("{0:.2f}".format(random_value)))
+    tree.write(rou_file)
 
 
 def write_ego_ids_to_rou_file(rou_file:str, ego_ids:List[int]) -> None:
