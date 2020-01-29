@@ -11,11 +11,13 @@ from sumolib_net.node import Node
 from sumolib_net.edge import Edge
 from sumolib_net.lane import Lane
 import xml.etree.cElementTree as ET
+from lxml import etree
 import xml.dom.minidom as minidom
 import subprocess
 import os
 import sys
 import numpy as np
+import networkx as nx
 
 
 class RoadConverter:
@@ -33,7 +35,6 @@ class RoadConverter:
         self.nodes = {}  # all the nodes of the map, key is the node ID
         self.edges = {}  # all the edges of the map, key is the edge ID
         self.points_dict = {}  # dictionary for the shape of the edges
-        self.boundaries = []  # boundaries of the map
         self.connections = {}  # all the connections of the map
         self.lanes_dict = {}  # key is the ID of the edges and value the ID of the lanelets that compose it
         self.explored_lanelets = []  # list of the already explored lanelets
@@ -63,9 +64,8 @@ class RoadConverter:
         Convert a CommonRoad net into a SUMO net
         sumo_net contains the converted net
         points_dict contains the shape of the edges
-        boundaries contains the boundaries of the net, useful for the traffic generation
         total_lanes_length contain the total length of the lanes in the net, useful for the traffic generation
-        :return: sumo_net, points_dict, boundaries, total_lanes_length
+        :return: sumo_net, points_dict, total_lanes_length
         """
         node_id = 0  # running node_id, will be increased for every new node
         #The shape are needed from the beginning
@@ -89,16 +89,31 @@ class RoadConverter:
             left_same_direction = lanelet.adj_left_same_direction
             lanes = [] #list of lane associated with an edge
 
-            if adj_right_id is not None and right_same_direction is not None:
+            start_node_list = []
+            end_node_list = []
+            if adj_right_id is not None and right_same_direction is not False:
                 self.explored_lanelets.append(adj_right_id)
+                # Get start and end nodes of right adjacency.
+                right_lanelet = self.lanelet_network.find_lanelet_by_id(adj_right_id)
+                adj_right_start = right_lanelet.center_vertices[0]
+                start_node_list.append(adj_right_start)
+                adj_right_end = right_lanelet.center_vertices[-1]
+                end_node_list.append(adj_right_end)
             if adj_left_id is not None and left_same_direction is not False:
                 self.explored_lanelets.append(adj_left_id)
+                # Get start and end nodes of left adjacency.
+                left_lanelet = self.lanelet_network.find_lanelet_by_id(adj_left_id)
+                adj_left_start = left_lanelet.center_vertices[0]
+                start_node_list.append(adj_left_start)
+                adj_left_end = left_lanelet.center_vertices[-1]
+                end_node_list.append(adj_left_end)
 
             # creation of the start and end nodes
 
             # start node
             node_type = 'priority'
             start_node_coordinates = lanelet.center_vertices[0]
+            start_node_list.append(start_node_coordinates)
             toAdd = True
             for key in self.nodes:
                 node_x = start_node_coordinates[0]
@@ -107,9 +122,13 @@ class RoadConverter:
                 temp_coord = node_temp.getCoord()
                 tempx = temp_coord[0]
                 tempy = temp_coord[1]
-                if tempx == node_x and tempy == node_y:
-                    toAdd = False
-                    nodeA = node_temp
+                temp_coord = np.array([tempx,tempy])
+                # if tempx == node_x and tempy == node_y:
+                for node in start_node_list:
+                    # if (temp_coord == node).all():
+                    if np.linalg.norm(temp_coord - node) <= (lanelet_width + 0.8):
+                        toAdd = False
+                        nodeA = node_temp
 
             if toAdd:
                 start_node = Node(node_id, node_type, start_node_coordinates, [])
@@ -120,6 +139,7 @@ class RoadConverter:
             index = len(lanelet.center_vertices) - 1
             # end node
             end_node_coordinates = lanelet.center_vertices[index]
+            end_node_list.append(end_node_coordinates)
             toAdd = True
             for key in self.nodes:
                 node_x = end_node_coordinates[0]
@@ -128,9 +148,11 @@ class RoadConverter:
                 temp_coord = node_temp.getCoord()
                 tempx = temp_coord[0]
                 tempy = temp_coord[1]
-                if tempx == node_x and tempy == node_y:
-                    toAdd = False
-                    nodeB = node_temp
+                temp_coord = np.array([tempx,tempy])
+                for node in end_node_list:
+                    if np.linalg.norm(temp_coord - node) <= (lanelet_width + 0.8):
+                        toAdd = False
+                        nodeB = node_temp
 
             if toAdd:
                 end_node = Node(node_id, node_type, end_node_coordinates, [])
@@ -175,15 +197,16 @@ class RoadConverter:
         # simplification steps
         self._merge_junctions(self.max_node_distance)
         self._filter_edges()
+        #self._simplify_connections_new()
         self._simplify_connections()
+        #self.simplified_connections = self.connections
 
         # getting the parameters that will be returned
-        self.boundaries = self._calculate_boundaries()
         number_of_junctions = self._calculate_number_junctions()
         total_lanes_length = self._calculate_total_lanes_length()
         speeds_list = self._get_speeds_list()
 
-        return self.points_dict, self.boundaries, total_lanes_length, number_of_junctions, speeds_list
+        return self.points_dict, total_lanes_length, number_of_junctions, speeds_list
 
     def _calculate_lanelet_width_from_cr(self, lanelet):
         """
@@ -231,6 +254,7 @@ class RoadConverter:
                 number_of_junctions += 1
         return number_of_junctions
 
+    # Under development
     def _merge_junctions(self, max_node_distance):
         """
         Merging nodes into one junction based on the parameter max_node_distance
@@ -260,7 +284,32 @@ class RoadConverter:
                     distance = np.linalg.norm(current_node_coordinates - node_coordinates)
                     if distance < max_node_distance:
                         merged_nodes.append(node)
-                        explored_nodes.append(node)
+                        if len(merged_nodes) == 1:
+                            explored_nodes.append(node)
+
+                if len(merged_nodes) > 1:
+                    # Create graph for candidate nodes
+                    Net = nx.Graph()
+                    for node in merged_nodes:
+                        Net.add_node(node.getID())
+                    for edge_id, edge in self.edges.items():
+                        fromNode = edge.getFromNode().getID()
+                        toNode = edge.getToNode().getID()
+                        if Net.has_node(fromNode) and Net.has_node(toNode):
+                            Net.add_edge(fromNode, toNode, length=edge.getLength())
+
+                    # Choose necessary nodes for merging using graph search
+                    merged_nodes_in_graph = [current_node]
+                    for node in merged_nodes:
+                        u = current_node.getID()
+                        v = node.getID()
+                        if current_node != node and nx.algorithms.has_path(Net, u,v):
+                            graph_distance = nx.algorithms.shortest_paths.dijkstra_path_length(Net, u, v, weight='length')
+                            if graph_distance < max_node_distance:
+                                merged_nodes_in_graph.append(node)
+                                explored_nodes.append(node)  # toModify
+                    merged_nodes = merged_nodes_in_graph
+
                 x_coord, y_coord = self._calculate_avg_nodes(merged_nodes)
                 coordinates = []
                 coordinates.append(x_coord)
@@ -379,28 +428,81 @@ class RoadConverter:
                     toEdgesNew.append(mastereEdge)
         return fromEdgeNew, toEdgesNew
 
-    def _redefine_connections(self):
+    def _simplify_connections_new(self):
         """
-        Substitute edges that were transformed into lanes with their corresponding edge
+        Instantiate a new dictionary with only the connections that are meaningful after the simplification of the net
         :return: nothing
         """
-        self.new_connections = {} #dictionary of the new connections after the simplifications
-        for fromEdge, toEdges in self.simplified_connections.items():
-            toEdgesNew = []
+        self.simplified_connections = {}
+        print(self.connections)
+        for keyEdge, connections in self.connections.items():
+            toEdges = []
+            print('keyEdge,connections', keyEdge, connections)
+            for connection in connections:
+                print('connection',connection)
+                next = self._get_next(connection) #turn to list
+                print('next', next)
+                toEdges = toEdges + next
+                print('toEdges', toEdges)
+
+            # judge whether detailed lane id should be defined
+
+            fromEdgeNew, toEdgesNew = self._redifine_connection_new(keyEdge, toEdges) #25_1, [24_0]
+            mustAdd = self._check_addition_new(toEdgesNew)
             alreadyUpdated = False
-            for mastereEdge, lanes in self.lanes_dict.items():
-                if fromEdge in lanes:
-                    fromEdgeNew = mastereEdge
-                for edge in toEdges:
-                    if edge in lanes:
-                        toEdgesNew.append(mastereEdge)
-            if fromEdgeNew in self.new_connections.keys():
-                toUpdate = self.new_connections.get(fromEdgeNew)
-                toUpdate = toUpdate + toEdgesNew
-                self.new_connections.update({fromEdgeNew: toUpdate})
-                alreadyUpdated = True
-            if alreadyUpdated is False:
-                self.new_connections.update({fromEdgeNew: toEdgesNew})
+            if len(toEdges) != 0 and mustAdd and int(fromEdgeNew.split("_")[0]) in self.new_edges.keys():
+                if fromEdgeNew.split("_")[0] in self.simplified_connections.keys():
+                    toUpdate = self.simplified_connections.get(fromEdgeNew)
+                    toUpdate = toUpdate + toEdgesNew
+                    self.simplified_connections.update({fromEdgeNew: toUpdate})
+                    alreadyUpdated = True
+                if alreadyUpdated is False:
+                    self.simplified_connections.update({fromEdgeNew: toEdgesNew})
+
+    def _check_addition_new(self, toEdges):
+        """
+        Check if the connection is really to add
+        :param toEdges: destination edges to check
+        :return: True if the connection must be added, False otherwise
+        """
+        mustAdd = True
+        for connection in toEdges:
+            if int(connection.split("_")[0]) not in list(self.new_edges):
+                mustAdd = False
+        return mustAdd
+
+    def _redifine_connection_new(self, fromEdge, toEdges):
+        """
+        Substitute the ID of edges that were transformed into lanes with their corresponding edge ID and lane index
+        :param fromEdge: source Edge ID
+        :param toEdges: destinations edges IDs
+        :return: fromEdgeNew, toEdgesNew
+        """
+        toEdgesNew = []
+        self._map_edgeID_to_laneIndex()
+        for mastereEdge, lanes in self.lanes_dict.items():
+            if fromEdge in lanes:
+                fromEdgeNew = self.mapping.get(fromEdge)
+            for edge in toEdges:
+                if edge in lanes:
+                    toEdgesNew.append(self.mapping.get(edge))
+        return fromEdgeNew, toEdgesNew
+
+    def _map_edgeID_to_laneIndex(self):
+        """
+        Specify each lane with its edge_id and lane_index with the form {laneID: edgeID_ laneIndex}}
+        :return:
+        """
+        self.mapping = {}
+        for keyLane, lanes in self.lanes_dict.items():
+            if len(lanes) == 1 and keyLane == lanes[0]:
+                self.mapping.update({lanes[0]: str(keyLane) + '_0'}) #{keyLane: 0}})
+            elif len(lanes) == 1 and keyLane != lanes[0]:
+                warnings.warn('self.lanes_dict error.')
+            else:
+                for laneIndex, lane in enumerate(lanes):
+                    if lane not in self.mapping.keys():
+                        self.mapping.update({lane: str(keyLane) + '_' + str(laneIndex)}) #TODO: Problem might exist w.r.t. index value. Better getIndex.
 
     def _get_next(self, connection):
         """
@@ -413,35 +515,6 @@ class RoadConverter:
             if connection == key:
                 next = self.connections.get(key)
         return next
-
-    def _calculate_boundaries(self):
-        """
-        Get a list containing the boundaries of the nodes in the net
-        :return: a list containing the boundaries of the nodes in the net
-        format: min_x, max_y, min_y, max_y
-        """
-        boundaries = []
-        max_x = - sys.maxsize
-        max_y = - sys.maxsize
-        min_x = sys.maxsize
-        min_y = sys.maxsize
-        for node in self.new_nodes.values():
-            coordinates = node.getCoord()
-            x_coord = coordinates[0]
-            y_coord = coordinates[1]
-            if x_coord > max_x:
-                max_x = x_coord
-            if x_coord < min_x:
-                min_x = x_coord
-            if y_coord > max_y:
-                max_y = y_coord
-            if y_coord < min_y:
-                min_y = y_coord
-        boundaries.append(min_x)
-        boundaries.append(max_x)
-        boundaries.append(min_y)
-        boundaries.append(max_y)
-        return boundaries
 
     def _calculate_avg_nodes(self, nodes):
         """
@@ -482,6 +555,16 @@ class RoadConverter:
         self._writeEdgesFile(output_path)
         self._write_nodes_file(output_path)
         self._write_connections_file(output_path)
+
+    def write_net_new(self, output_path):
+        """
+        Function for writing the edges and nodes files in xml format
+        :param output_path: the relative path of the output
+        :return: nothing
+        """
+        self._writeEdgesFile(output_path)
+        self._write_nodes_file(output_path)
+        self._write_connections_file_new(output_path)
 
     def _writeEdgesFile(self, output_path):
         """
@@ -560,6 +643,27 @@ class RoadConverter:
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
 
+    def _write_connections_file_new(self, output_path):
+        """
+        Function for writing the connections file
+        :param output_path: path for the file
+        :return: nothing
+        """
+        with open(os.path.join(os.path.dirname(output_path), '_connections.net.xml'), 'w+') as output_file:
+            sumolib.writeXMLHeader(output_file, '')
+            root = ET.Element('root')
+            connections = ET.SubElement(root, 'connections')
+            for key, value in self.simplified_connections.items():
+                for successor in value:
+                    connection = ET.SubElement(connections, 'connection')
+                    connection.set('from', str(key.split('_')[0]))
+                    connection.set('to', str(successor.split('_')[0]))
+                    connection.set('fromLane', str(key.split('_')[1]))
+                    connection.set('toLane', str(successor.split('_')[1]))
+            output_str = ET.tostring(connections, encoding='utf8', method='xml').decode("utf-8")
+            reparsed = minidom.parseString(output_str)
+            output_file.write(reparsed.toprettyxml(indent="\t"))
+
     def merge_files(self, output_path:str):
         """
         Function that merges the edges and nodes files into one using netconvert
@@ -607,8 +711,23 @@ class RoadConverter:
                       " --edge-files=" + str(edgesFile) + \
                       " --connection-files=" + str(connectionsFile) + \
                       " --output-file=" + str(output)
-
         process = subprocess.call(bashCommand.split(), stdout=subprocess.PIPE)
+
+    def rewrite_netfile(self, output):
+        """
+        Change the type of the junction node to zipper.
+        :param output: the netfile to be modified.
+        :return: None
+        """
+        tree = ET.parse(output)
+        root = tree.getroot()
+        junctions = root.findall("junction")
+        for junction in junctions:
+            for key, value in junction.attrib.items():
+                if key == 'type' and (value == 'priority' or value == 'unregulated'):
+                    junction.set(key, 'zipper')
+
+        tree.write(output, encoding='utf-8', xml_declaration=True)
 
     def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False,
                           figure_title=None):
