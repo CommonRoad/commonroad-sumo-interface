@@ -133,6 +133,7 @@ class ScenarioWrapper:
         :param net_file: path of .net.xml file
         :param dt: length of time step
         :param n_vehicles_max: max number of vehicles
+        :param max_veh_per_km: max number of vehicles per km
         :param n_ego_vehicles: total number of ego vehicles that are generated
         :param ego_ids: if specified, vehicle with given id from .rou file is marked as ego_vehicle
         :param ego_start_time: the starting time of ego vehicles
@@ -140,6 +141,11 @@ class ScenarioWrapper:
         :param departure_interval_vehicles: interval of departure times for vehicles
         :param veh_per_second: number of vehicle departures per second
         :param scenario_folder: folder that contains all scenario folders. If not given, use commonroad-sumo-interface/scenarios/scenario_name
+        :param fringe_factor: probability that vehicles will start at the fringe of the network (edges without
+        predecessor), and end at the fringe of the network (edges without successor).
+        :param add_driving_params: add parameters to influence vehicle driving behavior when generating sumo traffic
+        :param driving_params: parameters to influence driving behavior when generating sumo traffic
+        :param total_lane_length: total road length of the sumo map, automated calculated from cr to sumo map conversion
      
         """
         assert len(ego_ids) <= n_ego_vehicles, "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}"\
