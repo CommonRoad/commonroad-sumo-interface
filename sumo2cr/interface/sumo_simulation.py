@@ -243,7 +243,11 @@ class SumoSimulation:
         :return: list of cr scenarios, list of cr scenarios with ego, list of planning problem sets)
         """
         self.cr_scenario = Scenario(self.dt, '1')
-        self.cr_scenario.lanelet_network = lanelet_network #lanelet_network could be the map converted from osm
+        if lanelet_network is None:
+            self.cr_scenario.lanelet_network = self.scenarios.lanelet_network #lanelet_network could be the map converted from osm
+        else:
+            self.cr_scenario.lanelet_network = lanelet_network
+
         self.cr_scenario.add_objects(self._get_all_cr_obstacles())
         return self.cr_scenario
 
