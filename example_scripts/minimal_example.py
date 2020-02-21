@@ -1,7 +1,9 @@
-"""
-Minimal example, plugging in of trajectory planner required.
-"""
-from sumo2cr.interface.sumo_simulation import SumoSimulation
+from copy import deepcopy
+import matplotlib as mpl
+mpl.use('TkAgg')
+import matplotlib.pyplot as plt
+from commonroad.visualization.draw_dispatch_cr import draw_object
+from sumo_interface_d.sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
 from scenarios.a9.scenario_config import Conf as conf
 
@@ -25,12 +27,19 @@ for t in range(conf.simulation_steps):
     # plan trajectories for all ego vehicles
     for id, ego_vehicle in ego_vehicles.items():
         current_state = ego_vehicle.current_state
-        ego_trajectory =  # plug in a trajectory planner here
+        state = deepcopy(current_state)
+        state.time_step = 1
+        ego_trajectory = [state]
         ego_vehicle.set_planned_trajectory(ego_trajectory)
 
     sumo_sim.simulate_step()
 
 sumo_sim.stop()
-
-create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
-
+scenario = sumo_sim.commonroad_scenarios_all_time_steps()
+plt.figure()
+draw_object(scenario)
+plt.autoscale()
+plt.axis('equal')
+plt.show()
+plt.pause(50)
+# create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)

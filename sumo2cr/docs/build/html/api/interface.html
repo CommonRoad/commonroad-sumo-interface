@@ -1,0 +1,831 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Interface &mdash; commonroad-sumo-interface 2019a documentation</title>
+  
+
+  
+  
+  
+  
+
+  
+
+  
+  
+    
+
+  
+
+  <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Maps" href="maps.html" />
+    <link rel="prev" title="Sumo2cr API" href="index.html" /> 
+
+  
+  <script src="../_static/js/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          
+
+          
+            <a href="../index.html" class="icon icon-home"> commonroad-sumo-interface
+          
+
+          
+            
+            <img src="../_static/commonroad_white150.png" class="logo" alt="Logo"/>
+          
+          </a>
+
+          
+            
+            
+              <div class="version">
+                2019a
+              </div>
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/install.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../install/install.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/install.html#install-sumo">Install SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/install.html#configure-sumo-and-local-environment">Configure SUMO and local environment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../install/example.html">Using the interface</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#configuration-of-scenarios">Configuration of scenarios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#map-conversion">Map conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#create-rou-xml-files">Create .rou.xml files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#smooth-lane-changes-with-sumo">Smooth lane changes with SUMO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/example.html#minimal-example-for-using-the-interface">Minimal example for using the interface</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Sumo2cr API</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#modules">Modules</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Interface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#sumo-simulation">Sumo Simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ego-vehicle">Ego Vehicle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-interface.util">Helper Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="maps.html">Maps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="maps.html#module-maps.sumo_scenario">Scenario Wrapper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="maps.html#helper-functions">Helper functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="visualization.html">Video</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="visualization.html#video-creation">Video Creation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+            
+          
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">commonroad-sumo-interface</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="index.html">Sumo2cr API</a> &raquo;</li>
+        
+      <li>Interface</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+            <a href="../_sources/api/interface.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <div class="section" id="interface">
+<h1>Interface<a class="headerlink" href="#interface" title="Permalink to this headline">¶</a></h1>
+<p>This module includes the interface for sumo simulation and ego vehicle.</p>
+<span class="target" id="module-interface.sumo_simulation"></span><div class="section" id="sumo-simulation">
+<h2>Sumo Simulation<a class="headerlink" href="#sumo-simulation" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="sumosimulation-class">
+<h3><code class="docutils literal notranslate"><span class="pre">SumoSimulation</span></code> class<a class="headerlink" href="#sumosimulation-class" title="Permalink to this headline">¶</a></h3>
+<dl class="class">
+<dt id="interface.sumo_simulation.SumoSimulation">
+<em class="property">class </em><code class="descclassname">interface.sumo_simulation.</code><code class="descname">SumoSimulation</code><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Class for interfacing between the SUMO simulation and CommonRoad.</p>
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.initialize">
+<code class="descname">initialize</code><span class="sig-paren">(</span><em>conf=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.initialize"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.initialize" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>conf</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Type</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">SumoCommonRoadConfig</span></code>]]) – configuration object. If None, use default configuration.</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="docutils literal notranslate"><span class="pre">None</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.init_ego_vehicles_from_planning_problem">
+<code class="descname">init_ego_vehicles_from_planning_problem</code><span class="sig-paren">(</span><em>planning_problem_set</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.init_ego_vehicles_from_planning_problem"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.init_ego_vehicles_from_planning_problem" title="Permalink to this definition">¶</a></dt>
+<dd><p>Initializes the ego vehicles according to planning problem set.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>planning_problem_set</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">PlanningProblemSet</span></code>) – The planning problem set which defines the ego vehicles.</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="docutils literal notranslate"><span class="pre">None</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.sumo_simulation.SumoSimulation.ego_vehicles">
+<code class="descname">ego_vehicles</code><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.ego_vehicles" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the ego vehicles of the current simulation.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">EgoVehicle</span></code>]</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.sumo_simulation.SumoSimulation.current_time_step">
+<code class="descname">current_time_step</code><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.current_time_step" title="Permalink to this definition">¶</a></dt>
+<dd><table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></td>
+</tr>
+<tr class="field-even field"><th class="field-name">Returns:</th><td class="field-body">current time step of interface</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.print_lanelet_net">
+<code class="descname">print_lanelet_net</code><span class="sig-paren">(</span><em>with_lane_id=True</em>, <em>with_succ_pred=False</em>, <em>with_adj=False</em>, <em>with_speed=False</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.print_lanelet_net"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.print_lanelet_net" title="Permalink to this definition">¶</a></dt>
+<dd><p>Plots commonroad road network without vehicles or obstacles.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>with_lane_id</strong> – if set to true, the lane id will also be printed.</li>
+<li><strong>with_succ_pred</strong> – if set to true, the successor and predecessor lanelets will be printed.</li>
+<li><strong>with_adj</strong> – if set to true, adjacant lanelets will be printed.</li>
+<li><strong>with_speed</strong> – if set to true, the speed limit will be printed.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.commonroad_scenario_at_time_step">
+<code class="descname">commonroad_scenario_at_time_step</code><span class="sig-paren">(</span><em>time_step</em>, <em>add_ego=False</em>, <em>start_0=True</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.commonroad_scenario_at_time_step"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.commonroad_scenario_at_time_step" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates and returns a commonroad scenario at the given time_step. Initial time_step=0 for all obstacles.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>time_step</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – the scenario will be created according this time step.</li>
+<li><strong>add_ego</strong> – whether to add ego vehicles to the scenario.</li>
+<li><strong>start_0</strong> – if set to true, initial time step of vehicles is 0, otherwise, the current time step</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scenario</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.simulate_step">
+<code class="descname">simulate_step</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.simulate_step"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.simulate_step" title="Permalink to this definition">¶</a></dt>
+<dd><p>Executes next simulation step (consisting of delta_steps sub-steps with dt_sumo=dt/delta_steps) in SUMO</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="docutils literal notranslate"><span class="pre">None</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.get_ego_obstacles">
+<code class="descname">get_ego_obstacles</code><span class="sig-paren">(</span><em>time_step=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.get_ego_obstacles"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.get_ego_obstacles" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get list of ego vehicles converted to Dynamic obstacles
+:type time_step: <code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]
+:param time_step: initial time step, if None, get complete driven trajectory
+:rtype: <code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicObstacle</span></code>]
+:return:</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.stop">
+<code class="descname">stop</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.stop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.stop" title="Permalink to this definition">¶</a></dt>
+<dd><p>Exits SUMO Simulation</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.check_lanelets_future_change">
+<code class="descname">check_lanelets_future_change</code><span class="sig-paren">(</span><em>current_state</em>, <em>planned_traj</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.check_lanelets_future_change"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.check_lanelets_future_change" title="Permalink to this definition">¶</a></dt>
+<dd><p>Checks the lanelet changes of the ego vehicle in the future time_window.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>lanelet_network</strong> – object of the lanelet network</li>
+<li><strong>time_window</strong> – the time of the window to check the lanelet change</li>
+<li><strong>traj_index</strong> – index of the planner output corresponding to the current time step</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]</p>
+</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body"><p class="first last">lc_status, lc_duration: lc_status is the status of the lanelet change in the next time_window; lc_duration is the unit of time steps (using sumo dt)</p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.check_lc_start">
+<code class="descname">check_lc_start</code><span class="sig-paren">(</span><em>ego_id</em>, <em>lc_future_status</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.check_lc_start"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.check_lc_start" title="Permalink to this definition">¶</a></dt>
+<dd><p>This function checks if a lane change is started according to the change in the lateral position and the lanelet
+change prediction. Note that checking the change of lateral position only is sensitive to the tiny changes, also
+at the boundaries of the lanes the lateral position sign is changed because it will be calculated relative to
+the new lane. So we check the future lanelet change to avoid these issues.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>ego_id</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – id of the ego vehicle</li>
+<li><strong>lc_future_status</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – status of the future lanelet changes</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></p>
+</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body"><p class="first last">lc_status: the status whether the ego vehicle starts a lane change or no</p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.check_sync_mechanism">
+<code class="descname">check_sync_mechanism</code><span class="sig-paren">(</span><em>lc_status</em>, <em>ego_id</em>, <em>current_state</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.check_sync_mechanism"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.check_sync_mechanism" title="Permalink to this definition">¶</a></dt>
+<dd><p>Defines the sync mechanism type that should be executed according to the ego vehicle motion.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>lc_status</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – status of the lanelet change in the next time_window</li>
+<li><strong>ego_id</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – id of the ego vehicle (string)</li>
+<li><strong>current_state</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code>) – the current state read from the commonroad motion planner</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></p>
+</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body"><p class="first last">retval: the sync mechanism that should be followed while communicating from the interface to sumo</p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.sumo_simulation.SumoSimulation.forward_info2sumo">
+<code class="descname">forward_info2sumo</code><span class="sig-paren">(</span><em>planned_state</em>, <em>sync_mechanism</em>, <em>lc_duration</em>, <em>ego_id</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/sumo_simulation.html#SumoSimulation.forward_info2sumo"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.sumo_simulation.SumoSimulation.forward_info2sumo" title="Permalink to this definition">¶</a></dt>
+<dd><p>Forwards the information to sumo (either initiate moveToXY or changeLane) according to the sync mechanism.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>planned_state</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code>) – the planned state from commonroad motion planner</li>
+<li><strong>sync_mechanism</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – the sync mechanism that should be followed while communicating from the interface to sumo</li>
+<li><strong>lc_duration</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – lane change duration, expressed in number of time steps</li>
+<li><strong>ego_id</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – id of the ego vehicle</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+</dd></dl>
+
+<span class="target" id="module-interface.ego_vehicle"></span></div>
+</div>
+<div class="section" id="ego-vehicle">
+<h2>Ego Vehicle<a class="headerlink" href="#ego-vehicle" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="egovehicle-class">
+<h3><code class="docutils literal notranslate"><span class="pre">EgoVehicle</span></code> class<a class="headerlink" href="#egovehicle-class" title="Permalink to this headline">¶</a></h3>
+<dl class="class">
+<dt id="interface.ego_vehicle.EgoVehicle">
+<em class="property">class </em><code class="descclassname">interface.ego_vehicle.</code><code class="descname">EgoVehicle</code><span class="sig-paren">(</span><em>id</em>, <em>initial_state</em>, <em>delta_steps</em>, <em>width=2.0</em>, <em>length=5.0</em>, <em>planning_problem=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/ego_vehicle.html#EgoVehicle"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle" title="Permalink to this definition">¶</a></dt>
+<dd><p>Interface object for ego vehicle.
+Intended use: Get current state with EgoVehicle.current_state() and set planned trajectory with
+EgoVehicle.set_planned_trajectory(planned_trajectory).</p>
+<dl class="method">
+<dt id="interface.ego_vehicle.EgoVehicle.set_planned_trajectory">
+<code class="descname">set_planned_trajectory</code><span class="sig-paren">(</span><em>planned_state_list</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/ego_vehicle.html#EgoVehicle.set_planned_trajectory"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.set_planned_trajectory" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets planned trajectory beginning with current time step.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>planned_state_list</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code>]) – the planned trajectory</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="docutils literal notranslate"><span class="pre">None</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.get_planned_trajectory">
+<code class="descname">get_planned_trajectory</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.get_planned_trajectory" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets planned trajectory according to the current time step</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code>]</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.ego_vehicle.EgoVehicle.get_dynamic_obstacle">
+<code class="descname">get_dynamic_obstacle</code><span class="sig-paren">(</span><em>time_step=None</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/ego_vehicle.html#EgoVehicle.get_dynamic_obstacle"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.get_dynamic_obstacle" title="Permalink to this definition">¶</a></dt>
+<dd><p>If time step is false, adds complete driven trajectory and returns the dynamic obstacles.
+If time step is int: starts from given step and adds planned trajectory and returns the dynamic obstacles.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>time_step</strong> (<code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]) – initial time step of vehicle</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicObstacle</span></code></td>
+</tr>
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body">DynamicObstacle object of the ego vehicle.</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.ego_vehicle.EgoVehicle.get_planned_state">
+<code class="descname">get_planned_state</code><span class="sig-paren">(</span><em>delta_step=0</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/ego_vehicle.html#EgoVehicle.get_planned_state"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.get_planned_state" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the planned state.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>delta_step</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – get plannedd state after delta steps</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.ego_vehicle.EgoVehicle.get_state_at_timestep">
+<code class="descname">get_state_at_timestep</code><span class="sig-paren">(</span><em>time_step</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/ego_vehicle.html#EgoVehicle.get_state_at_timestep"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.get_state_at_timestep" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the state according to the given time step.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>time_step</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – the state is returned according to this time step.</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.current_state">
+<code class="descname">current_state</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.current_state" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the current state.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.current_time_step">
+<code class="descname">current_time_step</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.current_time_step" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns current time step.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.goal">
+<code class="descname">goal</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.goal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the goal of the planning problem.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">GoalRegion</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="interface.ego_vehicle.EgoVehicle.add_state">
+<code class="descname">add_state</code><span class="sig-paren">(</span><em>state</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/ego_vehicle.html#EgoVehicle.add_state"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.add_state" title="Permalink to this definition">¶</a></dt>
+<dd><p>Adds a state to the current state dictionary.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>state</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code>) – the state to be added</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="docutils literal notranslate"><span class="pre">None</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.driven_trajectory">
+<code class="descname">driven_trajectory</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.driven_trajectory" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns trajectory prediction object for driven trajectory (mainly for plotting)</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrajectoryPrediction</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.width">
+<code class="descname">width</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.width" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the width of the ego vehicle.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.length">
+<code class="descname">length</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.length" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the length of the ego vehicle.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="interface.ego_vehicle.EgoVehicle.initial_state">
+<code class="descname">initial_state</code><a class="headerlink" href="#interface.ego_vehicle.EgoVehicle.initial_state" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the initial state of the ego vehicle.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+</div>
+<div class="section" id="module-interface.util">
+<span id="helper-functions"></span><h2>Helper Functions<a class="headerlink" href="#module-interface.util" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="interface.util.get_route_files">
+<code class="descclassname">interface.util.</code><code class="descname">get_route_files</code><span class="sig-paren">(</span><em>config_file</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/util.html#get_route_files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.get_route_files" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns net-file and route-files specified in the config file.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>config_file</strong> – SUMO config file (.sumocfg)</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="interface.util.initialize_id_dicts">
+<code class="descclassname">interface.util.</code><code class="descname">initialize_id_dicts</code><span class="sig-paren">(</span><em>id_convention</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/util.html#initialize_id_dicts"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.initialize_id_dicts" title="Permalink to this definition">¶</a></dt>
+<dd><p>Creates empty nested dict structure for sumo2cr and cr2sumo dicts from id_convention and returns them.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>id_convention</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>) – dict with mapping from object type to id start number</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>]</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="interface.util.generate_cr_id">
+<code class="descclassname">interface.util.</code><code class="descname">generate_cr_id</code><span class="sig-paren">(</span><em>type</em>, <em>sumo_id</em>, <em>ids_sumo2cr</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/util.html#generate_cr_id"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.generate_cr_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Generates a new commonroad ID without adding it to any ID dictionary.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>type</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – one of the keys in params.id_convention; the type defines the first digit of the cr_id</li>
+<li><strong>sumo_id</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – id in sumo simulation</li>
+<li><strong>ids_sumo2cr</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>) – dictionary of ids in sumo2cr</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="interface.util.cr2sumo">
+<code class="descclassname">interface.util.</code><code class="descname">cr2sumo</code><span class="sig-paren">(</span><em>cr_id</em>, <em>ids_cr2sumo</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/util.html#cr2sumo"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.cr2sumo" title="Permalink to this definition">¶</a></dt>
+<dd><p>Gets CommonRoad ID and returns corresponding SUMO ID.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>ids_cr2sumo</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>) – dictionary of ids in cr2sumo</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="interface.util.sumo2cr">
+<code class="descclassname">interface.util.</code><code class="descname">sumo2cr</code><span class="sig-paren">(</span><em>sumo_id</em>, <em>ids_sumo2cr</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/util.html#sumo2cr"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.sumo2cr" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns corresponding CommonRoad ID according to sumo id.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>sumo_id</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>) – sumo id</li>
+<li><strong>ids_sumo2cr</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>) – dictionary of ids in sumo2cr.</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><p class="first last"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<div class="section" id="neterror-class">
+<h3><code class="docutils literal notranslate"><span class="pre">NetError</span></code> class<a class="headerlink" href="#neterror-class" title="Permalink to this headline">¶</a></h3>
+<dl class="class">
+<dt id="interface.util.NetError">
+<em class="property">class </em><code class="descclassname">interface.util.</code><code class="descname">NetError</code><span class="sig-paren">(</span><em>len</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/util.html#NetError"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.NetError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Exception raised if there is no net-file or multiple net-files.</p>
+</dd></dl>
+
+</div>
+<div class="section" id="routeerror-class">
+<h3><code class="docutils literal notranslate"><span class="pre">RouteError</span></code> class<a class="headerlink" href="#routeerror-class" title="Permalink to this headline">¶</a></h3>
+<dl class="class">
+<dt id="interface.util.RouteError">
+<em class="property">class </em><code class="descclassname">interface.util.</code><code class="descname">RouteError</code><a class="reference internal" href="../_modules/interface/util.html#RouteError"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.RouteError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Exception raised if there is no route-file.</p>
+</dd></dl>
+
+</div>
+<div class="section" id="outoflanelet-class">
+<h3><code class="docutils literal notranslate"><span class="pre">OutOfLanelet</span></code> class<a class="headerlink" href="#outoflanelet-class" title="Permalink to this headline">¶</a></h3>
+<dl class="class">
+<dt id="interface.util.OutOfLanelet">
+<em class="property">class </em><code class="descclassname">interface.util.</code><code class="descname">OutOfLanelet</code><span class="sig-paren">(</span><em>position</em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/interface/util.html#OutOfLanelet"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#interface.util.OutOfLanelet" title="Permalink to this definition">¶</a></dt>
+<dd><p>Exception raised if the position of the ego vehicle is outside all lanelets.</p>
+</dd></dl>
+
+</div>
+</div>
+</div>
+
+
+           </div>
+           
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="maps.html" class="btn btn-neutral float-right" title="Maps" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="index.html" class="btn btn-neutral" title="Sumo2cr API" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2019, Moritz Klischat.
+
+    </p>
+  </div>
+  Built with <a href="http://sphinx-doc.org/">Sphinx</a> using a <a href="https://github.com/rtfd/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'2019a',
+            LANGUAGE:'None',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true,
+            SOURCELINK_SUFFIX: '.txt'
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  <script type="text/javascript" src="../_static/js/theme.js"></script>
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
