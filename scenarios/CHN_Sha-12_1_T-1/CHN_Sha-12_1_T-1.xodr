@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OpenDRIVE>
+    <header revMajor="1" revMinor="4" name="" version="1.00" date="Fri Feb 21 12:25:34 2020" north="210.12" south="-30.96" east="46.75" west="-106.77"/>
+    <road name="" length="49.75585137" id="40" junction="-1">
+        <link>
+            <predecessor elementType="junction" elementId="1"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="-1.79799631" y="-6.37253497" hdg="-2.60221401" length="6.24436560">
+                <line/>
+            </geometry>
+            <geometry s="6.24436560" x="-7.15583669" y="-9.57965958" hdg="-2.60221401" length="13.88974304">
+                <paramPoly3 aU="-0.00000000" bU="10.41728787" cU="10.41673042" dU="-6.94458396" aV="0.00000000" bV="0.00000000" cV="-0.18804700" dV="0.09940786"/>
+            </geometry>
+            <geometry s="20.13410864" x="-19.11888523" y="-16.63725920" hdg="-2.60968919" length="2.87218455">
+                <paramPoly3 aU="-0.00000000" bU="2.15412625" cU="2.15405574" dU="-1.43605382" aV="0.00000000" bV="-0.00000000" cV="-0.06023800" dV="0.04504954"/>
+            </geometry>
+            <geometry s="23.00629319" x="-21.60191270" y="-18.08083999" hdg="-2.60287774" length="13.88865473">
+                <paramPoly3 aU="-0.00000000" bU="10.41638945" cU="10.41778262" dU="-6.94569628" aV="0.00000000" bV="0.00000000" cV="-0.07389883" dV="0.10865015"/>
+            </geometry>
+            <geometry s="36.89494793" x="-33.50551678" y="-25.23592053" hdg="-2.58577378" length="12.86090344">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="2.50" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="230.44744814" id="41" junction="-1">
+        <link>
+            <predecessor elementType="junction" elementId="2"/>
+            <successor elementType="junction" elementId="1"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="-104.47924531" y="210.08354215" hdg="-1.11203960" length="108.26754386">
+                <line/>
+            </geometry>
+            <geometry s="108.26754386" x="-56.53472578" y="113.01045577" hdg="-1.11203960" length="13.89000000">
+                <paramPoly3 aU="0.00000000" bU="10.41750000" cU="10.41750000" dU="-6.94500000" aV="0.00000000" bV="-0.00000000" cV="0.00000989" dV="-0.00000330"/>
+            </geometry>
+            <geometry s="122.15754386" x="-50.38375945" y="100.55663252" hdg="-1.11203865" length="108.28990428">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="2.50" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="230.44754676" id="42" junction="-1">
+        <link>
+            <predecessor elementType="junction" elementId="1"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="-2.43073289" y="3.46641371" hdg="2.02959243" length="108.28098755">
+                <line/>
+            </geometry>
+            <geometry s="108.28098755" x="-50.38502901" y="100.54966535" hdg="2.02959243" length="13.88999999">
+                <paramPoly3 aU="0.00000000" bU="10.41749999" cU="10.41749999" dU="-6.94500001" aV="-0.00000000" bV="0.00000000" cV="-0.00081063" dV="0.00027021"/>
+            </geometry>
+            <geometry s="122.17098754" x="-56.53599531" y="113.00348859" hdg="2.02951462" length="108.27655921">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="2.50" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="49.43783935" id="43" junction="-1">
+        <link>
+            <successor elementType="junction" elementId="1"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="47.32404202" y="23.52960558" hdg="-2.66446038" length="10.28276520">
+                <line/>
+            </geometry>
+            <geometry s="10.28276520" x="38.18970198" y="18.80741413" hdg="-2.66446038" length="13.88866377">
+                <paramPoly3 aU="-0.00000000" bU="10.41637658" cU="10.41395360" dU="-6.94332580" aV="0.00000000" bV="-0.00000000" cV="0.40422094" dV="-0.20025969"/>
+            </geometry>
+            <geometry s="24.17142896" x="25.94732616" y="12.24885293" hdg="-2.64452288" length="7.73054540">
+                <paramPoly3 aU="-0.00000000" bU="5.79776547" cU="5.79930082" dU="-3.86705639" aV="0.00000000" bV="0.00000000" cV="0.04627352" dV="0.02665965"/>
+            </geometry>
+            <geometry s="31.90197436" x="19.18755242" y="8.49867542" hdg="-2.61476116" length="8.55859885">
+                <paramPoly3 aU="-0.00000000" bU="6.41770851" cU="6.43386761" dU="-4.29607413" aV="0.00000000" bV="-0.00000000" cV="-0.04101734" dV="0.19814088"/>
+            </geometry>
+            <geometry s="40.46057322" x="11.87113905" y="4.06117641" hdg="-2.53483639" length="8.97726613">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="2.50" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+
+    <road name=":0_0" length="9.53264401" id="44" junction="1">
+        <link>
+            <predecessor elementType="road" elementId="43" contactPoint="end"/>
+            <successor elementType="road" elementId="42" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="4.49629758" y="-1.05771219" hdg="-2.53483639" length="9.53264401">
+                <paramPoly3 aU="-0.00000000" bU="8.50712102" cU="-5.39623461" dU="0.00000000" aV="0.00000000" bV="0.00000000" cV="-7.66641064" dV="0.00000000"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-1"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="2.50" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":0_1" length="8.26859822" id="45" junction="1">
+        <link>
+            <predecessor elementType="road" elementId="43" contactPoint="end"/>
+            <successor elementType="road" elementId="40" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="4.49629758" y="-1.05771219" hdg="-2.53483639" length="8.26859822">
+                <paramPoly3 aU="-0.00000000" bU="12.35707581" cU="-12.43923808" dU="8.28347926" aV="0.00000000" bV="-0.00000000" cV="3.16324474" dV="-2.38615000"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-1"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="2.50" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":0_2" length="10.72133380" id="46" junction="1">
+        <link>
+            <predecessor elementType="road" elementId="41" contactPoint="end"/>
+            <successor elementType="road" elementId="40" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="-2.42924583" y="3.46354322" hdg="-1.11203865" length="10.72133380">
+                <paramPoly3 aU="0.00000000" bU="17.58480113" cU="-8.48620151" dU="0.00000000" aV="0.00000000" bV="-0.00000000" cV="-3.78977507" dV="0.00000000"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-1"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="2.50" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+
+    <junction name="0" id="1">
+        <connection id="0" incomingRoad="43" connectingRoad="44" contactPoint="start">
+            <laneLink from="-1" to="-1"/>
+        </connection>
+        <connection id="1" incomingRoad="43" connectingRoad="45" contactPoint="start">
+            <laneLink from="-1" to="-1"/>
+        </connection>
+        <connection id="2" incomingRoad="41" connectingRoad="46" contactPoint="start">
+            <laneLink from="-1" to="-1"/>
+        </connection>
+    </junction>
+</OpenDRIVE>

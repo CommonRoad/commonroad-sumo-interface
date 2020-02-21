@@ -1,0 +1,10 @@
+<!-- generated on 2020-02-21 12:29:18.637489 by 
+-->
+<nodes>
+	<node function="priority" id="0" x="-34.46265" y="39.17385"/>
+	<node function="priority" id="1" x="83.09174999999999" y="-63.62805"/>
+	<node function="priority" id="2" x="105.72579999999999" y="-83.3725"/>
+	<node function="priority" id="3" x="-43.24965" y="28.8089"/>
+	<node function="priority" id="4" x="74.07095" y="-73.72905"/>
+	<node function="priority" id="5" x="96.8029" y="-93.63714999999999"/>
+</nodes>

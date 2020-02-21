@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Fri Feb 21 12:24:51 2020 by SUMO netconvert Version 0.32.0
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="/home/dad/Scenarios/DEU_Muc-24_1_T-1/_nodes.net.xml"/>
+        <edge-files value="/home/dad/Scenarios/DEU_Muc-24_1_T-1/_edges.net.xml"/>
+        <connection-files value="/home/dad/Scenarios/DEU_Muc-24_1_T-1/_connections.net.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/dad/Scenarios/DEU_Muc-24_1_T-1/DEU_Muc-24_1_T-1.net.xml"/>
+    </output>
+
+    <processing>
+        <plain.extend-edge-shape value="false"/>
+        <no-turnarounds value="true"/>
+        <offset.disable-normalization value="true"/>
+        <junctions.internal-link-detail value="10"/>
+    </processing>
+
+</configuration>
+-->
+
+<net version="0.27" junctionLinkDetail="10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="-85.62,-102.38,329.53,88.31" origBoundary="-86.01,-102.38,329.53,88.31" projParameter="!"/>
+
+    <edge id=":0_0" function="internal">
+        <lane id=":0_0_0" index="0" speed="8.33" length="7.60" width="2.50" shape="15.40,72.96 7.87,73.97"/>
+    </edge>
+    <edge id=":0_1" function="internal">
+        <lane id=":0_1_0" index="0" speed="8.33" length="9.39" width="2.50" shape="15.40,72.96 15.03,72.73 14.58,72.04 14.08,71.02 13.57,69.77 13.07,68.42 12.60,67.10 12.20,65.91 11.89,64.99 11.70,64.45"/>
+    </edge>
+    <edge id=":0_2" function="internal">
+        <lane id=":0_2_0" index="0" speed="8.33" length="8.14" width="2.50" shape="15.40,72.96 14.67,64.85"/>
+    </edge>
+    <edge id=":0_3" function="internal">
+        <lane id=":0_3_0" index="0" speed="8.33" length="10.91" width="2.50" shape="17.79,71.01 16.43,70.52 15.29,70.43 14.31,70.65 13.43,71.11 12.56,71.72 11.64,72.40 10.60,73.05 9.37,73.60 7.87,73.97"/>
+    </edge>
+    <edge id=":0_4" function="internal">
+        <lane id=":0_4_0" index="0" speed="8.33" length="9.33" width="2.50" shape="17.79,71.01 16.57,70.41 15.58,69.88 14.79,69.37 14.14,68.85 13.59,68.26 13.12,67.57 12.67,66.73 12.21,65.71 11.70,64.45"/>
+    </edge>
+    <edge id=":0_5" function="internal">
+        <lane id=":0_5_0" index="0" speed="8.33" length="2.84" width="2.50" shape="17.79,71.01 17.47,70.87 17.15,70.74 16.84,70.64 16.53,70.56 16.23,70.50 15.93,70.47 15.63,70.45 15.33,70.46 15.04,70.48"/>
+    </edge>
+    <edge id=":0_6" function="internal">
+        <lane id=":0_6_0" index="0" speed="8.33" length="1.48" width="2.50" shape="14.01,63.52 14.10,63.72 14.17,63.89 14.23,64.03 14.28,64.14 14.34,64.25 14.40,64.37 14.47,64.50 14.56,64.65 14.67,64.85"/>
+    </edge>
+    <edge id=":0_7" function="internal">
+        <lane id=":0_7_0" index="0" speed="8.33" length="7.52" width="2.50" shape="14.01,63.52 14.56,64.94 15.00,66.20 15.33,67.29 15.56,68.23 15.67,69.00 15.68,69.61 15.57,70.06 15.36,70.36 15.04,70.48"/>
+    </edge>
+    <edge id=":0_8" function="internal">
+        <lane id=":0_8_0" index="0" speed="8.33" length="6.00" width="2.50" shape="14.01,63.52 14.65,65.43 14.96,67.15 14.94,68.68 14.76,69.37"/>
+    </edge>
+    <edge id=":0_12" function="internal">
+        <lane id=":0_12_0" index="0" speed="8.33" length="8.82" width="2.50" shape="14.76,69.37 14.59,70.03 13.90,71.19 12.89,72.16 11.55,72.95 9.88,73.56 7.87,73.97"/>
+    </edge>
+    <edge id=":0_9" function="internal">
+        <lane id=":0_9_0" index="0" speed="8.33" length="10.02" width="2.50" shape="7.51,71.50 8.87,71.22 10.00,70.81 10.92,70.28 11.61,69.62 12.07,68.84 12.31,67.93 12.33,66.89 12.12,65.74 11.70,64.45"/>
+    </edge>
+    <edge id=":0_10" function="internal">
+        <lane id=":0_10_0" index="0" speed="8.33" length="9.78" width="2.50" shape="7.51,71.50 14.67,64.85"/>
+    </edge>
+    <edge id=":0_11" function="internal">
+        <lane id=":0_11_0" index="0" speed="8.33" length="7.61" width="2.50" shape="7.51,71.50 15.04,70.48"/>
+    </edge>
+    <edge id=":5_0" function="internal">
+        <lane id=":5_0_0" index="0" speed="8.33" length="2.99" width="2.50" shape="25.92,71.61 22.95,71.98"/>
+    </edge>
+    <edge id=":5_1" function="internal">
+        <lane id=":5_1_0" index="0" speed="8.33" length="3.00" width="2.53" shape="25.92,71.61 25.47,71.66 25.11,71.71 24.82,71.76 24.56,71.79 24.31,71.83 24.04,71.85 23.75,71.87 23.38,71.88 22.94,71.88"/>
+    </edge>
+    <edge id=":5_2" function="internal">
+        <lane id=":5_2_0" index="0" speed="8.33" length="3.02" width="2.50" shape="22.62,69.38 23.07,69.38 23.43,69.37 23.73,69.35 24.00,69.33 24.25,69.30 24.51,69.27 24.81,69.23 25.18,69.18 25.62,69.13"/>
+    </edge>
+    <edge id=":5_3" function="internal">
+        <lane id=":5_3_0" index="0" speed="8.33" length="20.76" width="2.50" shape="22.62,69.38 26.70,69.40 29.78,69.49 31.84,69.65 32.89,69.87 32.93,70.16 31.95,70.51 29.96,70.93 26.96,71.42 22.95,71.98"/>
+    </edge>
+    <edge id=":5_4" function="internal">
+        <lane id=":5_4_0" index="0" speed="8.33" length="3.02" width="2.50" shape="22.63,69.50 25.62,69.13"/>
+    </edge>
+    <edge id=":5_5" function="internal">
+        <lane id=":5_5_0" index="0" speed="8.33" length="2.41" width="2.53" shape="22.63,69.50 22.94,71.88"/>
+    </edge>
+
+    <edge id="1015" from="0" to="1" priority="-1" spreadType="center" shape="14.32,73.47 -85.43,89.60">
+        <lane id="1015_0" index="0" speed="8.33" length="94.59" width="2.50" customShape="1" shape="7.87,73.97 -44.38,81.76 -85.62,88.31"/>
+    </edge>
+    <edge id="1016" from="1" to="0" priority="-1" spreadType="center" shape="-85.85,87.03 13.90,70.90">
+        <lane id="1016_0" index="0" speed="8.33" length="94.61" width="2.50" customShape="1" shape="-86.01,85.84 -44.76,79.29 7.51,71.50"/>
+    </edge>
+    <edge id="1017" from="2" to="0" priority="-1" spreadType="center" shape="-27.90,-102.71 15.37,71.87">
+        <lane id="1017_0" index="0" speed="8.33" length="172.03" width="2.50" customShape="1" shape="-29.16,-102.38 -27.09,-86.42 -25.05,-71.48 -23.20,-60.57 -20.70,-48.25 -15.27,-24.73 -11.99,-11.55 -8.97,-0.91 -2.52,19.21 2.17,33.02 7.44,47.15 14.01,63.52"/>
+    </edge>
+    <edge id="1018" from="0" to="2" priority="-1" spreadType="center" shape="12.85,72.50 -30.42,-102.08">
+        <lane id="1018_0" index="0" speed="8.33" length="172.66" width="2.50" customShape="1" shape="11.70,64.45 5.10,48.05 -0.19,33.86 -4.89,19.99 -11.36,-0.19 -14.40,-10.89 -17.69,-24.12 -23.14,-47.71 -25.65,-60.09 -27.51,-71.06 -29.57,-86.06 -31.64,-102.06"/>
+    </edge>
+    <edge id="1019" from="4" to="5" priority="-1" spreadType="center" shape="329.66,48.54 22.44,79.28">
+        <lane id="1019_0" index="0" speed="8.33" length="304.67" width="2.50" customShape="1" shape="329.53,47.25 260.01,51.37 216.98,53.77 139.53,59.46 107.59,62.33 82.17,64.97 25.92,71.61"/>
+    </edge>
+    <edge id="1020" from="5" to="4" priority="-1" spreadType="center" shape="22.18,76.69 329.40,45.95">
+        <lane id="1020_0" index="0" speed="8.33" length="304.81" width="2.50" customShape="1" shape="25.62,69.13 81.90,62.48 107.34,59.84 139.31,56.97 216.80,51.27 259.84,48.87 329.38,44.75"/>
+    </edge>
+    <edge id="1027" from="0" to="5" priority="-1" spreadType="center" shape="14.86,71.13 23.20,77.03">
+        <lane id="1027_0" index="0" speed="8.33" length="9.66" width="2.50" customShape="1" shape="14.67,64.85 14.97,65.37 15.58,66.24 16.29,67.03 17.09,67.72 17.98,68.30 18.94,68.76 19.95,69.09 20.99,69.29 22.04,69.39 22.62,69.38"/>
+    </edge>
+    <edge id="1028" from="5" to="0" priority="-1" spreadType="center" shape="21.70,79.15 13.35,73.26">
+        <lane id="1028_0" index="0" speed="8.33" length="5.26" width="2.53" customShape="1" shape="22.94,71.88 21.86,71.88 20.55,71.77 19.23,71.50 17.95,71.08 17.79,71.01"/>
+    </edge>
+    <edge id="1033" from="5" to="0" priority="-1" spreadType="center" shape="21.71,79.14 13.36,73.25">
+        <lane id="1033_0" index="0" speed="8.33" length="7.61" width="2.50" customShape="1" shape="22.95,71.98 15.40,72.96"/>
+    </edge>
+    <edge id="1034" from="0" to="5" priority="-1" spreadType="center" shape="14.86,71.13 23.20,77.03">
+        <lane id="1034_0" index="0" speed="8.33" length="7.65" width="2.50" customShape="1" shape="15.04,70.48 22.63,69.50"/>
+    </edge>
+
+    <junction id="0" type="priority" x="14.11" y="72.19" incLanes="1033_0 1028_0 1017_0 1016_0" intLanes=":0_0_0 :0_1_0 :0_2_0 :0_3_0 :0_4_0 :0_5_0 :0_6_0 :0_7_0 :0_12_0 :0_9_0 :0_10_0 :0_11_0" shape="13.53,65.37 15.81,64.32 15.58,74.20 14.86,69.25 16.49,71.79 19.20,70.16 15.17,63.05 10.54,64.92 7.32,70.26 8.06,75.21">
+        <request index="0" response="000000000000" foes="000100001000" cont="0"/>
+        <request index="1" response="000000000000" foes="111100011000" cont="0"/>
+        <request index="2" response="000011000000" foes="110011011000" cont="0"/>
+        <request index="3" response="000100000111" foes="000100000111" cont="0"/>
+        <request index="4" response="111100000110" foes="111100000110" cont="0"/>
+        <request index="5" response="100010000000" foes="100010000000" cont="0"/>
+        <request index="6" response="000000000000" foes="010000000100" cont="0"/>
+        <request index="7" response="000000000000" foes="110000100100" cont="0"/>
+        <request index="8" response="000000000011" foes="110000011011" cont="1"/>
+        <request index="9" response="000000000010" foes="000000010010" cont="0"/>
+        <request index="10" response="000111000110" foes="000111010110" cont="0"/>
+        <request index="11" response="000110000110" foes="000110110110" cont="0"/>
+    </junction>
+    <junction id="1" type="dead_end" x="-85.62" y="88.31" incLanes="1015_0" intLanes="" shape="-85.82,87.08 -85.42,89.55 -85.82,87.08"/>
+    <junction id="2" type="dead_end" x="-29.16" y="-102.38" incLanes="1018_0" intLanes="" shape="-30.40,-102.22 -32.88,-101.90 -30.40,-102.22"/>
+    <junction id="4" type="dead_end" x="329.53" y="47.25" incLanes="1020_0" intLanes="" shape="329.46,46.00 329.31,43.50 329.46,46.00"/>
+    <junction id="5" type="priority" x="22.32" y="77.99" incLanes="1019_0 1027_0 1034_0" intLanes=":5_0_0 :5_1_0 :5_2_0 :5_3_0 :5_4_0 :5_5_0" shape="26.06,72.85 25.48,67.88 22.45,68.14 23.11,73.22">
+        <request index="0" response="000000" foes="001000" cont="0"/>
+        <request index="1" response="110000" foes="111000" cont="0"/>
+        <request index="2" response="010000" foes="010000" cont="0"/>
+        <request index="3" response="010011" foes="010011" cont="0"/>
+        <request index="4" response="000000" foes="001110" cont="0"/>
+        <request index="5" response="000000" foes="000010" cont="0"/>
+    </junction>
+
+    <junction id=":0_12_0" type="internal" x="14.76" y="69.37" incLanes=":0_8_0 1033_0" intLanes=":0_0_0 :0_1_0 :0_3_0 :0_4_0 :0_10_0 :0_11_0"/>
+
+    <connection from="1016" to="1018" fromLane="0" toLane="0" via=":0_9_0" dir="r" state="m"/>
+    <connection from="1016" to="1027" fromLane="0" toLane="0" via=":0_10_0" dir="L" state="m"/>
+    <connection from="1016" to="1034" fromLane="0" toLane="0" via=":0_11_0" dir="l" state="m"/>
+    <connection from="1017" to="1027" fromLane="0" toLane="0" via=":0_6_0" dir="s" state="M"/>
+    <connection from="1017" to="1034" fromLane="0" toLane="0" via=":0_7_0" dir="s" state="M"/>
+    <connection from="1017" to="1015" fromLane="0" toLane="0" via=":0_8_0" dir="l" state="m"/>
+    <connection from="1019" to="1033" fromLane="0" toLane="0" via=":5_0_0" dir="s" state="M"/>
+    <connection from="1019" to="1028" fromLane="0" toLane="0" via=":5_1_0" dir="s" state="m"/>
+    <connection from="1027" to="1020" fromLane="0" toLane="0" via=":5_2_0" dir="s" state="m"/>
+    <connection from="1027" to="1033" fromLane="0" toLane="0" via=":5_3_0" dir="l" state="m"/>
+    <connection from="1028" to="1015" fromLane="0" toLane="0" via=":0_3_0" dir="r" state="m"/>
+    <connection from="1028" to="1018" fromLane="0" toLane="0" via=":0_4_0" dir="s" state="m"/>
+    <connection from="1028" to="1034" fromLane="0" toLane="0" via=":0_5_0" dir="R" state="m"/>
+    <connection from="1033" to="1015" fromLane="0" toLane="0" via=":0_0_0" dir="r" state="M"/>
+    <connection from="1033" to="1018" fromLane="0" toLane="0" via=":0_1_0" dir="s" state="M"/>
+    <connection from="1033" to="1027" fromLane="0" toLane="0" via=":0_2_0" dir="R" state="m"/>
+    <connection from="1034" to="1020" fromLane="0" toLane="0" via=":5_4_0" dir="s" state="M"/>
+    <connection from="1034" to="1028" fromLane="0" toLane="0" via=":5_5_0" dir="L" state="M"/>
+
+    <connection from=":0_0" to="1015" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":0_1" to="1018" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":0_2" to="1027" fromLane="0" toLane="0" dir="R" state="M"/>
+    <connection from=":0_3" to="1015" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":0_4" to="1018" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":0_5" to="1034" fromLane="0" toLane="0" dir="R" state="M"/>
+    <connection from=":0_6" to="1027" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":0_7" to="1034" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":0_8" to="1015" fromLane="0" toLane="0" via=":0_12_0" dir="l" state="m"/>
+    <connection from=":0_12" to="1015" fromLane="0" toLane="0" dir="l" state="M"/>
+    <connection from=":0_9" to="1018" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":0_10" to="1027" fromLane="0" toLane="0" dir="L" state="M"/>
+    <connection from=":0_11" to="1034" fromLane="0" toLane="0" dir="l" state="M"/>
+    <connection from=":5_0" to="1033" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":5_1" to="1028" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":5_2" to="1020" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":5_3" to="1033" fromLane="0" toLane="0" dir="l" state="M"/>
+    <connection from=":5_4" to="1020" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":5_5" to="1028" fromLane="0" toLane="0" dir="L" state="M"/>
+
+</net>

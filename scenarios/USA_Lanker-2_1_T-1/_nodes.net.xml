@@ -1,0 +1,36 @@
+<!-- generated on 2020-02-21 12:27:51.671383 by 
+-->
+<nodes>
+	<node function="priority" id="0" x="81.488575" y="120.14315"/>
+	<node function="priority" id="2" x="69.24075" y="134.36554999999998"/>
+	<node function="priority" id="3" x="-21.7734" y="60.48845"/>
+	<node function="priority" id="4" x="-1.6412166666666665" y="50.581066666666665"/>
+	<node function="priority" id="5" x="26.13525" y="61.246700000000004"/>
+	<node function="priority" id="6" x="39.094075" y="87.1558"/>
+	<node function="priority" id="8" x="50.7701" y="110.91315"/>
+	<node function="priority" id="10" x="22.0716" y="34.896"/>
+	<node function="priority" id="11" x="36.59245" y="27.7008"/>
+	<node function="priority" id="12" x="52.0988" y="20.0741"/>
+	<node function="priority" id="13" x="-10.507449999999999" y="47.99935"/>
+	<node function="priority" id="14" x="-0.7658499999999999" y="34.18005"/>
+	<node function="priority" id="15" x="-35.18265" y="-38.219899999999996"/>
+	<node function="priority" id="16" x="55.03985" y="26.060000000000002"/>
+	<node function="priority" id="17" x="41.4313" y="32.7543"/>
+	<node function="priority" id="20" x="30.959933333333336" y="37.95141666666667"/>
+	<node function="priority" id="22" x="33.96505" y="44.23865000000001"/>
+	<node function="priority" id="23" x="26.00475" y="53.803"/>
+	<node function="priority" id="24" x="56.329" y="108.2414"/>
+	<node function="priority" id="25" x="-23.193975000000002" y="-39.278324999999995"/>
+	<node function="priority" id="27" x="-15.79005" y="-17.98205"/>
+	<node function="priority" id="28" x="9.074124999999999" y="29.01495"/>
+	<node function="priority" id="31" x="13.13045" y="26.871575"/>
+	<node function="priority" id="32" x="-12.887" y="-39.83285"/>
+	<node function="priority" id="33" x="-5.03225" y="-23.7864"/>
+	<node function="priority" id="34" x="60.907399999999996" y="138.45915000000002"/>
+	<node function="priority" id="35" x="42.52375" y="114.7193"/>
+	<node function="priority" id="36" x="30.891050000000003" y="91.29227499999999"/>
+	<node function="priority" id="38" x="15.021550000000001" y="59.26542499999999"/>
+	<node function="priority" id="41" x="50.167100000000005" y="143.73505"/>
+	<node function="priority" id="42" x="9.6381" y="69.64405"/>
+	<node function="priority" id="43" x="-10.1474" y="67.618375"/>
+</nodes>

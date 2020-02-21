@@ -1,0 +1,16 @@
+<!-- generated on 2020-02-21 12:24:52.961937 by 
+-->
+<connections>
+	<connection from="134" to="137"/>
+	<connection from="134" to="138"/>
+	<connection from="134" to="140"/>
+	<connection from="136" to="135"/>
+	<connection from="136" to="138"/>
+	<connection from="136" to="140"/>
+	<connection from="139" to="135"/>
+	<connection from="139" to="137"/>
+	<connection from="139" to="140"/>
+	<connection from="141" to="135"/>
+	<connection from="141" to="137"/>
+	<connection from="141" to="138"/>
+</connections>
