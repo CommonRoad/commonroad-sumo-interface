@@ -38,7 +38,7 @@ departure_interval_vehicles = Interval(0,20)
 
 if convert_map:
     # generate commonroad map + rou file + cfg file
-    scenario = ScenarioWrapper.full_conversion_from_net(net_file, dt, n_vehicles_max, max_veh_per_km, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles,veh_per_second)
+    scenario = ScenarioWrapper.init_from_net_file(net_file, dt, n_vehicles_max, max_veh_per_km, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles, veh_per_second)
 else:
     # generate rou file
     scenario = ScenarioWrapper.recreate_route_file(sumo_cfg_file, dt, n_vehicles_max, max_veh_per_km, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles,veh_per_second)

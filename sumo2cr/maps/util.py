@@ -14,6 +14,7 @@ from commonroad.common.file_writer import CommonRoadFileWriter
 from opendrive2lanelet.network import Network
 from opendrive2lanelet.opendriveparser.parser import parse_opendrive
 from sumo_config.default import EGO_ID_START
+from sumo_config.default import SumoCommonRoadConfig
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -22,7 +23,6 @@ __version__ = "1.0.0"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
-
 
 
 def convert_net_to_cr(net_file:str, out_folder:str=None,verbose=False) -> str:
@@ -121,6 +121,7 @@ def get_scenario_name_from_netfile(filepath:str) -> str:
     scenario_name:str = (os.path.splitext(os.path.basename(filepath))[0]).split('.')[0]
     return scenario_name
 
+
 def get_boundary_from_netfile(filepath:str) -> list:
     """
     Get the boundary of the netfile.
@@ -135,9 +136,11 @@ def get_boundary_from_netfile(filepath:str) -> list:
     boundary = [float(min_x), float(max_x), float(min_y), float(max_y)]
     return boundary
 
+
 def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, max_veh_per_km:int, fringe_factor:int,
                       departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, ego_ids:List[int]=None,
-                      veh_per_second:float=None, total_lane_length:float=None, out_folder:str=None) -> str:
+                      veh_per_second:float=None, total_lane_length:float=None, out_folder:str=None,
+                      param:SumoCommonRoadConfig=SumoCommonRoadConfig) -> str:
     """
     Creates route & trips files using randomTrips generator.
 
@@ -154,6 +157,7 @@ def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, max_veh_per_km
     :param veh_per_second: number of vehicle departures per second
     :param total_lane_length: total lane length of the network
     :param out_folder: output folder of route file (same as net_file if None)
+    :param param: configuration file for additional vehicle parameters
     :return: path of route file
     """
     if out_folder is None:
@@ -191,7 +195,8 @@ def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, max_veh_per_km
                                  '--allow-fringe',
                                  '--fringe-factor', str(fringe_factor),
                                  '--vehicle-class', 'passenger',
-                                 '--trip-attributes=departLane=\"free\" departSpeed=\"random\" departPos=\"base\"',
+                                 '--trip-attributes=departLane=\"free\" departSpeed=\"max\" departPos=\"base\" '
+                                 + 'guiShape=\"passenger\" length=\"6.75\"'
                                  ])
     except subprocess.CalledProcessError as e:
         raise RuntimeError("Command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))

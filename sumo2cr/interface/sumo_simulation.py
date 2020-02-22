@@ -331,7 +331,7 @@ class SumoSimulation:
                     elif not self._silent:
                         # new obstacle vehicle
                         cr_id = self._create_cr_id('obstacleVehicle', veh_id)
-                        self.obstacle_shapes[cr_id] = Rectangle(self.vehicledomain.getLength(veh_id),
+                        self.obstacle_shapes[cr_id] = Rectangle(self.vehicledomain.getLength(veh_id)-1.75,
                                                                 self.vehicledomain.getWidth(veh_id))
                         self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
                         # TODO: read vehicle types
@@ -423,9 +423,9 @@ class SumoSimulation:
             state_list = []
             # coordinate transformation for all positions from sumo format to commonroad format
             for time_step, state in time_dict.items():
-                state.position[0] = state.position[0] - (self.obstacle_shapes[veh_id].length / 2) * math.cos(
+                state.position[0] = state.position[0] - (0.5 * self.obstacle_shapes[veh_id].length) * math.cos(
                     state.orientation)
-                state.position[1] = state.position[1] - (self.obstacle_shapes[veh_id].length / 2) * math.sin(
+                state.position[1] = state.position[1] - (0.5 * self.obstacle_shapes[veh_id].length) * math.sin(
                     state.orientation)
                 state_list.append(state)
 

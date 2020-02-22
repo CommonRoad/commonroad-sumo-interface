@@ -63,7 +63,6 @@ class ScenarioWrapper:
     def init_from_scenario(cls, scenario_name: str, ego_start_time:int =None) -> 'ScenarioWrapper':
         """
         Initializes the ScenarioWrapper according to the given scenario_name/ego_start_time and returns the ScenarioWrapper.
-
         :param cls:
         :param scenario_name: name of the scenario usef for the initialization.
         :param ego_start_time: the start time of the ego vehicle.
@@ -122,11 +121,12 @@ class ScenarioWrapper:
         return sumo_scenario
 
     @classmethod
-    def full_conversion_from_net(cls, net_file: str, dt:float, n_vehicles_max:int, max_veh_per_km:int, n_ego_vehicles:int,
-                                 ego_ids:List[int]=[], ego_start_time:int=0, departure_time_ego:int=0,
-                                 departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps),
-                                 veh_per_second=None, scenario_folder:str=None, fringe_factor: float = 10000000,
-                                 add_driving_params=False, driving_params={}, total_lane_length:float=None) -> 'ScenarioWrapper':
+    def init_from_net_file(cls, net_file: str, dt:float, n_vehicles_max:int, max_veh_per_km:int, n_ego_vehicles:int,
+                           ego_ids:List[int]=[], ego_start_time:int=0, departure_time_ego:int=0,
+                           departure_interval_vehicles:Interval=Interval(0,conf.simulation_steps),
+                           veh_per_second=None, scenario_folder:str=None, fringe_factor: float = 10000000,
+                           add_driving_params=False, driving_params={}, total_lane_length:float=None,
+                           cr_map_path:str=None) -> 'ScenarioWrapper':
         """
         Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.
 
@@ -146,6 +146,7 @@ class ScenarioWrapper:
         :param add_driving_params: add parameters to influence vehicle driving behavior when generating sumo traffic
         :param driving_params: parameters to influence driving behavior when generating sumo traffic
         :param total_lane_length: total road length of the sumo map, automated calculated from cr to sumo map conversion
+        :param cr_map_path: optionally specify commonroad map
      
         """
         assert len(ego_ids) <= n_ego_vehicles, "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}"\
@@ -161,7 +162,9 @@ class ScenarioWrapper:
         pathlib.Path(out_folder).mkdir(parents=False, exist_ok=True)
 
         # create files
-        cr_map_file = convert_net_to_cr(net_file, out_folder)
+        if cr_map_path is None:
+            cr_map_path = convert_net_to_cr(net_file, out_folder)
+
         rou_file = generate_rou_file(net_file, dt, n_vehicles_max, max_veh_per_km, fringe_factor, departure_interval_vehicles,
                                      n_ego_vehicles, departure_time_ego, ego_ids, veh_per_second, total_lane_length, out_folder)
         sumo_cfg_file = sumo_scenario.generate_cfg_file(scenario_name, out_folder)
@@ -173,10 +176,11 @@ class ScenarioWrapper:
             else:
                 warnings.warn('The dictionary drving_params is empty. No drving parameters could be set.')
 
-        sumo_scenario.initialize(scenario_name,sumo_cfg_file,cr_map_file,ego_start_time)
+        sumo_scenario.initialize(scenario_name,sumo_cfg_file,cr_map_path,ego_start_time)
         return sumo_scenario
 
-    def generate_cfg_file(self, scenario_name:str, output_folder:str) -> str:
+    @staticmethod
+    def generate_cfg_file(scenario_name:str, output_folder:str) -> str:
         """
         Generates the configuration file according to the scenario name to the specified output folder.
 

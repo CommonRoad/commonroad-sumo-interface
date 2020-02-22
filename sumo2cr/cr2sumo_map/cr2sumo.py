@@ -7,20 +7,22 @@ from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.visualization.draw_dispatch_cr import draw_object
 import sumolib
-from sumolib_net.node import Node
-from sumolib_net.edge import Edge
-from sumolib_net.lane import Lane
+try:
+    from sumo.sumolib_net.node import Node
+    from sumo.sumolib_net.edge import Edge
+    from sumo.sumolib_net.lane import Lane
+except ImportError:
+    raise ImportError('module "sumolib_net" not found. Did you add sumo-interface/sumo to your path?')
+
 import xml.etree.cElementTree as ET
-from lxml import etree
 import xml.dom.minidom as minidom
 import subprocess
 import os
-import sys
 import numpy as np
 import networkx as nx
 
 
-class RoadConverter:
+class CR2SumoMapConverter:
     """Converts CommonRoad map to sumo map .net.xml"""
     def __init__(self, lanelet_network:LaneletNetwork, max_node_distance=15.0):
         """
@@ -208,7 +210,8 @@ class RoadConverter:
 
         return self.points_dict, total_lanes_length, number_of_junctions, speeds_list
 
-    def _calculate_lanelet_width_from_cr(self, lanelet):
+    @staticmethod
+    def _calculate_lanelet_width_from_cr(lanelet):
         """
         Calculate the average width of a lanelet.
         :param lanelet: the lane whose width is to be calculated
@@ -254,7 +257,7 @@ class RoadConverter:
                 number_of_junctions += 1
         return number_of_junctions
 
-    # Under development
+    #todo: Under development
     def _merge_junctions(self, max_node_distance):
         """
         Merging nodes into one junction based on the parameter max_node_distance
@@ -388,7 +391,7 @@ class RoadConverter:
             for connection in connections:
                 next = self._get_next(connection)
                 toEdges = toEdges + next
-            fromEdgeNew, toEdgesNew = self._redifine_connection(keyEdge, toEdges)
+            fromEdgeNew, toEdgesNew = self._redefine_connection(keyEdge, toEdges)
             mustAdd = self._check_addition(toEdgesNew)
             alreadyUpdated = False
             if len(toEdges) != 0 and mustAdd and fromEdgeNew in self.new_edges.keys():
@@ -412,7 +415,7 @@ class RoadConverter:
                 mustAdd = False
         return mustAdd
 
-    def _redifine_connection(self, fromEdge, toEdges):
+    def _redefine_connection(self, fromEdge, toEdges):
         """
         Substitute the ID of edges that were transformed into lanes with their corresponding edge ID
         :param fromEdge: source Edge ID
@@ -664,10 +667,12 @@ class RoadConverter:
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
 
-    def merge_files(self, output_path:str):
+    @staticmethod
+    def merge_files(output_path:str, cleanup=False):
         """
         Function that merges the edges and nodes files into one using netconvert
         :param output_path: the relative path of the output
+        :param cleanup: deletes input files after creating net file
         :return: nothing
         """
         # The header of the xml files must be removed
@@ -713,7 +718,13 @@ class RoadConverter:
                       " --output-file=" + str(output)
         process = subprocess.call(bashCommand.split(), stdout=subprocess.PIPE)
 
-    def rewrite_netfile(self, output):
+        if cleanup is True:
+            os.remove(nodesFile)
+            os.remove(edgesFile)
+            os.remove(connectionsFile)
+
+    @staticmethod
+    def rewrite_netfile(output:str):
         """
         Change the type of the junction node to zipper.
         :param output: the netfile to be modified.
@@ -729,11 +740,10 @@ class RoadConverter:
 
         tree.write(output, encoding='utf-8', xml_declaration=True)
 
-    def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False,
+    def debug_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False,
                           figure_title=None):
         """
-        Function for showing the CommonRoad map that has to be converted
-        Note: function not written by me
+        Debnug function for showing the CommonRoad map that has to be converted
         :param with_lane_id: specifies if printing the lane id or not
         :param with_succ_pred: specifies if showing the predecessors or not
         :param with_adj: specifies if showing the adjacents edges or not
@@ -746,7 +756,6 @@ class RoadConverter:
             plt.title(figure_title)
         plt.gca().set_aspect('equal')
         draw_object(self.lanelet_network)
-        # plt.savefig('lanelet_network.png', dpi=50)
 
         # add annotations
         for l in self.lanelet_network.lanelets:
