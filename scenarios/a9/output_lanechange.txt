@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Wed Nov 27 11:30:31 2019 by Eclipse SUMO Version v1_0_1+1110-90054a62a5
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="/home/dad/sumo-interface/sumo2cr/maps/../../scenarios/a9/a9.net.xml"/>
+        <route-files value="/home/dad/sumo-interface/sumo2cr/maps/../../scenarios/a9/a9.rou.xml"/>
+    </input>
+
+    <output>
+        <lanechange-output value="/home/dad/sumo-interface/sumo2cr/maps/../../scenarios/a9/output_lanechange.txt"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <step-length value="0.1"/>
+    </time>
+
+    <processing>
+        <time-to-teleport value="-1"/>
+        <lanechange.duration value="15"/>
+        <lanechange.smooth-change value="true"/>
+    </processing>
+
+    <report>
+        <verbose value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="60139"/>
+    </traci_server>
+
+    <gui_only>
+        <tracker-interval value="0.1"/>
+    </gui_only>
+
+</configuration>
+-->
+
+<lanechanges>
+    <change id="17" type="DEFAULT_VEHTYPE" time="8.60" from="135586672_1" to="135586672_2" dir="1" speed="6.93" pos="15.40" reason="" leaderGap="7.71" leaderSecureGap="0.00" followerGap="None" followerSecureGap="None" origLeaderGap="7.14" origLeaderSecureGap="0.28"/>
+    <change id="23" type="DEFAULT_VEHTYPE" time="12.20" from="135586672_1" to="135586672_2" dir="1" speed="7.62" pos="17.47" reason="" leaderGap="26.95" leaderSecureGap="0.00" followerGap="None" followerSecureGap="None" origLeaderGap="8.16" origLeaderSecureGap="0.56"/>
+    <change id="27" type="DEFAULT_VEHTYPE" time="14.30" from="135586672_0" to="135586672_1" dir="1" speed="13.06" pos="34.17" reason="" leaderGap="19.59" leaderSecureGap="7.14" followerGap="4.49" followerSecureGap="0.00" origLeaderGap="11.57" origLeaderSecureGap="7.90"/>
+</lanechanges>

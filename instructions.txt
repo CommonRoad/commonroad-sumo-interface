@@ -1,0 +1,27 @@
+Step 1: providing sumo through docker
+	
+	sudo apt-get install docker
+
+	(create a docker volume which allows to share data between host and docker container):
+	sudo docker volume create --name sumo --opt type=none --opt device=$PWD/sumo --opt o=bind
+	
+	(build the docker image, this step may be replaced by building from dockerhub in the future):
+	sudo docker build $PWD/docker -t sumo
+
+	(build the container from image and expose data from sumo directory to sumo volume):
+	sudo docker run --name sumo -v sumo:/home/sumo sumo
+
+
+Step 2: local configurations
+
+	copy the file pathConfig_DEFAULT.py and rename it to pathConfig.py. Set path of sumo binary according 		to your local configuration. Should look like this: '/path/to/this/folder/sumo/bin/sumo'
+
+Step 3: IDE config
+
+	(add SUMO_HOME to environmental variables):
+	Pycharm never accepted my own environmental variables so I had to set them in the IDE itself.
+	Create environmental variable SUMO_HOME and set it to '/path/to/this/folder/sumo'
+
+	(add interpreter path to this folder)
+	also specific to IDE, just google how to do it. You should add this folder (named sumo_interface by 		default) to the interpreter paths.
+

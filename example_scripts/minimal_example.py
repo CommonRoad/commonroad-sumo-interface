@@ -3,7 +3,7 @@ import matplotlib as mpl
 mpl.use('TkAgg')
 import matplotlib.pyplot as plt
 from commonroad.visualization.draw_dispatch_cr import draw_object
-from sumo_interface_d.sumo2cr.interface.sumo_simulation import SumoSimulation
+from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
 from scenarios.a9.scenario_config import Conf as conf
 
