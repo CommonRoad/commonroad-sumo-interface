@@ -6,7 +6,6 @@ from commonroad.visualization.draw_dispatch_cr import draw_object
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
 from scenarios.a9.scenario_config import Conf as conf
-
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]

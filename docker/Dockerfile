@@ -8,6 +8,6 @@ RUN apk update && apk upgrade && \
 
 # Download sumo and switch to correct version
 WORKDIR home
-RUN git clone https://github.com/octavdragoi/sumo
+RUN git clone https://github.com/ga87wov/sumo
 WORKDIR sumo
 RUN git checkout smooth-lane-change

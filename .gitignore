@@ -1,5 +1,8 @@
 pathConfig.py
 
+## sumo should be downloaded through docker
+sumo/*
+
 ## Core latex/pdflatex auxiliary files:
 *.aux
 *.lof
