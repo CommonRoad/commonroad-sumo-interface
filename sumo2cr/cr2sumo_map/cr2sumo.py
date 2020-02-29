@@ -2,6 +2,8 @@
 This class contains functions for converting a CommonRoad map into a SUMO map
 """
 import random
+import warnings
+
 import matplotlib.pyplot as plt
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.scenario.lanelet import LaneletNetwork
@@ -199,8 +201,8 @@ class CR2SumoMapConverter:
         # simplification steps
         self._merge_junctions(self.max_node_distance)
         self._filter_edges()
-        #self._simplify_connections_new()
-        self._simplify_connections()
+        self._simplify_connections_new()
+        # self._simplify_connections()
         #self.simplified_connections = self.connections
 
         # getting the parameters that will be returned
@@ -437,19 +439,18 @@ class CR2SumoMapConverter:
         :return: nothing
         """
         self.simplified_connections = {}
-        print(self.connections)
+        # print(self.connections)
         for keyEdge, connections in self.connections.items():
             toEdges = []
-            print('keyEdge,connections', keyEdge, connections)
+            # print('keyEdge,connections', keyEdge, connections)
             for connection in connections:
-                print('connection',connection)
+                # print('connection',connection)
                 next = self._get_next(connection) #turn to list
-                print('next', next)
+                # print('next', next)
                 toEdges = toEdges + next
-                print('toEdges', toEdges)
+                # print('toEdges', toEdges)
 
             # judge whether detailed lane id should be defined
-
             fromEdgeNew, toEdgesNew = self._redifine_connection_new(keyEdge, toEdges) #25_1, [24_0]
             mustAdd = self._check_addition_new(toEdgesNew)
             alreadyUpdated = False
@@ -663,17 +664,18 @@ class CR2SumoMapConverter:
                     connection.set('to', str(successor.split('_')[0]))
                     connection.set('fromLane', str(key.split('_')[1]))
                     connection.set('toLane', str(successor.split('_')[1]))
+                    connection.set('contPos', str(2.0))  # defines waiting position of vehicles at left turns in internal junctions
             output_str = ET.tostring(connections, encoding='utf8', method='xml').decode("utf-8")
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
 
     @staticmethod
-    def merge_files(output_path:str, cleanup=False):
+    def merge_files(output_path:str, cleanup=False) -> bool:
         """
         Function that merges the edges and nodes files into one using netconvert
         :param output_path: the relative path of the output
         :param cleanup: deletes input files after creating net file
-        :return: nothing
+        :return: bool: returns False if conversion fails
         """
         # The header of the xml files must be removed
         toRemove = ["options", "xml"]
@@ -711,17 +713,24 @@ class CR2SumoMapConverter:
         bashCommand = "netconvert --plain.extend-edge-shape=false " \
                       "--no-turnarounds=true " \
                       "--junctions.internal-link-detail=10 " \
-                      "--offset.disable-normalization=true " \
+                      "--offset.disable-normalization=false " \
                       "--node-files=" + str(nodesFile) + \
                       " --edge-files=" + str(edgesFile) + \
                       " --connection-files=" + str(connectionsFile) + \
                       " --output-file=" + str(output)
-        process = subprocess.call(bashCommand.split(), stdout=subprocess.PIPE)
 
-        if cleanup is True:
+        success = True
+        try:
+            _ = subprocess.check_output(bashCommand.split(), timeout=5.0)
+        except:
+            success = False
+
+        if cleanup is True and success:
             os.remove(nodesFile)
             os.remove(edgesFile)
             os.remove(connectionsFile)
+
+        return success
 
     @staticmethod
     def rewrite_netfile(output:str):

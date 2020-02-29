@@ -329,10 +329,16 @@ class SumoSimulation:
                         self._add_ego_vehicle(
                             EgoVehicle(cr_id, state, self.conf.delta_steps, self.conf.ego_veh_width, self.conf.ego_veh_length))
                     elif not self._silent:
-                        # new obstacle vehicle
+                        # new obstacle vehicle, sample dimensions from bounds
                         cr_id = self._create_cr_id('obstacleVehicle', veh_id)
-                        self.obstacle_shapes[cr_id] = Rectangle(self.vehicledomain.getLength(veh_id)-1.75,
-                                                                self.vehicledomain.getWidth(veh_id))
+                        rand_l = np.mean([self.conf.vehicle_length_min, self.conf.vehicle_length_max]) + np.random.randn(1)[0] * 0.5
+                        rand_l = min(self.conf.vehicle_length_max, rand_l)
+                        rand_l = max(self.conf.vehicle_length_min, rand_l)
+                        rand_w = np.mean([self.conf.vehicle_width_max, self.conf.vehicle_width_min]) + np.random.randn(1)[0] * 0.1
+                        rand_w = min(self.conf.vehicle_width_max, rand_w)
+                        rand_w = max(self.conf.vehicle_width_min, rand_w)
+
+                        self.obstacle_shapes[cr_id] = Rectangle(rand_l, rand_w)
                         self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
                         # TODO: read vehicle types
                         # veh_type = self.vehicledomain.getTypeID(str(veh_id))
@@ -423,19 +429,20 @@ class SumoSimulation:
             state_list = []
             # coordinate transformation for all positions from sumo format to commonroad format
             for time_step, state in time_dict.items():
-                state.position[0] = state.position[0] - (0.5 * self.obstacle_shapes[veh_id].length) * math.cos(
+                state.position[0] = state.position[0] - (0.5 * self.conf.vehicle_length_max) * math.cos(
                     state.orientation)
-                state.position[1] = state.position[1] - (0.5 * self.obstacle_shapes[veh_id].length) * math.sin(
+                state.position[1] = state.position[1] - (0.5 * self.conf.vehicle_length_max) * math.sin(
                     state.orientation)
                 state_list.append(state)
 
+            # print([state.time_step for state in state_list])
             obstacle_shape = self.obstacle_shapes[veh_id]
             initial_state = state_list[0]
 
             assert self.conf.video_start != self.conf.video_end, \
                 "Simulation start time and end time are the same. Please set simulation interval."
 
-            if len(state_list) > 4 and initial_state.time_step == 0:
+            if len(state_list) > 4:# and initial_state.time_step == 0:
                 obstacle_trajectory = Trajectory(state_list[1].time_step, state_list[1:])
                 obstacle_prediction = TrajectoryPrediction(obstacle_trajectory, obstacle_shape)
                 dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
@@ -446,10 +453,10 @@ class SumoSimulation:
                                                    obstacle_shape=obstacle_shape,
                                                    prediction=obstacle_prediction)  # add a trajectory element
                 obstacles.append(dynamic_obstacle)
-            elif initial_state.time_step != 0:
-                print(
-                    'Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(
-                        veh_id))
+            # elif initial_state.time_step != 0:
+            #     print(
+            #         'Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(
+            #             veh_id))
             else:
                 print(
                     'Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(

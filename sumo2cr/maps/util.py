@@ -196,7 +196,8 @@ def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, max_veh_per_km
                                  '--fringe-factor', str(fringe_factor),
                                  '--vehicle-class', 'passenger',
                                  '--trip-attributes=departLane=\"free\" departSpeed=\"max\" departPos=\"base\" '
-                                 + 'guiShape=\"passenger\" length=\"6.75\"'
+                                 + 'guiShape=\"passenger\" length=\"{}\" width=\"{}\"'.format(param.vehicle_length_max,
+                                                                                              param.vehicle_width_max)
                                  ])
     except subprocess.CalledProcessError as e:
         raise RuntimeError("Command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
