@@ -18,11 +18,10 @@ Step 2: local configurations
 
 	copy the file pathConfig_DEFAULT.py and rename it to pathConfig.py. Set path of sumo binary according to your local configuration. Should look like this: '/path/to/this/folder/sumo/bin/sumo'
 
+    (add SUMO_HOME to environmental variables):
+	Open up a new command line in your home directory and open the file .bashrc with the texteditor of your choice. Then create environmental variable SUMO_HOME=/path/to/sumo
 
 Step 3: IDE config
-
-	(add SUMO_HOME to environmental variables):
-	Open up a new command line in your home directory and open the file .bashrc with the texteditor of your choice. Then create environmental variable SUMO_HOME=/path/to/sumo
 
 	(add interpreter path to this folder)
 	Specific to IDE, just google how to do it. You should add this folder (named sumo_interface by default) to the interpreter paths.
