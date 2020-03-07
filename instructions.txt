@@ -19,7 +19,7 @@ Step 2: local configurations
 	copy the file pathConfig_DEFAULT.py and rename it to pathConfig.py. Set path of sumo binary according to your local configuration. Should look like this: '/path/to/this/folder/sumo/bin/sumo'
 
     (add SUMO_HOME to environmental variables):
-	Open up a new command line in your home directory and open the file .bashrc with the texteditor of your choice. Then create environmental variable SUMO_HOME=/path/to/sumo
+    Open up a new command line in your home directory and open the file .bashrc with the texteditor of your choice. Then create environmental variable SUMO_HOME=/path/to/sumo
 
 Step 3: IDE config
 
@@ -28,5 +28,5 @@ Step 3: IDE config
 
 Step 4: Python dependencies:
 
-	pip install -r requirements.txt
 	sudo apt-get install ffmpeg cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig
+    pip install -r requirements.txt
