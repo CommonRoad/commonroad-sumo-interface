@@ -75,13 +75,13 @@ class CR2SumoMapConverter:
         #The shape are needed from the beginning
         self._create_shapes()
 
-        # plt.figure(figsize=[25,25])
-        # draw_object(self.lanelet_network, draw_params={'lanelet':{'show_label':True}})
-        # plt.draw()
-        # plt.autoscale()
-        # plt.ion()
-        # plt.axis('equal')
-        # plt.pause(0.001)
+        plt.figure(figsize=[25,25])
+        draw_object(self.lanelet_network, draw_params={'lanelet':{'show_label':True}})
+        plt.draw()
+        plt.autoscale()
+        plt.ion()
+        plt.axis('equal')
+        plt.pause(0.001)
 
         for lanelet in self.lanelet_network.lanelets:
             # find all lanelets belonging to an edge
@@ -512,7 +512,6 @@ class CR2SumoMapConverter:
         for keyEdge, connections in self.connections.items():
             if keyEdge not in new_edge_ids:
                 continue
-            toEdges = []
             explored_edges = set()
             queue = [[via] for via in connections]  # list with edge ids to toLane
             paths = []
@@ -540,7 +539,7 @@ class CR2SumoMapConverter:
             fromEdgeNew, via_successors = self._redifine_connection_new(keyEdge, via_successors) #25_1, [24_0]
             mustAdd = self._check_addition_new([pair[1] for pair in via_successors])
             alreadyUpdated = False
-            if len(toEdges) != 0 and mustAdd and int(fromEdgeNew.split("_")[0]) in self.new_edges.keys():
+            if len(via_successors) != 0 and mustAdd and int(fromEdgeNew.split("_")[0]) in self.new_edges.keys():
                 if fromEdgeNew.split("_")[0] in self.simplified_connections.keys():
                     toUpdate = self.simplified_connections.get(fromEdgeNew)
                     toUpdate = toUpdate + via_successors
@@ -802,10 +801,9 @@ class CR2SumoMapConverter:
                       "--no-turnarounds=true " \
                       "--junctions.internal-link-detail=30 "\
                       "--junctions.limit-turn-speed=6.5 "\
-                      "--geometry.remove.keep-edges.explicit "\
                       "--geometry.avoid-overlap=False "\
-                      "--geometry.max-segment-length=20 "\
-                      "--offset.disable-normalization=true " \
+                      "--geometry.max-segment-length=15 "\
+                      "--offset.disable-normalization=false " \
                       "--node-files=" + str(nodesFile) + \
                       " --edge-files=" + str(edgesFile) + \
                       " --connection-files=" + str(connectionsFile) + \
