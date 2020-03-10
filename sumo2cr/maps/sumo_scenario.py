@@ -174,7 +174,7 @@ class ScenarioWrapper:
             if bool(driving_params) is True:
                 add_params_in_rou_file(rou_file, driving_params=driving_params)
             else:
-                warnings.warn('The dictionary drving_params is empty. No drving parameters could be set.')
+                warnings.warn('The dictionary driving_params is empty. No driving parameters could be set.')
 
         sumo_scenario.initialize(scenario_name,sumo_cfg_file,cr_map_path,ego_start_time)
         return sumo_scenario

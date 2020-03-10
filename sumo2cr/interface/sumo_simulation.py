@@ -411,14 +411,14 @@ class SumoSimulation:
         """
         # transform self.obstacle_states:Dict[time_step:[veh_id:State]] to veh_state:Dict[veh_id:[time_step:State]]
         veh_state = {}
-        for time_steps, veh_dicts in self.obstacle_states.items():
+        for time_step, veh_dicts in self.obstacle_states.items():
             for veh_id, state in veh_dicts.items():
                 veh_state[veh_id] = {}
 
-        for time_steps, veh_dicts in self.obstacle_states.items():
+        for time_step, veh_dicts in self.obstacle_states.items():
             for veh_id, state in veh_dicts.items():
-                state.time_step = time_steps
-                veh_state[veh_id][time_steps] = state
+                state.time_step = time_step
+                veh_state[veh_id][time_step] = state
 
         # get all vehicles' ids for id conflict check between lanelet_id and veh_id
         self.veh_ids: List = [*veh_state]
@@ -435,7 +435,7 @@ class SumoSimulation:
                     state.orientation)
                 state_list.append(state)
 
-            # print([state.time_step for state in state_list])
+            # print('veh_id', veh_id, 'ORIG',[state.time_step for state in state_list])
             obstacle_shape = self.obstacle_shapes[veh_id]
             initial_state = state_list[0]
 

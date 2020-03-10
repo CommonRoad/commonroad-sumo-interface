@@ -1,6 +1,8 @@
 """
 This class contains functions for converting a CommonRoad map into a SUMO map
 """
+import copy
+import itertools
 import random
 import warnings
 
@@ -26,11 +28,12 @@ import networkx as nx
 
 class CR2SumoMapConverter:
     """Converts CommonRoad map to sumo map .net.xml"""
-    def __init__(self, lanelet_network:LaneletNetwork, max_node_distance=15.0):
+    def __init__(self, lanelet_network:LaneletNetwork, max_node_distance=15.0, overwrite_speed_limit:float=None):
         """
 
         :param scenario: CommonRoad scenario to be converted
         :param max_node_distance:
+        :param overwrite_speed_limit: if not None: overwrites all speedlimits with given value
         """
         self.lanelet_network = None
         self.max_node_distance = max_node_distance
@@ -45,13 +48,12 @@ class CR2SumoMapConverter:
         # globals because used more than one time
         self.edge_priority = 1
         self.edge_function = 'normal'
-        # draw incoming network
-        #self.print_lanelet_net(figure_title='CommonRoad network to be converted')
+        self.overwrite_speed_limit = overwrite_speed_limit
 
     @classmethod
-    def from_file(cls, file_path_cr, max_node_distance=15.0):
+    def from_file(cls, file_path_cr, max_node_distance:float=15.0, overwrite_speed_limit:float=None):
         scenario, _ = CommonRoadFileReader(file_path_cr).open()
-        return cls(scenario.lanelet_network,max_node_distance)
+        return cls(scenario.lanelet_network,max_node_distance, overwrite_speed_limit)
 
     def _create_shapes(self):
         """
@@ -59,9 +61,7 @@ class CR2SumoMapConverter:
         :return: nothing
         """
         for lanelet in self.lanelet_network.lanelets:
-            edge_id = lanelet.lanelet_id
-            points_list = lanelet.center_vertices
-            self.points_dict.update({edge_id: points_list})
+            self.points_dict.update({lanelet.lanelet_id: lanelet.center_vertices})
 
     def convert_net(self):
         """
@@ -75,13 +75,22 @@ class CR2SumoMapConverter:
         #The shape are needed from the beginning
         self._create_shapes()
 
+        plt.figure()
+        draw_object(self.lanelet_network, draw_params={'lanelet':{'show_label':True}})
+        plt.draw()
+        plt.autoscale()
+        plt.ion()
+        plt.axis('equal')
+        plt.pause(0.001)
+
         for lanelet in self.lanelet_network.lanelets:
+            # find all lanelets belonging to an edge
             lanelet_width = self._calculate_lanelet_width_from_cr(lanelet)
             edge_id = lanelet.lanelet_id
             successors = lanelet.successor
             self.connections.update({edge_id: successors})
             # shape of the current lanelet
-            points_list = lanelet.center_vertices
+            center_vertices = lanelet.center_vertices
             # prevent the creation of  multiple edges instead of edges with multiple lanes
             if edge_id in self.explored_lanelets:
                 continue
@@ -91,48 +100,55 @@ class CR2SumoMapConverter:
             adj_left_id = lanelet._adj_left
             right_same_direction = lanelet.adj_right_same_direction
             left_same_direction = lanelet.adj_left_same_direction
-            lanes = [] #list of lane associated with an edge
+            lanelets = [lanelet]
 
             start_node_list = []
             end_node_list = []
-            if adj_right_id is not None and right_same_direction is not False:
+            start_node_coordinates = lanelet.center_vertices[0]
+            start_node_list.append(start_node_coordinates)
+            end_node_coordinates = lanelet.center_vertices[-1]
+            end_node_list.append(end_node_coordinates)
+            # find rightmost lanelet
+            rightmost_lanelet = lanelet
+            while adj_right_id is not None and right_same_direction is not False:
                 self.explored_lanelets.append(adj_right_id)
                 # Get start and end nodes of right adjacency.
                 right_lanelet = self.lanelet_network.find_lanelet_by_id(adj_right_id)
+                adj_right_id = right_lanelet._adj_right
+                right_same_direction = right_lanelet.adj_right_same_direction
                 adj_right_start = right_lanelet.center_vertices[0]
                 start_node_list.append(adj_right_start)
                 adj_right_end = right_lanelet.center_vertices[-1]
                 end_node_list.append(adj_right_end)
-            if adj_left_id is not None and left_same_direction is not False:
+                lanelets.append(right_lanelet)
+                rightmost_lanelet = right_lanelet
+
+            # find leftmost lanelet
+            while adj_left_id is not None and left_same_direction is not False:
                 self.explored_lanelets.append(adj_left_id)
                 # Get start and end nodes of left adjacency.
                 left_lanelet = self.lanelet_network.find_lanelet_by_id(adj_left_id)
+                adj_left_id = left_lanelet._adj_left
+                left_same_direction = left_lanelet.adj_left_same_direction
                 adj_left_start = left_lanelet.center_vertices[0]
                 start_node_list.append(adj_left_start)
                 adj_left_end = left_lanelet.center_vertices[-1]
                 end_node_list.append(adj_left_end)
+                lanelets.append(left_lanelet)
 
             # creation of the start and end nodes
-
             # start node
             node_type = 'priority'
-            start_node_coordinates = lanelet.center_vertices[0]
-            start_node_list.append(start_node_coordinates)
             toAdd = True
-            for key in self.nodes:
-                node_x = start_node_coordinates[0]
-                node_y = start_node_coordinates[1]
-                node_temp = self.nodes[key]
-                temp_coord = node_temp.getCoord()
-                tempx = temp_coord[0]
-                tempy = temp_coord[1]
-                temp_coord = np.array([tempx,tempy])
+            for key, node_temp in self.nodes.items():
+                temp_coord = np.array(node_temp.getCoord())
                 # if tempx == node_x and tempy == node_y:
                 for node in start_node_list:
                     # if (temp_coord == node).all():
-                    if np.linalg.norm(temp_coord - node) <= (lanelet_width + 0.8):
+                    if np.max(np.abs((temp_coord - node))) <= (lanelet_width + 0.8):
                         toAdd = False
                         nodeA = node_temp
+                        break
 
             if toAdd:
                 start_node = Node(node_id, node_type, start_node_coordinates, [])
@@ -140,23 +156,18 @@ class CR2SumoMapConverter:
                 nodeA = start_node
                 node_id += 1
 
-            index = len(lanelet.center_vertices) - 1
             # end node
-            end_node_coordinates = lanelet.center_vertices[index]
-            end_node_list.append(end_node_coordinates)
             toAdd = True
-            for key in self.nodes:
-                node_x = end_node_coordinates[0]
-                node_y = end_node_coordinates[1]
-                node_temp = self.nodes[key]
+            for key, node_temp in self.nodes.items():
                 temp_coord = node_temp.getCoord()
                 tempx = temp_coord[0]
                 tempy = temp_coord[1]
                 temp_coord = np.array([tempx,tempy])
                 for node in end_node_list:
-                    if np.linalg.norm(temp_coord - node) <= (lanelet_width + 0.8):
+                    if np.max(np.abs((temp_coord - node))) <= (lanelet_width + 0.8):
                         toAdd = False
                         nodeB = node_temp
+                        break
 
             if toAdd:
                 end_node = Node(node_id, node_type, end_node_coordinates, [])
@@ -165,43 +176,48 @@ class CR2SumoMapConverter:
                 node_id += 1
 
             # calculation of the length of a lane, lanes that belong to the same edge have the same length
-            length = 0
-            for i in range(len(points_list) - 1):
-                from_point = np.array(points_list[i])
-                to_point = np.array(points_list[i + 1])
-                length_temp = np.linalg.norm(from_point - to_point)
-                length += length_temp
+            length = np.min([lanelet.distance[-1] for lanelet in lanelets])
 
             # Creation of Edge, using id as name
             edge = Edge(id=edge_id, fromN=nodeA, toN=nodeB, prio=self.edge_priority, function=self.edge_function,
                         name=edge_id)
             self.edges.update({str(edge_id): edge})
-            speed_limit = lanelet.speed_limit
-            if (speed_limit == float('inf')):
-                speed_limit = 13.88889
+            if self.overwrite_speed_limit is not None:
+                speed_limit = self.overwrite_speed_limit
+            else:
+                speed_limit = lanelet.speed_limit
+                if (speed_limit == float('inf')):
+                    speed_limit = 120/3.6
 
-            #right most lane must be the first
-            if right_same_direction and right_same_direction not in self.explored_lanelets:
-                shape = self.points_dict.get(adj_right_id)
-                Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=shape)
-                lanes.append(adj_right_id)
+            # #right most lane must be the first
+            # if right_same_direction and right_same_direction not in self.explored_lanelets:
+            #     shape = self.points_dict.get(adj_right_id)
+            #     Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=shape)
+            #     lanes.append(adj_right_id)
+            #
+            # # creation of a lane, every edge by default must have at least one lane
+            # Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=center_vertices)
+            # lanes.append(edge_id)
 
-            # creation of a lane, every edge by default must have at least one lane
-            Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=points_list)
-            lanes.append(edge_id)
+            # order lanelets
+            ordered_lanelet_ids = [rightmost_lanelet.lanelet_id]
+            while len(lanelets) != len(ordered_lanelet_ids):
+                ordered_lanelet_ids.append(rightmost_lanelet.adj_left)
+                rightmost_lanelet = self.lanelet_network.find_lanelet_by_id(ordered_lanelet_ids[-1])
 
             # creation of an additional lane if there is a left adjacent lanelet
-            if left_same_direction and left_same_direction not in self.explored_lanelets:
-                shape = self.points_dict.get(adj_left_id)
+            for lanelet_id in ordered_lanelet_ids:
+                shape = self.points_dict.get(lanelet_id)
                 Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=shape)
-                lanes.append(adj_left_id)
 
-            self.lanes_dict.update({edge_id: lanes})
+            self.lanes_dict.update({edge_id: ordered_lanelet_ids})
 
         # simplification steps
-        self._merge_junctions(self.max_node_distance)
+        # self._merge_junctions(self.max_node_distance)
+        self._merge_junction_clustering(self.max_node_distance)
         self._filter_edges()
-        self._simplify_connections_new()
+        # self._simplify_connections_new()
+        self._create_lane_based_connections()
         # self._simplify_connections()
         #self.simplified_connections = self.connections
 
@@ -259,7 +275,7 @@ class CR2SumoMapConverter:
                 number_of_junctions += 1
         return number_of_junctions
 
-    #todo: Under development
+    #todo: not used anymore
     def _merge_junctions(self, max_node_distance):
         """
         Merging nodes into one junction based on the parameter max_node_distance
@@ -271,13 +287,13 @@ class CR2SumoMapConverter:
         self.merged_dictionary = {} #key is the merged node, value is a list of the nodes that form the merged node
 
         explored_nodes = []
-        for i in range(len(self.nodes)):
+        for node_id, current_node in self.nodes.items():
             merged_nodes = []
-            if list(self.nodes.values())[i] not in explored_nodes:
-                current_node = list(self.nodes.values())[i]
+            if current_node not in explored_nodes:
                 explored_nodes.append(current_node)
                 merged_nodes.append(current_node)
                 node_id = current_node.getID()
+                # find merge candidates first
                 for node in self.nodes.values():
                     incomings = current_node.getIncoming()
                     outgoings = current_node.getOutgoing()
@@ -292,6 +308,7 @@ class CR2SumoMapConverter:
                         if len(merged_nodes) == 1:
                             explored_nodes.append(node)
 
+                # detailed graph search for nodes to merge
                 if len(merged_nodes) > 1:
                     # Create graph for candidate nodes
                     Net = nx.Graph()
@@ -323,6 +340,55 @@ class CR2SumoMapConverter:
                 self.new_nodes.update({node_id: merged_node})
                 self.merged_dictionary.update({current_node: merged_nodes})
 
+    def _merge_junction_clustering(self, max_node_distance):
+        """
+        Merging nodes into one junction based on the parameter max_node_distance
+        :param max_node_distance: nodes that are closer than this value will be merged (value in meters)
+        :return: nothing
+        """
+        self.new_nodes = {} #new dictionary for the merged nodes
+        self.new_edges = {} #new dictionary for the edges after the simplifications
+        self.merged_dictionary = {} #key is the merged node, value is a list of the nodes that form the merged node
+
+        explored_nodes = []
+        for node_id, current_node in self.nodes.items():
+            merged_nodes = [current_node]
+
+            if current_node not in explored_nodes:
+                queue = [current_node]
+                i=0
+                # expand all connected nodes until length of connecting edge > max_node_distance
+                while len(queue) > 0:
+                    assert i < 10000, 'Something went wrong'
+                    i += 1
+                    expanded_node = queue.pop()
+                    incomings = expanded_node.getIncoming()
+                    outgoings = expanded_node.getOutgoing()
+                    for edge_in in incomings:
+                        if edge_in.getLength() < max_node_distance:
+                            to_node = edge_in.getFromNode()
+                            if not to_node in explored_nodes:
+                                merged_nodes.append(to_node)
+                                queue.append(to_node)
+                                explored_nodes.append(to_node)
+
+                    for edge_out in outgoings:
+                        if edge_out.getLength() < max_node_distance:
+                            from_node = edge_out.getToNode()
+                            if not from_node in explored_nodes:
+                                merged_nodes.append(from_node)
+                                queue.append(from_node)
+                                explored_nodes.append(from_node)
+
+                x_coord, y_coord = self._calculate_avg_nodes(merged_nodes)
+                coordinates = []
+                coordinates.append(x_coord)
+                coordinates.append(y_coord)
+                merged_node = Node(node_id, 'priority', coordinates, []) #new merged node
+                self.new_nodes.update({node_id: merged_node})
+                self.merged_dictionary.update({current_node: merged_nodes})
+
+
     def _filter_edges(self):
         """
         Remove edges that lie inside a junction. Those will be replaced by internal edges
@@ -339,16 +405,17 @@ class CR2SumoMapConverter:
             end_id = end.getID()
             flagStart = False
             flagEnd = False
-            for key, value in self.merged_dictionary.items():
+            for new_node, merged_nodes in self.merged_dictionary.items():
                 ids_list = []
-                for node in value:
+                for node in merged_nodes:
                     ids_list.append(node.getID())
-                if start_id  in ids_list:
-                    newStart = key
+                if start_id in ids_list:
+                    newStart = new_node
                     flagStart = True
                 if end_id in ids_list:
-                    newEnd = key
+                    newEnd = new_node
                     flagEnd = True
+
             # if only the starting node changed
             if flagStart and not flagEnd:
                 edge.setFrom(newStart)
@@ -382,28 +449,28 @@ class CR2SumoMapConverter:
 
         return removeEdge
 
-    def _simplify_connections(self):
-        """
-        Instantiate a new dictionary with only the connections that are meaningful after the simplification of the net
-        :return: nothing
-        """
-        self.simplified_connections = {}
-        for keyEdge, connections in self.connections.items():
-            toEdges = []
-            for connection in connections:
-                next = self._get_next(connection)
-                toEdges = toEdges + next
-            fromEdgeNew, toEdgesNew = self._redefine_connection(keyEdge, toEdges)
-            mustAdd = self._check_addition(toEdgesNew)
-            alreadyUpdated = False
-            if len(toEdges) != 0 and mustAdd and fromEdgeNew in self.new_edges.keys():
-                if fromEdgeNew in self.simplified_connections.keys():
-                    toUpdate = self.simplified_connections.get(fromEdgeNew)
-                    toUpdate = toUpdate + toEdgesNew
-                    self.simplified_connections.update({fromEdgeNew: toUpdate})
-                    alreadyUpdated = True
-                if alreadyUpdated is False:
-                    self.simplified_connections.update({fromEdgeNew: toEdgesNew})
+    # def _simplify_connections(self):
+    #     """
+    #     Instantiate a new dictionary with only the connections that are meaningful after the simplification of the net
+    #     :return: nothing
+    #     """
+    #     self.simplified_connections = {}
+    #     for keyEdge, connections in self.connections.items():
+    #         toEdges = []
+    #         for connection in connections:
+    #             next = self.connections[connection]
+    #             toEdges = toEdges + next
+    #         fromEdgeNew, toEdgesNew = self._redefine_connection(keyEdge, toEdges)
+    #         mustAdd = self._check_addition(toEdgesNew)
+    #         alreadyUpdated = False
+    #         if len(toEdges) != 0 and mustAdd and fromEdgeNew in self.new_edges.keys():
+    #             if fromEdgeNew in self.simplified_connections.keys():
+    #                 toUpdate = self.simplified_connections.get(fromEdgeNew)
+    #                 toUpdate = toUpdate + toEdgesNew
+    #                 self.simplified_connections.update({fromEdgeNew: toUpdate})
+    #                 alreadyUpdated = True
+    #             if alreadyUpdated is False:
+    #                 self.simplified_connections.update({fromEdgeNew: toEdgesNew})
 
     def _check_addition(self, toEdges):
         """
@@ -433,22 +500,26 @@ class CR2SumoMapConverter:
                     toEdgesNew.append(mastereEdge)
         return fromEdgeNew, toEdgesNew
 
-    def _simplify_connections_new(self):
+    def _create_lane_based_connections(self):
         """
         Instantiate a new dictionary with only the connections that are meaningful after the simplification of the net
         :return: nothing
         """
         self.simplified_connections = {}
+        merged_nodes_all = set(itertools.chain.from_iterable(self.merged_dictionary.values()))
+
         # print(self.connections)
         for keyEdge, connections in self.connections.items():
-            toEdges = []
-            # print('keyEdge,connections', keyEdge, connections)
-            for connection in connections:
-                # print('connection',connection)
-                next = self._get_next(connection) #turn to list
-                # print('next', next)
-                toEdges = toEdges + next
-                # print('toEdges', toEdges)
+            toEdges=[]
+            queue = copy.deepcopy(connections)
+
+            # expand successor until non-internal (i.e. not in merged_nodes_all) edge is found
+            while queue:
+                succ_edge = queue.pop()
+                if succ_edge in merged_nodes_all:
+                    queue.extend(self.connections[succ_edge])
+                else:
+                    toEdges.append(succ_edge)
 
             # judge whether detailed lane id should be defined
             fromEdgeNew, toEdgesNew = self._redifine_connection_new(keyEdge, toEdges) #25_1, [24_0]
@@ -484,7 +555,7 @@ class CR2SumoMapConverter:
         """
         toEdgesNew = []
         self._map_edgeID_to_laneIndex()
-        for mastereEdge, lanes in self.lanes_dict.items():
+        for masterEdge, lanes in self.lanes_dict.items():
             if fromEdge in lanes:
                 fromEdgeNew = self.mapping.get(fromEdge)
             for edge in toEdges:
@@ -502,23 +573,12 @@ class CR2SumoMapConverter:
             if len(lanes) == 1 and keyLane == lanes[0]:
                 self.mapping.update({lanes[0]: str(keyLane) + '_0'}) #{keyLane: 0}})
             elif len(lanes) == 1 and keyLane != lanes[0]:
-                warnings.warn('self.lanes_dict error.')
+                raise ValueError('Wrongly named edge?')
             else:
                 for laneIndex, lane in enumerate(lanes):
                     if lane not in self.mapping.keys():
                         self.mapping.update({lane: str(keyLane) + '_' + str(laneIndex)}) #TODO: Problem might exist w.r.t. index value. Better getIndex.
 
-    def _get_next(self, connection):
-        """
-        Gets the edge which is consecutive to a given connection
-        :param connection: a connection
-        :return: consecutive edge
-        """
-        next = []
-        for key in self.connections.keys():
-            if connection == key:
-                next = self.connections.get(key)
-        return next
 
     def _calculate_avg_nodes(self, nodes):
         """
@@ -664,7 +724,7 @@ class CR2SumoMapConverter:
                     connection.set('to', str(successor.split('_')[0]))
                     connection.set('fromLane', str(key.split('_')[1]))
                     connection.set('toLane', str(successor.split('_')[1]))
-                    connection.set('contPos', str(2.0))  # defines waiting position of vehicles at left turns in internal junctions
+                    connection.set('contPos', str(5.0))  # defines waiting position of vehicles at left turns in internal junctions
             output_str = ET.tostring(connections, encoding='utf8', method='xml').decode("utf-8")
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
@@ -713,7 +773,9 @@ class CR2SumoMapConverter:
         bashCommand = "netconvert --plain.extend-edge-shape=false " \
                       "--no-turnarounds=true " \
                       "--junctions.internal-link-detail=10 " \
-                      "--offset.disable-normalization=false " \
+                      "--geometry.avoid-overlap=False "\
+                      "--geometry.max-segment-length=20 "\
+                      "--offset.disable-normalization=true " \
                       "--node-files=" + str(nodesFile) + \
                       " --edge-files=" + str(edgesFile) + \
                       " --connection-files=" + str(connectionsFile) + \
