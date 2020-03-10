@@ -398,7 +398,7 @@ class CR2SumoMapConverter:
             removeEdge = self._consider_edge(edge)
             if removeEdge:
                 continue
-            id = edge.getID()
+            edge_id = edge.getID()
             start = edge.getFromNode()
             start_id = start.getID()
             end = edge.getToNode()
@@ -426,7 +426,7 @@ class CR2SumoMapConverter:
             if flagStart and flagEnd:
                 edge.setFrom(newStart)
                 edge.setTo(newEnd)
-            self.new_edges.update({id: edge})
+            self.new_edges.update({edge_id: edge})
 
     def _consider_edge(self, edge):
         """
@@ -506,17 +506,19 @@ class CR2SumoMapConverter:
         :return: nothing
         """
         self.simplified_connections = {}
-        merged_nodes_all = set(itertools.chain.from_iterable(self.merged_dictionary.values()))
+        new_edge_ids = set(self.new_edges.keys())
 
         # print(self.connections)
         for keyEdge, connections in self.connections.items():
+            if keyEdge not in new_edge_ids:
+                continue
             toEdges=[]
-            queue = copy.deepcopy(connections)
-
+            queue = [(via,via) for via in connec]
+            paths = {key:[] for key in queue}
             # expand successor until non-internal (i.e. not in merged_nodes_all) edge is found
             while queue:
                 succ_edge = queue.pop()
-                if succ_edge in merged_nodes_all:
+                if succ_edge not in new_edge_ids:
                     queue.extend(self.connections[succ_edge])
                 else:
                     toEdges.append(succ_edge)
