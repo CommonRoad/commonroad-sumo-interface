@@ -5,6 +5,7 @@ import copy
 import itertools
 import random
 import warnings
+from collections import defaultdict
 
 import matplotlib.pyplot as plt
 from commonroad.common.file_reader import CommonRoadFileReader
@@ -75,19 +76,20 @@ class CR2SumoMapConverter:
         #The shape are needed from the beginning
         self._create_shapes()
 
-        plt.figure(figsize=[25,25])
-        draw_object(self.lanelet_network, draw_params={'lanelet':{'show_label':True}})
-        plt.draw()
-        plt.autoscale()
-        plt.ion()
-        plt.axis('equal')
-        plt.pause(0.001)
+        # plt.figure(figsize=[25,25])
+        # draw_object(self.lanelet_network, draw_params={'lanelet':{'show_label':True}})
+        # plt.draw()
+        # plt.autoscale()
+        # plt.ion()
+        # plt.axis('equal')
+        # plt.pause(0.001)
 
         for lanelet in self.lanelet_network.lanelets:
             # find all lanelets belonging to an edge
             lanelet_width = self._calculate_lanelet_width_from_cr(lanelet)
             edge_id = lanelet.lanelet_id
             successors = lanelet.successor
+
             self.connections.update({edge_id: successors})
             # shape of the current lanelet
             center_vertices = lanelet.center_vertices
@@ -138,7 +140,7 @@ class CR2SumoMapConverter:
 
             # creation of the start and end nodes
             # start node
-            node_type = 'priority'
+            node_type = 'right_before_left'
             toAdd = True
             for key, node_temp in self.nodes.items():
                 temp_coord = np.array(node_temp.getCoord())
@@ -218,6 +220,7 @@ class CR2SumoMapConverter:
         self._filter_edges()
         # self._simplify_connections_new()
         self._create_lane_based_connections()
+        # self._detect_zippers(self.merged_dictionary)
         # self._simplify_connections()
         #self.simplified_connections = self.connections
 
@@ -384,10 +387,12 @@ class CR2SumoMapConverter:
                 coordinates = []
                 coordinates.append(x_coord)
                 coordinates.append(y_coord)
+                # self._detect_zipper()
                 merged_node = Node(node_id, 'priority', coordinates, []) #new merged node
                 self.new_nodes.update({node_id: merged_node})
                 self.merged_dictionary.update({current_node: merged_nodes})
 
+    # self._detect_zipper
 
     def _filter_edges(self):
         """
@@ -506,11 +511,11 @@ class CR2SumoMapConverter:
         :return: nothing
         """
         self.simplified_connections = {}
-        new_edge_ids = set(self.new_edges.keys())
-
+        self.connection_shapes = {}
+        new_lane_ids = set(itertools.chain.from_iterable([self.lanes_dict[edg] for edg in self.new_edges]))
         # print(self.connections)
         for keyEdge, connections in self.connections.items():
-            if keyEdge not in new_edge_ids:
+            if keyEdge not in new_lane_ids:
                 continue
             explored_edges = set()
             queue = [[via] for via in connections]  # list with edge ids to toLane
@@ -522,7 +527,7 @@ class CR2SumoMapConverter:
                 current_path = queue.pop()
                 succ_edge = current_path[-1]
                 explored_edges.add(succ_edge)
-                if succ_edge not in new_edge_ids:
+                if succ_edge not in new_lane_ids:
                     for next_edge in self.connections[succ_edge]:
                         if next_edge not in explored_edges:
                             queue.append(current_path + [next_edge])
@@ -530,23 +535,26 @@ class CR2SumoMapConverter:
                     paths.append(current_path)
 
             # judge whether detailed lane id should be defined
-            via_successors = []
+            toEdges = [path[-1] for path in paths]
+            shapes = []
             for path in paths:
-                if len(path) > 1:
-                    via_successors.append((path[0], path[-1]))
-                else:
-                    via_successors.append((None, path[-1]))
-            fromEdgeNew, via_successors = self._redifine_connection_new(keyEdge, via_successors) #25_1, [24_0]
-            mustAdd = self._check_addition_new([pair[1] for pair in via_successors])
+                shapes.append(np.vstack([self.points_dict[lanelet_id] for lanelet_id in path]))
+
+            fromEdgeNew, toEdgesNew = self._redifine_connection_new(keyEdge, toEdges) #25_1, [24_0]
+            # mustAdd = self._check_addition_new([pair[1] for pair in via_successors])
             alreadyUpdated = False
-            if len(via_successors) != 0 and mustAdd and int(fromEdgeNew.split("_")[0]) in self.new_edges.keys():
+            if len(toEdgesNew) != 0 and int(fromEdgeNew.split("_")[0]) in self.new_edges.keys():
                 if fromEdgeNew.split("_")[0] in self.simplified_connections.keys():
                     toUpdate = self.simplified_connections.get(fromEdgeNew)
-                    toUpdate = toUpdate + via_successors
+                    toUpdate = toUpdate + toEdgesNew
                     self.simplified_connections.update({fromEdgeNew: toUpdate})
+                    for edge, shape in zip(toEdgesNew, shapes):
+                        self.connection_shapes.update({(fromEdgeNew, edge): shape})
                     alreadyUpdated = True
                 if alreadyUpdated is False:
-                    self.simplified_connections.update({fromEdgeNew: via_successors})
+                    self.simplified_connections.update({fromEdgeNew: toEdgesNew})
+                    for edge, shape in zip(toEdgesNew, shapes):
+                        self.connection_shapes.update({(fromEdgeNew,edge): shape})
 
     def _check_addition_new(self, toEdges):
         """
@@ -560,28 +568,21 @@ class CR2SumoMapConverter:
                 mustAdd = False
         return mustAdd
 
-    def _redifine_connection_new(self, fromEdge, vias_successors, vias=None):
+    def _redifine_connection_new(self, fromEdge, toEdges, vias=None):
         """
         Substitute the ID of edges that were transformed into lanes with their corresponding edge ID and lane index
         :param fromEdge: source Edge ID
         :param toEdges: destinations edges IDs
         :return: fromEdgeNew, toEdgesNew
         """
-        viasNew = []
+        newEdges = []
         self.mapping = self._map_edgeID_to_laneIndex()
-        for masterEdge, lanes in self.lanes_dict.items():
-            if fromEdge in lanes:
-                fromEdgeNew = self.mapping.get(fromEdge)
-            for pair in vias_successors:
-                if pair[1] in lanes:
-                    new_pair = [None,None]
-                    if pair[0] in lanes:
-                        new_pair[0] = self.mapping.get(pair[0])
+        fromEdgeNew = self.mapping.get(fromEdge)
+        for edge_id in toEdges:
+            new_pair = [None,None]
+            newEdges.append(self.mapping.get(edge_id))
 
-                    new_pair[1] = self.mapping.get(pair[1])
-                    viasNew.append(new_pair)
-
-        return fromEdgeNew, viasNew
+        return fromEdgeNew, newEdges
 
     def _map_edgeID_to_laneIndex(self):
         """
@@ -741,17 +742,17 @@ class CR2SumoMapConverter:
             sumolib.writeXMLHeader(output_file, '')
             root = ET.Element('root')
             connections = ET.SubElement(root, 'connections')
-            for from_id, via_successors in self.simplified_connections.items():
-                for pair in via_successors:
-                    successor = pair[1]
+            for from_id, successors in self.simplified_connections.items():
+                for successor in successors:
                     connection = ET.SubElement(connections, 'connection')
                     connection.set('from', str(from_id.split('_')[0]))
                     connection.set('to', str(successor.split('_')[0]))
                     connection.set('fromLane', str(from_id.split('_')[1]))
                     connection.set('toLane', str(successor.split('_')[1]))
-                    connection.set('contPos', str(5.0))  # defines waiting position of vehicles at left turns in internal junctions
-                    if pair[0] is not None:
-                        connection.set('via', str(pair[0]))
+                    connection.set('contPos', str(-4.0))  # defines waiting position of vehicles at left turns in internal junctions
+                    # if (from_id, successor) in self.connection_shapes:
+                    #     connection.set('shape', self._getShapeString(self.connection_shapes[(from_id, successor)]))
+                        # connection.set('via', str(pair[0]))
             output_str = ET.tostring(connections, encoding='utf8', method='xml').decode("utf-8")
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))
@@ -799,16 +800,16 @@ class CR2SumoMapConverter:
         # Calling of Netconvert
         bashCommand = "netconvert --plain.extend-edge-shape=false " \
                       "--no-turnarounds=true " \
-                      "--junctions.internal-link-detail=30 "\
-                      "--junctions.limit-turn-speed=6.5 "\
-                      "--geometry.avoid-overlap=False "\
-                      "--geometry.max-segment-length=15 "\
+                      "--junctions.internal-link-detail=20 "\
+                      "--geometry.avoid-overlap=true "\
                       "--offset.disable-normalization=false " \
                       "--node-files=" + str(nodesFile) + \
                       " --edge-files=" + str(edgesFile) + \
                       " --connection-files=" + str(connectionsFile) + \
                       " --output-file=" + str(output)
-
+        # "--geometry.remove.keep-edges.explicit " \
+        # "--junctions.limit-turn-speed=6.5 " \
+        # "--geometry.max-segment-length=15 " \
         success = True
         try:
             _ = subprocess.check_output(bashCommand.split(), timeout=5.0)
