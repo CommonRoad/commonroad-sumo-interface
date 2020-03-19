@@ -1,0 +1,8 @@
+Step 1: Prepare the environment
+	
+	E.g. if you use Anaconda, activate your environment (commonroad-py37)
+
+Step 2: Run the test
+
+	Call sudo bash -i ./test_map_sumo_sim.sh
+	Note: You need to use the "-i" option to ensure that the shell which will run the script can uses the anaconda environment

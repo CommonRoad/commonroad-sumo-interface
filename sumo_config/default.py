@@ -40,3 +40,7 @@ class SumoCommonRoadConfig():
     consistency_window = 4  # Variable can be used  to force the consistency to certain number of steps
     lane_change_sync = False  # Used to limit the sync mechanism only to movexy
     lane_change_tol = 0.00  # tolerance for detecting start of lane change
+
+    # default constructor
+    def __init__(self, scenario_name: str):
+        self.scenario_name = scenario_name

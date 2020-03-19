@@ -43,9 +43,9 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
     FFMpegWriter = manimation.writers['ffmpeg']
     writer = FFMpegWriter(fps=frames_per_second)
 
-    fig = plt.figure(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
-    plt.tight_layout()
     plt.ioff()
+    fig = plt.figure(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y),)
+    plt.tight_layout()
 
     with writer.saving(fig, video_file_name, 100):
         for t in range (video_start, video_end):
