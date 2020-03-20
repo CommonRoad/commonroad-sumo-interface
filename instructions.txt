@@ -1,6 +1,7 @@
 Step 1: Run the install script
 	
 	sudo bash ./install.sh
+	Note: If you want to use directly the defined variables in the same shell, update your environment by calling '. ~/.bashrc'
 
 Step 2: IDE config
 
