@@ -63,6 +63,8 @@ NOCOLOR="\033[0m"
 pushd "$PWD/../../../scenarios"
 scenario_folder=$PWD
 popd
+
+. ~/.profile # Load the environment
 echo "Check scenario_folder folder $scenario_folder"
 if [[ -d "$scenario_folder" ]]; then
 

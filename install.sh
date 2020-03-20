@@ -48,6 +48,7 @@ fi
 ### Step 1: Check already installed SUMO
 
 # Check SUMO_HOME
+. ~/.profile # Load the environment
 echo "Checking already installed SUMO"
 if [ "$(echo $SUMO_HOME)" ]; then
     echo "Already installed SUMO has been found under $SUMO_HOME"
@@ -240,31 +241,15 @@ else
 fi
 
 echo "Adding SUMO_HOME to enviroment variables"
-echo "export SUMO_HOME=$PWD/sumo" >> /etc/environment
 echo "export SUMO_HOME=$PWD/sumo" >> ~/.profile
-echo "export SUMO_HOME=$PWD/sumo" >> ~/.bashrc
 
 # Refreshing the environment
 export SUMO_HOME="$PWD/sumo"
-      
-if [[ "$(grep SUMO_HOME /etc/environment)" ]]; then
-    echo "SUMO_HOME defined globally in /etc/environmentas $SUMO_HOME"
-else
-    echo "Could not define SUMO_HOME environment variable globally in /etc/environment" >&2
-    exit 1
-fi
 
 if [[ "$(grep SUMO_HOME ~/.profile)" ]]; then
     echo "SUMO_HOME defined for the shells in ~/.profile as $SUMO_HOME"
 else
     echo "Could not define SUMO_HOME environment variable for the shells in ~/.profile" >&2
-    exit 1
-fi
-
-if [[ "$(grep SUMO_HOME ~/.bashrc)" ]]; then
-    echo "SUMO_HOME defined for the interactive shells in ~/.bashrc as $SUMO_HOME"
-else
-    echo "Could not define SUMO_HOME environment variable for the interactive shells in ~/.bashrc" >&2
     exit 1
 fi
 

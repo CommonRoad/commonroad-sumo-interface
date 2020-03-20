@@ -1,14 +1,19 @@
 Step 1: Run the install script
 	
 	sudo bash ./install.sh
-	Note: If you want to use directly the defined variables in the same shell, update your environment by calling '. ~/.bashrc'
 
-Step 2: IDE config
+Step 2: Load the modified environment variables
+
+	If you want to check the defined variables, update your environment by calling '. ~/.profile'
+	If you want to use SUMO in an IDE (e.g. Pycharm) you need to log out and log in, because in the most cases the IDEs are using this ~/.profile file
+	which is loaded on log in. 
+
+Step 3: IDE config
 
 	(add interpreter path to this folder)
 	Specific to IDE, just google how to do it. You should add this folder (named sumo_interface by default) to the interpreter paths.
 
-Step 3: Python dependencies:
+Step 4: Python dependencies:
 
 	sudo apt-get install ffmpeg cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig
     pip install -r requirements.txt
