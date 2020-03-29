@@ -1,10 +1,12 @@
 import sys, os
+from pathConfig import *
 
-if 'SUMO_HOME' in os.environ:
+if 'SUMO_BASE' in os.environ:
+    os.environ['SUMO_HOME'] = os.path.join(os.environ['SUMO_BASE'], SUMO_VERSION)
     tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
     sys.path.append(tools)
 else:
-    sys.exit("please declare environment variable 'SUMO_HOME'")
+    sys.exit("please declare environment variable 'SUMO_BASE'")
 
 from collections import defaultdict
 import logging
@@ -22,7 +24,6 @@ from commonroad.geometry.shape import Rectangle
 from sumo2cr.interface.ego_vehicle import EgoVehicle
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
-from pathConfig import *
 from sumo_config.plot_params import *
 from sumo_config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts

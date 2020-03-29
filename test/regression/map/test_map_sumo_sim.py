@@ -1,9 +1,6 @@
 from copy import deepcopy
-from commonroad.visualization.draw_dispatch_cr import draw_object
 from sumo2cr.interface.sumo_simulation import SumoSimulation
-from sumo2cr.visualization.video import create_video
 from sumo_config.default import SumoCommonRoadConfig
-import sys
 import argparse
 
 __author__ = "Peter Kocsis"

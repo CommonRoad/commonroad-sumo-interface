@@ -32,7 +32,7 @@ else
     fi
 
     if [[ $PYTHONPATH == *"$source_root"* ]]; then
-        echo "Source root defined"
+        echo "Source root defined as $PYTHONPATH"
     else
         echo "Cannot define source root"
         exit 1
