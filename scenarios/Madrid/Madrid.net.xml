@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Tue Mar 31 11:05:43 2020 by Eclipse SUMO netconvert Version 68af173
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="/home/d/commonroad_scenarios/sumo-interface/example_scripts/../scenarios/Madrid/_nodes.net.xml"/>
+        <edge-files value="/home/d/commonroad_scenarios/sumo-interface/example_scripts/../scenarios/Madrid/_edges.net.xml"/>
+        <connection-files value="/home/d/commonroad_scenarios/sumo-interface/example_scripts/../scenarios/Madrid/_connections.net.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/d/commonroad_scenarios/sumo-interface/example_scripts/../scenarios/Madrid/Madrid.net.xml"/>
+    </output>
+
+    <processing>
+        <plain.extend-edge-shape value="false"/>
+        <geometry.avoid-overlap value="true"/>
+        <offset.disable-normalization value="false"/>
+    </processing>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+        <junctions.internal-link-detail value="20"/>
+    </junctions>
+
+</configuration>
+-->
+
+<net version="1.1" junctionCornerDetail="5" junctionLinkDetail="20" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="110.05,55.38" convBoundary="0.00,0.00,200.47,117.29" origBoundary="-110.05,-55.38,92.14,64.97" projParameter="!"/>
+
+    <edge id="5" from="0" to="1" priority="-1" spreadType="center">
+        <lane id="5_0" index="0" speed="120.00" length="226.24" width="3.50" customShape="1" shape="-50.29,22.09 -11.54,0.22 146.73,-89.10"/>
+        <lane id="5_1" index="1" speed="120.00" length="226.24" width="3.50" customShape="1" shape="-48.57,25.14 -9.82,3.27 148.45,-86.06"/>
+    </edge>
+    <edge id="7" from="2" to="3" priority="-1" spreadType="center">
+        <lane id="7_0" index="0" speed="120.00" length="226.24" width="3.50" customShape="1" shape="151.90,-79.96 -6.38,9.37 -45.13,31.24"/>
+        <lane id="7_1" index="1" speed="120.00" length="226.24" width="3.50" customShape="1" shape="150.18,-83.01 -8.10,6.32 -46.85,28.19"/>
+    </edge>
+
+    <junction id="0" type="dead_end" x="0.00" y="111.20" incLanes="" intLanes="" shape="-47.71,26.66 -51.15,20.57"/>
+    <junction id="1" type="dead_end" x="197.02" y="0.00" incLanes="5_0 5_1" intLanes="" shape="145.87,-90.63 149.31,-84.53"/>
+    <junction id="2" type="dead_end" x="200.47" y="6.09" incLanes="" intLanes="" shape="149.32,-84.53 152.76,-78.44"/>
+    <junction id="3" type="dead_end" x="3.44" y="117.29" incLanes="7_0 7_1" intLanes="" shape="-44.27,32.76 -47.71,26.67"/>
+
+</net>

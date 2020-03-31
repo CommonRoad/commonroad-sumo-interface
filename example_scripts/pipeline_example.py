@@ -42,25 +42,25 @@ ScenarioWrapper.init_from_net_file(net_file, conf.dt, conf.n_vehicles_max, conf.
                                    conf.veh_per_second, scenario_folder, conf.fringe_factor, conf.veh_distribution,
                                    conf.veh_params, conf.driving_params, total_lanes_length, cr_file)
 
-#
-# # start sumo simulation with ego vehicles
-# sumo_sim = SumoSimulation()
-# sumo_sim.initialize(conf)
-#
-# output_folder = scenario_folder #"/path/to/output_folder"
-#
-# for t in range(conf.simulation_steps):
-#     ego_vehicles = sumo_sim.ego_vehicles
-#     commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step)
-#
-#     # plan trajectories for all ego vehicles
-#     for id, ego_vehicle in ego_vehicles.items():
-#         current_state = ego_vehicle.current_state
-#         ego_trajectory = # plug in a trajectory planner here
-#         ego_vehicle.set_planned_trajectory(ego_trajectory)
-#
-#     sumo_sim.simulate_step()
-#
-# sumo_sim.stop()
-#
-# create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
+
+# start sumo simulation with ego vehicles
+sumo_sim = SumoSimulation()
+sumo_sim.initialize(conf)
+
+output_folder = scenario_folder #"/path/to/output_folder"
+
+for t in range(conf.simulation_steps):
+    ego_vehicles = sumo_sim.ego_vehicles
+    commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step)
+
+    # plan trajectories for all ego vehicles
+    for id, ego_vehicle in ego_vehicles.items():
+        current_state = ego_vehicle.current_state
+        ego_trajectory = # plug in a trajectory planner here
+        ego_vehicle.set_planned_trajectory(ego_trajectory)
+
+    sumo_sim.simulate_step()
+
+sumo_sim.stop()
+
+create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)

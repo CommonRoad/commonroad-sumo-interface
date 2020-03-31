@@ -1,0 +1,132 @@
+<commonRoad timeStepSize="0.1" commonRoadVersion="2018b" author="Automated converter by Maximilian Rieger" affiliation="Technical University of Munich, Germany" source="OpenStreetMaps (OSM)" tags="..." benchmarkID="test_bench" date="2019-11-11">
+  <lanelet id="5">
+    <leftBound>
+      <point>
+        <x>-109.1918</x>
+        <y>57.3448</y>
+      </point>
+      <point>
+        <x>-10.6802</x>
+        <y>1.7468</y>
+      </point>
+      <point>
+        <x>87.8314</x>
+        <y>-53.8512</y>
+      </point>
+    </leftBound>
+    <rightBound>
+      <point>
+        <x>-110.9121</x>
+        <y>54.2967</y>
+      </point>
+      <point>
+        <x>-12.4004</x>
+        <y>-1.3013</y>
+      </point>
+      <point>
+        <x>86.1112</x>
+        <y>-56.8993</y>
+      </point>
+    </rightBound>
+    <adjacentLeft ref="6" drivingDir="same"/>
+    <speedLimit>13.88888888888889</speedLimit>
+  </lanelet>
+  <lanelet id="6">
+    <leftBound>
+      <point>
+        <x>-107.4733</x>
+        <y>60.3939</y>
+      </point>
+      <point>
+        <x>-8.9597</x>
+        <y>4.7947</y>
+      </point>
+      <point>
+        <x>89.5539</x>
+        <y>-50.8044</y>
+      </point>
+    </leftBound>
+    <rightBound>
+      <point>
+        <x>-109.1918</x>
+        <y>57.3448</y>
+      </point>
+      <point>
+        <x>-10.6802</x>
+        <y>1.7468</y>
+      </point>
+      <point>
+        <x>87.8314</x>
+        <y>-53.8512</y>
+      </point>
+    </rightBound>
+    <adjacentLeft ref="7" drivingDir="opposite"/>
+    <adjacentRight ref="5" drivingDir="same"/>
+    <speedLimit>13.88888888888889</speedLimit>
+  </lanelet>
+  <lanelet id="7">
+    <leftBound>
+      <point>
+        <x>89.5539</x>
+        <y>-50.8044</y>
+      </point>
+      <point>
+        <x>-8.9597</x>
+        <y>4.7947</y>
+      </point>
+      <point>
+        <x>-107.4733</x>
+        <y>60.3939</y>
+      </point>
+    </leftBound>
+    <rightBound>
+      <point>
+        <x>91.2763</x>
+        <y>-47.7575</y>
+      </point>
+      <point>
+        <x>-7.2393</x>
+        <y>7.8427</y>
+      </point>
+      <point>
+        <x>-105.7548</x>
+        <y>63.4429</y>
+      </point>
+    </rightBound>
+    <adjacentLeft ref="6" drivingDir="opposite"/>
+    <adjacentRight ref="8" drivingDir="same"/>
+    <speedLimit>13.88888888888889</speedLimit>
+  </lanelet>
+  <lanelet id="8">
+    <leftBound>
+      <point>
+        <x>91.2763</x>
+        <y>-47.7575</y>
+      </point>
+      <point>
+        <x>-7.2393</x>
+        <y>7.8427</y>
+      </point>
+      <point>
+        <x>-105.7548</x>
+        <y>63.4429</y>
+      </point>
+    </leftBound>
+    <rightBound>
+      <point>
+        <x>92.9987</x>
+        <y>-44.7107</y>
+      </point>
+      <point>
+        <x>-5.5188</x>
+        <y>10.8907</y>
+      </point>
+      <point>
+        <x>-104.0363</x>
+        <y>66.4920</y>
+      </point>
+    </rightBound>
+    <adjacentLeft ref="7" drivingDir="same"/>
+    <speedLimit>13.88888888888889</speedLimit>
+  </lanelet>
+</commonRoad>
