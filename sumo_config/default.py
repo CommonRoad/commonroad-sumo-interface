@@ -1,5 +1,6 @@
 # sumo id prefix
 from commonroad.common.util import Interval
+from typing import List
 
 EGO_ID_START = 'egoVehicle'
 # CommonRoad id prefixes
@@ -17,11 +18,11 @@ class SumoCommonRoadConfig():
 
     # plotting
     video_start = 1
-    video_end = 100  # TODO: calculate based on the road length and speed --> let the ego goal to be far enough from initial state
+    video_end = 100
     scenario_name = '<scenario_name>'
     # autoscale plot limits; plot_x1,plot_x2, plot_y1, plot_y2 only works if plot_auto is False
     plot_auto = True
-    center_ego_vehicle = True  # video is centered at ego vehicle
+
     # axis limits of plot
     plot_x1 = 450
     plot_x2 = 550
@@ -35,12 +36,10 @@ class SumoCommonRoadConfig():
     # ego vehicle
     ego_veh_width = 2.0
     ego_veh_length = 5.0
-
-    # other vehicles max. size
-    vehicle_length_max = 5.3
-    vehicle_width_max = 2.0
-    vehicle_length_min = 4.5
-    vehicle_width_min = 1.6
+    n_ego_vehicles: int = 0
+    ego_ids: List[int] = []
+    ego_start_time: int = 10
+    departure_time_ego = 3
 
     #ego vehicle sync parameters
     lanelet_check_time_window = int(2/dt)  # Time window to detect the lanelet change in seconds
@@ -48,6 +47,74 @@ class SumoCommonRoadConfig():
     consistency_window = 4  # Variable can be used  to force the consistency to certain number of steps
     lane_change_sync = False  # Used to limit the sync mechanism only to movexy
     lane_change_tol = 0.00  # tolerance for detecting start of lane change
+
+    # sumo traffic generation
+    fringe_factor: int = 1000000000
+    veh_per_second = 50
+    departure_interval_vehicles = Interval(0, 30)
+    n_vehicles_max: int = 30
+    max_veh_per_km: int = 70
+
+    # other vehicles size bound (values are sampled from normal distribution within bounds)
+    vehicle_length_left_bound = 0.4
+    vehicle_width_left_bound = 0.2
+
+    # probability distribution of different vehicle classes. Do not need to sum up to 1.
+    veh_distribution = {
+        'passenger': 4,
+        'truck': 1,
+        'bus': 0.5,
+        'bicycle': 1,
+        'pedestrian': 0
+    }
+
+    # vehicle attributes
+    veh_params = {
+        # maximum length
+        'length': {
+            'passenger': 4.7,
+            'truck': 7.5,
+            'bus': 12.4,
+            'bicycle': 2.,
+            'pedestrian': 0.415
+        },
+        # maximum width
+        'width': {
+            'passenger': 2.,
+            'truck': 2.6,
+            'bus': 2.7,
+            'bicycle': 0.68,
+            'pedestrian': 0.678
+        },
+        'minGap': {
+            'passenger': 2.5,
+            'truck': 2.5,
+            'bus': 2.5,
+            'bicycle': 1.,  # default 0.5
+            'pedestrian': 0.25
+        },
+        'accel': {
+            'passenger': Interval(2, 2.9),  # default 2.9 m/s²
+            'truck': Interval(1, 1.5),  # default 1.3
+            'bus': Interval(1, 1.4),  # default 1.2
+            'bicycle': Interval(1, 1.4),  # default 1.2
+            'pedestrian': Interval(1.3, 1.7),  # default 1.5
+        },
+        'decel': {
+            'passenger': Interval(4, 6.5),  # default 7.5 m/s²
+            'truck': Interval(3, 4.5),  # default 4
+            'bus': Interval(3, 4.5),  # default 4
+            'bicycle': Interval(2.5, 3.5),  # default 3
+            'pedestrian': Interval(1.5, 2.5),  # default 2
+        },
+        'maxSpeed': {
+            'passenger': 180 / 3.6,  # default 180/3.6 m/s
+            'truck': 130 / 3.6,  # default 130/3.6
+            'bus': 85 / 3.6,  # default 85/3.6
+            'bicycle': 20 / 3.6,  # default 85/3.6
+            'pedestrian': 5.4 / 3.6,  # default 5.4/3.6
+        }
+    }
 
     # vehicle behavior
     """
@@ -62,14 +129,9 @@ class SumoCommonRoadConfig():
     'speedDev': [0-1] deviation of the speedFactor. sumo_default 0.1
     'speedFactor': [0-1] The vehicles expected multiplicator for lane speed limits. sumo_default 1.0
     """
-    add_driving_params = True
-    driving_params = {'minGap': Interval(2, 2),
-                      'accel': Interval(2, 2.5),
-                      'decel': Interval(4, 5.5),
-                      'maxSpeed': Interval(55.55, 55.55),
-                      'lcStrategic': Interval(20, 200),
-                      'lcSpeedGain': Interval(5, 30),
-                      'lcCooperative': Interval(1, 1),
-                      'sigma': Interval(0.5, 0.7),
-                      'speedDev': Interval(0.4, 0.8),
-                      'speedFactor': Interval(0.8, 1.0)}
+    driving_params = {'lcStrategic': Interval(10, 100),
+                      'lcSpeedGain': Interval(3, 20),
+                      'lcCooperative': Interval(1, 3),
+                      'sigma': Interval(0.5, 0.65),
+                      'speedDev': Interval(0.1, 0.2),
+                      'speedFactor': Interval(0.9, 1.1)}

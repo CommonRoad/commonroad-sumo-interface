@@ -95,6 +95,7 @@ class Lane:
         self._adjacent_opposite = None  # added by Lisa
         self._params = {}
         self._allowed = get_allowed(allow, disallow)
+        self._disallowed = disallow
         edge.addLane(self)
 
     def getSpeed(self):
@@ -216,3 +217,6 @@ class Lane:
 
     def getAllowed(self): # added by Lea
         return self._allowed
+
+    def getDisallowed(self):  # added by Chu
+        return self._disallowed

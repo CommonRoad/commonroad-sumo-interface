@@ -25,11 +25,13 @@ import subprocess
 import os
 import numpy as np
 import networkx as nx
+from sumo_config.default import SumoCommonRoadConfig
 
 
 class CR2SumoMapConverter:
     """Converts CommonRoad map to sumo map .net.xml"""
-    def __init__(self, lanelet_network:LaneletNetwork, max_node_distance=15.0, overwrite_speed_limit:float=None):
+    def __init__(self, lanelet_network:LaneletNetwork, max_node_distance=15.0, overwrite_speed_limit:float=None,
+                 conf:SumoCommonRoadConfig=SumoCommonRoadConfig):
         """
 
         :param scenario: CommonRoad scenario to be converted
@@ -39,6 +41,7 @@ class CR2SumoMapConverter:
         self.lanelet_network = None
         self.max_node_distance = max_node_distance
         self.lanelet_network = lanelet_network
+        self.conf = conf
 
         self.nodes = {}  # all the nodes of the map, key is the node ID
         self.edges = {}  # all the edges of the map, key is the edge ID
@@ -50,11 +53,13 @@ class CR2SumoMapConverter:
         self.edge_priority = 1
         self.edge_function = 'normal'
         self.overwrite_speed_limit = overwrite_speed_limit
+        self.max_vehicle_width = max(self.conf.veh_params['width'].values())
 
     @classmethod
-    def from_file(cls, file_path_cr, max_node_distance:float=15.0, overwrite_speed_limit:float=None):
+    def from_file(cls, file_path_cr, max_node_distance:float=15.0, overwrite_speed_limit:float=None,
+                  conf: SumoCommonRoadConfig = SumoCommonRoadConfig):
         scenario, _ = CommonRoadFileReader(file_path_cr).open()
-        return cls(scenario.lanelet_network,max_node_distance, overwrite_speed_limit)
+        return cls(scenario.lanelet_network,max_node_distance, overwrite_speed_limit, conf)
 
     def _create_shapes(self):
         """
@@ -210,7 +215,14 @@ class CR2SumoMapConverter:
             # creation of an additional lane if there is a left adjacent lanelet
             for lanelet_id in ordered_lanelet_ids:
                 shape = self.points_dict.get(lanelet_id)
-                Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=None, shape=shape)
+                max_curvature = self._compute_max_curvature_from_polyline(shape)
+                if lanelet_width <= self.max_vehicle_width:
+                    raise ValueError(
+                        "The lanelet width {} meters on lanelet {} is smaller than the allowed maximum vehicle width {} meters!".format(
+                            lanelet_width, lanelet_id, self.max_vehicle_width))
+                disallow = self._filter_disallowed_vehicle_classes(max_curvature, lanelet_width, lanelet_id)
+
+                Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=disallow, shape=shape)
 
             self.lanes_dict.update({edge_id: ordered_lanelet_ids})
 
@@ -229,7 +241,64 @@ class CR2SumoMapConverter:
         total_lanes_length = self._calculate_total_lanes_length()
         speeds_list = self._get_speeds_list()
 
-        return self.points_dict, total_lanes_length, number_of_junctions, speeds_list
+        # return self.points_dict, total_lanes_length, number_of_junctions, speeds_list
+        return total_lanes_length
+
+    def _filter_disallowed_vehicle_classes(self, max_curvature:float, lanelet_width, lanelet_id) -> str:
+        """
+        Filter out the vehicle classes which should be disallowed on a specific lanelet due to large curvature.
+        :param max_curvature: maximum curvature of the lanelet
+        :param lanelet_width: width of the lanelet
+        :param lanelet_id:
+        :return: string of disallowed classes
+        """
+        if max_curvature > 0.001:  # not straight lanelet
+            radius = 1 / max_curvature
+            max_vehicle_length = 2 * np.sqrt(
+                ((radius + lanelet_width / 2) ** 2) - ((radius + self.max_vehicle_width / 2) ** 2))
+
+            # select the disallowed vehicle classes
+            disallow = None
+            for veh_class, veh_length in self.conf.veh_params['length'].items():
+                # only disallow vehicles longer than car (class passenger)
+                if veh_length > max_vehicle_length and veh_length > self.conf.veh_params['length']['passenger']:
+                    if disallow is not None:
+                        disallow = veh_class + ' ' + disallow
+                    else:
+                        disallow = veh_class
+                    # print("{} disallowed on lanelet {}, allowed max_vehicle_length={}".format(veh_class, lanelet_id,
+                    #                                                                           max_vehicle_length))
+        else:
+            disallow = None
+
+        return disallow
+
+    def _compute_max_curvature_from_polyline(self, polyline: np.ndarray) -> float:
+        """
+        Computes the curvature of a given polyline
+        :param polyline: The polyline for the curvature computation
+        :return: The pseudo maximum curvature of the polyline
+        """
+        assert isinstance(polyline, np.ndarray) and polyline.ndim == 2 and len(
+            polyline[:, 0]) >= 2, 'Polyline malformed for curvature computation p={}'.format(polyline)
+        x_d = np.gradient(polyline[:, 0])
+        x_dd = np.gradient(x_d)
+        y_d = np.gradient(polyline[:, 1])
+        y_dd = np.gradient(y_d)
+
+        # compute curvature
+        curvature = (x_d * y_dd - x_dd * y_d) / ((x_d ** 2 + y_d ** 2) ** (3. / 2.))
+
+        # compute maximum curvature
+        abs_curvature = [abs(ele) for ele in curvature]  # absolute value
+        max_curvature = max(abs_curvature)
+
+        # compute pseudo maximum -- mean of the two largest curvatures --> relax the constraint
+        abs_curvature.remove(max_curvature)
+        second_max_curvature = max(abs_curvature)
+        max_curvature = (max_curvature + second_max_curvature) / 2
+
+        return max_curvature
 
     @staticmethod
     def _calculate_lanelet_width_from_cr(lanelet):
@@ -684,12 +753,15 @@ class CR2SumoMapConverter:
                     width = str(lane.getWidth())
                     shape = lane.getShape()
                     shapeString = self._getShapeString(shape)
+                    disallow = Lane.getDisallowed(lane)
                     lane = ET.SubElement(edge_et, 'lane')
                     lane.set('index', laneID)
                     lane.set('speed', speed)
                     lane.set('length', length)
                     lane.set('shape', shapeString)
                     lane.set('width', width)
+                    if disallow is not None:
+                        lane.set('disallow', disallow)
             output_str = ET.tostring(edges)
             reparsed = minidom.parseString(output_str)
             output_file.write(reparsed.toprettyxml(indent="\t"))

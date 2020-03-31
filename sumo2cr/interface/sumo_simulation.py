@@ -63,6 +63,7 @@ class SumoSimulation:
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(sumo_config.default.ID_DICT)
         self.obstacle_shapes: Dict[int,Rectangle] = {}
+        self.obstacle_types: Dict[int,str] = {}
         self.scenarios = ScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = SumoCommonRoadConfig
@@ -126,7 +127,8 @@ class SumoSimulation:
             warnings.warn('Continuous lane change currently not implemented')
             traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
         else:
-            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
+            # traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
 
         # simulate until ego_time_start
         self.__presimulation_silent(self.conf.presimulation_steps)
@@ -329,20 +331,26 @@ class SumoSimulation:
                         self._add_ego_vehicle(
                             EgoVehicle(cr_id, state, self.conf.delta_steps, self.conf.ego_veh_width, self.conf.ego_veh_length))
                     elif not self._silent:
-                        # new obstacle vehicle, sample dimensions from bounds
+                        # new obstacle vehicle
                         cr_id = self._create_cr_id('obstacleVehicle', veh_id)
-                        rand_l = np.mean([self.conf.vehicle_length_min, self.conf.vehicle_length_max]) + np.random.randn(1)[0] * 0.5
-                        rand_l = min(self.conf.vehicle_length_max, rand_l)
-                        rand_l = max(self.conf.vehicle_length_min, rand_l)
-                        rand_w = np.mean([self.conf.vehicle_width_max, self.conf.vehicle_width_min]) + np.random.randn(1)[0] * 0.1
-                        rand_w = min(self.conf.vehicle_width_max, rand_w)
-                        rand_w = max(self.conf.vehicle_width_min, rand_w)
+                        # read vehicle classes in sumo
+                        vehicle_class = self.vehicledomain.getVehicleClass(str(veh_id))
+                        self.obstacle_types[cr_id] = vehicle_class
+                        # sample dimensions from bounds
+                        vehicle_length_max = self.conf.veh_params['length'][vehicle_class]
+                        vehicle_width_max = self.conf.veh_params['width'][vehicle_class]
+                        rand_l = vehicle_length_max - self.conf.vehicle_length_left_bound + np.random.randn(1)[0] * 0.5
+                        rand_l = min(vehicle_length_max, rand_l)
+                        rand_l = max(vehicle_length_max - 2 * self.conf.vehicle_length_left_bound, rand_l)
+                        rand_w = vehicle_width_max - self.conf.vehicle_width_left_bound + np.random.randn(1)[0] * 0.1
+                        rand_w = min(vehicle_width_max, rand_w)
+                        rand_w = max(vehicle_width_max - 2 * self.conf.vehicle_width_left_bound, rand_w)
+                        # set the sampled dimensions into traci
+                        self.vehicledomain.setLength(str(veh_id), rand_l)
+                        self.vehicledomain.setWidth(str(veh_id), rand_w)
 
                         self.obstacle_shapes[cr_id] = Rectangle(rand_l, rand_w)
                         self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
-                        # TODO: read vehicle types
-                        # veh_type = self.vehicledomain.getTypeID(str(veh_id))
-                        # print(veh_type)
                 elif veh_id in self.ids_sumo2cr['obstacleVehicle']:
                     # get obstacle vehicle state
                     self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
@@ -429,14 +437,21 @@ class SumoSimulation:
             state_list = []
             # coordinate transformation for all positions from sumo format to commonroad format
             for time_step, state in time_dict.items():
-                state.position[0] = state.position[0] - (0.5 * self.conf.vehicle_length_max) * math.cos(
+                state.position[0] = state.position[0] - (0.5 * self.obstacle_shapes[veh_id].length) * math.cos(
                     state.orientation)
-                state.position[1] = state.position[1] - (0.5 * self.conf.vehicle_length_max) * math.sin(
+                state.position[1] = state.position[1] - (0.5 * self.obstacle_shapes[veh_id].length) * math.sin(
                     state.orientation)
                 state_list.append(state)
 
             # print('veh_id', veh_id, 'ORIG',[state.time_step for state in state_list])
             obstacle_shape = self.obstacle_shapes[veh_id]
+            type_mapping = {'DEFAULT_VEHTYPE': ObstacleType.CAR,
+                            'passenger':ObstacleType.CAR,
+                            'truck':ObstacleType.TRUCK,
+                            'bus':ObstacleType.BUS,
+                            'bicycle':ObstacleType.BICYCLE,
+                            'pedestrian':ObstacleType.PEDESTRIAN,}
+            obstacle_type = type_mapping[self.obstacle_types[veh_id]]
             initial_state = state_list[0]
 
             assert self.conf.video_start != self.conf.video_end, \
@@ -446,9 +461,8 @@ class SumoSimulation:
                 obstacle_trajectory = Trajectory(state_list[1].time_step, state_list[1:])
                 obstacle_prediction = TrajectoryPrediction(obstacle_trajectory, obstacle_shape)
                 dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
-                                                   obstacle_type=ObstacleType.CAR,
-                                                   # TODO: adapt the obstacle_type
-                                                   # add self.vehicledomain.getTypeID(veh_id) in self._fetch_sumo_vehicles
+                                                   #obstacle_type=ObstacleType.CAR,
+                                                   obstacle_type=obstacle_type,
                                                    initial_state=initial_state,
                                                    obstacle_shape=obstacle_shape,
                                                    prediction=obstacle_prediction)  # add a trajectory element
