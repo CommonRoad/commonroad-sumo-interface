@@ -90,8 +90,6 @@ class CR2SumoMapConverter:
             successors = lanelet.successor
 
             self.connections.update({edge_id: successors})
-            # shape of the current lanelet
-            center_vertices = lanelet.center_vertices
             # prevent the creation of  multiple edges instead of edges with multiple lanes
             if edge_id in self.explored_lanelets:
                 continue
