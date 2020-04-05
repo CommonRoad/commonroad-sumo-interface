@@ -42,6 +42,35 @@ display_usage()
     echo "sudo bash $0 --version <image_version>"
 } 
 
+indent() {
+  local indentSize=2
+  local indent=1
+  if [ -n "$1" ]; then indent=$1; fi
+  pr -to $(($indent * $indentSize))
+}
+
+RED="\033[1;31m"
+GREEN="\033[1;32m"
+CYAN="\033[1;36m"
+NOCOLOR="\033[0m"
+
+step(){
+    local step_msg="$1"
+    if [ ! -z "$step_msg" ]; then
+        echo -e "${CYAN}${step_msg}${NOCOLOR}"
+    fi
+}
+
+fail() {
+    local error_msg="$1"
+    if [ -z "$error_msg" ]; then
+        error_msg="Unknown error occured"
+    fi
+
+    echo -e "${RED}${error_msg}${NOCOLOR}" >&2 
+    exit 1
+}
+
 successfully_parsed=true
 
 # Checking for privilege
@@ -75,7 +104,7 @@ fi
 
 if ! $successfully_parsed; then
     display_usage
-    exit 1
+    fail "Parsing error"
 fi
 
 echo "Sumo version to be used: $DESIRED_IMAGE_TAG"
@@ -87,24 +116,25 @@ echo "Sumo version to be used: $DESIRED_IMAGE_TAG"
 # Check SUMO_HOME
 . ~/.profile # Load the environment
 SUMO_BASE=$PWD/sumo
-echo "Checking already installed SUMO"
+step "Checking already installed SUMO"
 if [ -d "$SUMO_BASE" ]; then
-    echo "Already installed SUMO has been found under $SUMO_BASE"
+    echo "Already installed SUMO has been found under $SUMO_BASE" | indent 2
     if [ -d "$SUMO_BASE/$DESIRED_IMAGE_TAG" ]; then
-        echo "SUMO version $DESIRED_IMAGE_TAG already installed"
+        echo "SUMO version $DESIRED_IMAGE_TAG already installed" | indent 2
         while true; do
-        read -p "Do you wish to reinstall it [y/n]? " yn
+        echo "Do you wish to reinstall it [y/n]?" | indent 2
+        read -p "        " yn 
         case $yn in
             [Yy] ) break;;
             [Nn] ) exit;;
-            * ) echo "Please answer [y] or [n].";;
+            * ) echo "Please answer [y] or [n]." | indent 4;; 
         esac
         done
     else
-        echo "SUMO $DESIRED_IMAGE_TAG has not been installed, installing now"
+        echo "SUMO $DESIRED_IMAGE_TAG has not been installed, installing now" | indent 2
     fi    
 else
-    echo "SUMO has not been installed yet, installing now"
+    echo "SUMO has not been installed yet, installing now" | indent 2
 fi
 
 ######################## PREREQUISITES ########################
@@ -124,34 +154,32 @@ update_ubuntu()
 } 
 
 # Check for curl
-echo "Checking Curl"
+step "Checking Curl"
 if [[ $(which curl) ]]; then
-    echo "Curl found"
+    echo "Curl found" | indent 2
 else
-    echo "Installing Curl"
-    update_ubuntu
-    yes | sudo apt install curl
+    echo "Installing Curl" | indent 2
+    update_ubuntu | indent 2
+    yes | sudo apt install curl | indent 2
     if [ $? -eq 0 ]; then
-        echo "Curl installed"
+        echo "Curl installed" | indent 2
     else
-        echo "Could not install Curl" >&2
-        exit 1
+        fail "Could not install Curl"
     fi
 fi
 
 # Check for docker
-echo "Checking Docker"
+step "Checking Docker"
 if [[ $(which docker) ]]; then
-    echo "Docker found"
+    echo "Docker found" | indent 2
 else
-    echo "Installing Docker"
-    update_ubuntu
-    yes | sudo curl -sSL https://get.docker.com/ | sh  
+    echo "Installing Docker" | indent 2
+    update_ubuntu | indent 2
+    yes | sudo curl -sSL https://get.docker.com/ | sh  | indent 2
     if [ $? -eq 0 ]; then
-        echo "Docker installed"
+        echo "Docker installed" | indent 2
     else
-        echo "Could not install Docker" >&2
-        exit 1
+        fail "Could not install Docker"
     fi
 fi
 
@@ -168,101 +196,98 @@ DOCKER_CONTAINER_NAME=$DOCKER_VOLUME_NAME
 
 SUMO_PATH=$SUMO_BASE/$DESIRED_IMAGE_TAG
 
-echo "Check Docker container $DOCKER_CONTAINER_NAME"
-if [ "$(sudo docker ps -q -f name=$DOCKER_CONTAINER_NAME)" ]; then
-    echo "Running docker container with the same name found, stopping it"
-    sudo docker stop $DOCKER_CONTAINER_NAME
+step "Check Docker container $DOCKER_CONTAINER_NAME"
+if [ "$(sudo docker ps -q -a -f status=running -f name=$DOCKER_CONTAINER_NAME \
+    && sudo docker ps -q -f status=paused -f name=$DOCKER_CONTAINER_NAME \
+    && sudo docker ps -q -f status=restarting -f name=$DOCKER_CONTAINER_NAME)" ]; then
+    echo "Running docker container with the same name found, stopping it" | indent 2
+    sudo docker stop $DOCKER_CONTAINER_NAME | indent 2
         if [ $? -eq 0 ]; then
-        echo "Docker container $DOCKER_CONTAINER_NAME stopped"
+        echo "Docker container $DOCKER_CONTAINER_NAME stopped" | indent 2
     else
-        echo "Unable to stop the container!" >&2
-        exit 1
+        fail "Unable to stop the container!"
     fi
 else
-    echo "There is no running container name $DOCKER_CONTAINER_NAME"
+    echo "There is no running container name $DOCKER_CONTAINER_NAME" | indent 2
 fi
 
-if [ "$(sudo docker ps -q -f status=exited -f name=$DOCKER_CONTAINER_NAME)" ]; then
-    echo "Stopped docker container with the same name found, removing it"
-    sudo docker rm $DOCKER_CONTAINER_NAME
+if [ "$(sudo docker ps -q -a -f name=$DOCKER_CONTAINER_NAME)" ]; then
+    echo "Stopped docker container with the same name found, removing it" | indent 2
+    sudo docker rm $DOCKER_CONTAINER_NAME | indent 2
 else
-    echo "Docker container has not been built yet"
+    echo "Docker container has not been built yet" | indent 2
 fi
 
 # Create volume for the docker
-echo "Checking Docker volume $DOCKER_VOLUME_NAME"
+step "Checking Docker volume $DOCKER_VOLUME_NAME"
 sudo docker volume inspect ${DOCKER_VOLUME_NAME} > /dev/null 2>&1
 if [ $? -eq 0 ]; then
-    echo "Docker volume $DOCKER_VOLUME_NAME already created, removing it"
-    sudo docker volume rm ${DOCKER_VOLUME_NAME}
+    echo "Docker volume $DOCKER_VOLUME_NAME already created, removing it" | indent 2
+    sudo docker volume rm ${DOCKER_VOLUME_NAME} | indent 2
     if [ $? -eq 0 ]; then
-        echo "Docker volume $DOCKER_VOLUME_NAME removed"
-    else
-        echo "Unable to remove the volume!" >&2
-        exit 1
+        echo "Docker volume $DOCKER_VOLUME_NAME removed" | indent 2
+    else 
+        fail "Unable to remove the volume!"
     fi
 else
-    echo "Docker volume has not been created yet"
+    echo "Docker volume has not been created yet" | indent 2
 fi
 
-echo "Creating Docker volume $DOCKER_VOLUME_NAME"
-sudo docker volume create --name $DOCKER_VOLUME_NAME --opt type=none --opt device=$SUMO_PATH --opt o=bind
+step "Creating Docker volume $DOCKER_VOLUME_NAME"
+sudo docker volume create --name $DOCKER_VOLUME_NAME --opt type=none --opt device=$SUMO_PATH --opt o=bind | indent 2
 if [ $? -eq 0 ]; then
-    echo "Docker volume $DOCKER_VOLUME_NAME created"
+    echo "Docker volume $DOCKER_VOLUME_NAME created" | indent 2
 else
-    echo "Could not create Docker volume $DOCKER_VOLUME_NAME" >&2
-    exit 1
+    fail "Could not create Docker volume $DOCKER_VOLUME_NAME"
 fi
 
 # Build the docker image, this step may be replaced by building from dockerhub in the future
-echo "Checking Docker image $DOCKER_IMAGE_NAME"
+step "Checking Docker image $DOCKER_IMAGE_NAME"
 sudo docker image inspect $DOCKER_IMAGE_NAME > /dev/null 2>&1
 if [ $? -eq 0 ]; then
-    echo "Docker image $DOCKER_IMAGE_NAME already built, removing it"
-    sudo docker image rm $DOCKER_IMAGE_NAME
+    echo "Docker image $DOCKER_IMAGE_NAME already built, removing it" | indent 2
+    sudo docker image rm $DOCKER_IMAGE_NAME | indent 2
     if [ $? -eq 0 ]; then
-        echo "Docker image $DOCKER_IMAGE_NAME removed"
+        echo "Docker image $DOCKER_IMAGE_NAME removed" | indent 2
     else
-        echo "Unable to remove the image!" >&2
-        exit 1
+        fail "Unable to remove the image!"
     fi
 else
-    echo "Docker image has not been built yet"
+    echo "Docker image has not been built yet" | indent 2
 fi
 
-echo "Pull Docker image $DOCKER_IMAGE_NAME from DockerHub"
-sudo docker pull $DOCKER_IMAGE_NAME
+step "Pull Docker image $DOCKER_IMAGE_NAME from DockerHub"
+sudo docker pull $DOCKER_IMAGE_NAME | indent 2
 if [ $? -eq 0 ]; then
-    echo "Docker image $DOCKER_IMAGE_NAME pulled"
+    echo "Docker image $DOCKER_IMAGE_NAME pulled" | indent 2
 else
-    echo "Could not pull Docker image $DOCKER_IMAGE_NAME" >&2
-    exit 1
+    fail "Could not pull Docker image $DOCKER_IMAGE_NAME"
 fi
 
 # Build the container from image and expose data from $SUMO_PATH directory to sumo:tag volume
+step "Checking folder $SUMO_PATH"
 if [ -d "$SUMO_PATH" ]; then
-    echo "$SUMO_PATH folder already exists, removing it"
-    sudo chmod 777 $SUMO_PATH
-    rm -r $SUMO_PATH
-    if [ $? -eq 0 ]; then
-        echo "$SUMO_PATH folder removed"
+    echo "$SUMO_PATH folder already exists, removing it" | indent 2
+    sudo chmod 777 $SUMO_PATH | indent 2
+    rm_msg=$(rm -r $SUMO_PATH 2>&1)
+    if [ -z "$rm_msg" ]; then
+        echo "$SUMO_PATH folder removed" | indent 2
     else
-        echo "Could not remove $SUMO_PATH folder" >&2
-        exit 1
+        echo "$rm_msg" | indent 2
+        fail "Could not remove $SUMO_PATH folder"
     fi
 fi
 
-echo "Creating $SUMO_PATH folder"
-mkdir --parents $SUMO_PATH
-echo "$SUMO_PATH folder created"
+step "Creating $SUMO_PATH folder"
+mkdir --parents $SUMO_PATH | indent 2
+echo "$SUMO_PATH folder created" | indent 2
 
-echo "Build the container"
-sudo docker run --name $DOCKER_CONTAINER_NAME -v $DOCKER_VOLUME_NAME:/home/sumo $DOCKER_IMAGE_NAME
+step "Build the container"
+sudo docker run --name $DOCKER_CONTAINER_NAME -v $DOCKER_VOLUME_NAME:/home/sumo $DOCKER_IMAGE_NAME | indent 2
 if [ $? -eq 0 ]; then
-    echo "Docker container $DOCKER_CONTAINER_NAME built"
+    echo "Docker container $DOCKER_CONTAINER_NAME built" | indent 2
 else
-    echo "Could not build Docker container $DOCKER_CONTAINER_NAME" >&2
-    exit 1
+    fail "Could not build Docker container $DOCKER_CONTAINER_NAME"
 fi
 
 ######################## LOCAL SETUP ########################
@@ -270,60 +295,70 @@ fi
 ### Step 3: Local configurations
 
 # Create pathConfig.py
-echo "Creating pathConfig.py from DEFAULT config"
-cp pathConfig_DEFAULT.py pathConfig.py
+step "Creating pathConfig.py from DEFAULT config"
+cp pathConfig_DEFAULT.py pathConfig.py | indent 2
 
 search="SUMO_BINARY = '/home/user/sumo/bin/sumo'"
 replace="SUMO_BINARY = '$SUMO_PATH/bin/sumo'"
 sed -i "s+${search}+${replace}+g" pathConfig.py
 if [ $? -eq 0 ]; then
-    echo "SUMO_BINARY has been set"
+    echo "SUMO_BINARY has been set" | indent 2
 else
-    echo "Could not set SUMO_BINARY in pathConfig.py" >&2
-    exit 1
+    fail "Could not set SUMO_BINARY in pathConfig.py"
 fi
 
 search="SUMO_VERSION = ''"
 replace="SUMO_VERSION = '$DESIRED_IMAGE_TAG'"
 sed -i "s+${search}+${replace}+g" pathConfig.py
 if [ $? -eq 0 ]; then
-    echo "SUMO_VERSION has been set"
+    echo "SUMO_VERSION has been set" | indent 2
 else
-    echo "Could not set SUMO_VERSION in pathConfig.py" >&2
-    exit 1
+    fail "Could not set SUMO_VERSION in pathConfig.py"
 fi
-echo "Config pathConfig.py created"
+echo "Config pathConfig.py created" | indent 2
 
 remove_environment_variable()
 {
     local variable_to_remove="$1"
     if [ -z $variable_to_remove ]; then
-        echo "Environment variable name not defined, can't remove"
-        exit 1
+        fail "Environment variable name not defined, can't remove"
     fi
 
-    echo "Checking $variable_to_remove environment variable"
+    step "Checking $variable_to_remove environment variable"
     if [ "$(echo ${!variable_to_remove})" ]; then
-        echo "Already defined $variable_to_remove has been found: ${!variable_to_remove}, removing it"
+        echo "Already defined $variable_to_remove has been found: ${!variable_to_remove}, removing it" | indent 2
         
         environment_files=( /etc/environment ~/.bashrc ~/.profile )
         for environment_file in "${environment_files[@]}"; do 
-            echo "Checking $environment_file"
+            echo "Checking $environment_file" | indent 2
             if [[ "$(grep $variable_to_remove $environment_file)" ]]; then
-                echo "$variable_to_remove definition found in $environment_file, removing it"
+                echo "$variable_to_remove definition found in $environment_file, removing it" | indent 4
                 sudo sed -i "/^.*$variable_to_remove/d" $environment_file
                 if [[ "$(grep $variable_to_remove $environment_file)" ]]; then
-                    echo "Could not remove $variable_to_remove definition from $environment_file" >&2
-                    exit 1
+                    fail "Could not remove $variable_to_remove definition from $environment_file"
                 else
-                    echo "$variable_to_remove defintion has been removed form $environment_file"
+                    echo "$variable_to_remove defintion has been removed from $environment_file" | indent 4
                 fi
             else
-                echo "File $environment_file does not define $variable_to_remove"
+                echo "File $environment_file does not define $variable_to_remove" | indent 4
             fi
         done
     else
-        echo "$variable_to_remove has not been defined yet"
+        echo "$variable_to_remove has not been defined yet" | indent 2
+    fi
+}
+
+check_environment_variable()
+{
+    local variable_to_check="$1"
+    if [ -z $variable_to_check ]; then
+        fail "Environment variable name not defined, can't check" 
+    fi
+
+    if [[ "$(grep $variable_to_check ~/.profile)" ]]; then
+        echo "$variable_to_check defined for the shells in ~/.profile as ${!variable_to_check}"
+    else
+        fail "Could not define $variable_to_check environment variable for the shells in ~/.profile"
     fi
 }
 
@@ -332,33 +367,20 @@ remove_environment_variable "SUMO_HOME"
 remove_environment_variable "SUMO_BASE"
 
 # Add SUMO_HOME and SUMO_BASE to environment variables
-echo "Adding SUMO_HOME to enviroment variables"
+step "Adding SUMO_HOME to enviroment variables"
 echo "export SUMO_HOME=$SUMO_PATH" >> ~/.profile
 
-echo "Adding SUMO_BASE to enviroment variables"
+check_environment_variable "SUMO_HOME" | indent 2
+
+step "Adding SUMO_BASE to enviroment variables"
 echo "export SUMO_BASE=$SUMO_BASE" >> ~/.profile
+
+check_environment_variable "SUMO_BASE" | indent 2
 
 # Refreshing the environment
 export SUMO_HOME=$SUMO_PATH
 export SUMO_BASE=$SUMO_BASE
 
-check_environment_variable()
-{
-    local variable_to_check="$1"
-    if [ -z $variable_to_check ]; then
-        echo "Environment variable name not defined, can't check"
-        exit 1
-    fi
-
-    if [[ "$(grep $variable_to_check ~/.profile)" ]]; then
-        echo "$variable_to_check defined for the shells in ~/.profile as ${!variable_to_check}"
-    else
-        echo "Could not define $variable_to_check environment variable for the shells in ~/.profile" >&2
-        exit 1
-    fi
-}
-
-check_environment_variable "SUMO_HOME"
-check_environment_variable "SUMO_BASE"
+echo -e "${GREEN}SUMO version $DESIRED_IMAGE_TAG installed correctly!"
 
 exit 0
