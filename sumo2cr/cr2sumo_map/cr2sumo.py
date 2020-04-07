@@ -30,16 +30,13 @@ from sumo_config.default import SumoCommonRoadConfig
 
 class CR2SumoMapConverter:
     """Converts CommonRoad map to sumo map .net.xml"""
-    def __init__(self, lanelet_network:LaneletNetwork, max_node_distance=15.0, overwrite_speed_limit:float=None,
-                 conf:SumoCommonRoadConfig=SumoCommonRoadConfig):
+    def __init__(self, lanelet_network:LaneletNetwork, conf:SumoCommonRoadConfig=SumoCommonRoadConfig):
         """
 
         :param scenario: CommonRoad scenario to be converted
-        :param max_node_distance:
-        :param overwrite_speed_limit: if not None: overwrites all speedlimits with given value
+        :param conf: configuration file for additional map conversion parameters
         """
         self.lanelet_network = None
-        self.max_node_distance = max_node_distance
         self.lanelet_network = lanelet_network
         self.conf = conf
 
@@ -52,14 +49,12 @@ class CR2SumoMapConverter:
         # globals because used more than one time
         self.edge_priority = 1
         self.edge_function = 'normal'
-        self.overwrite_speed_limit = overwrite_speed_limit
         self.max_vehicle_width = max(self.conf.veh_params['width'].values())
 
     @classmethod
-    def from_file(cls, file_path_cr, max_node_distance:float=15.0, overwrite_speed_limit:float=None,
-                  conf: SumoCommonRoadConfig = SumoCommonRoadConfig):
+    def from_file(cls, file_path_cr, conf: SumoCommonRoadConfig = SumoCommonRoadConfig):
         scenario, _ = CommonRoadFileReader(file_path_cr).open()
-        return cls(scenario.lanelet_network,max_node_distance, overwrite_speed_limit, conf)
+        return cls(scenario.lanelet_network, conf)
 
     def _create_shapes(self):
         """
@@ -74,8 +69,7 @@ class CR2SumoMapConverter:
         Convert a CommonRoad net into a SUMO net
         sumo_net contains the converted net
         points_dict contains the shape of the edges
-        total_lanes_length contain the total length of the lanes in the net, useful for the traffic generation
-        :return: sumo_net, points_dict, total_lanes_length
+        :return: sumo_net, points_dict
         """
         node_id = 0  # running node_id, will be increased for every new node
         #The shape are needed from the beginning
@@ -189,8 +183,8 @@ class CR2SumoMapConverter:
             edge = Edge(id=edge_id, fromN=nodeA, toN=nodeB, prio=self.edge_priority, function=self.edge_function,
                         name=edge_id)
             self.edges.update({str(edge_id): edge})
-            if self.overwrite_speed_limit is not None:
-                speed_limit = self.overwrite_speed_limit
+            if self.conf.overwrite_speed_limit is not None:
+                speed_limit = self.conf.overwrite_speed_limit
             else:
                 speed_limit = lanelet.speed_limit
                 if (speed_limit == float('inf')):
@@ -227,8 +221,8 @@ class CR2SumoMapConverter:
             self.lanes_dict.update({edge_id: ordered_lanelet_ids})
 
         # simplification steps
-        # self._merge_junctions(self.max_node_distance)
-        self._merge_junction_clustering(self.max_node_distance)
+        # self._merge_junctions(self.conf.max_node_distance)
+        self._merge_junction_clustering(self.conf.max_node_distance)
         self._filter_edges()
         # self._simplify_connections_new()
         self._create_lane_based_connections()
@@ -238,11 +232,9 @@ class CR2SumoMapConverter:
 
         # getting the parameters that will be returned
         number_of_junctions = self._calculate_number_junctions()
-        total_lanes_length = self._calculate_total_lanes_length()
         speeds_list = self._get_speeds_list()
 
         # return self.points_dict, total_lanes_length, number_of_junctions, speeds_list
-        return total_lanes_length
 
     def _filter_disallowed_vehicle_classes(self, max_curvature:float, lanelet_width, lanelet_id) -> str:
         """
@@ -260,8 +252,8 @@ class CR2SumoMapConverter:
             # select the disallowed vehicle classes
             disallow = None
             for veh_class, veh_length in self.conf.veh_params['length'].items():
-                # only disallow vehicles longer than car (class passenger)
-                if veh_length > max_vehicle_length and veh_length > self.conf.veh_params['length']['passenger']:
+                # vehicles not longer than truck are all allowed despite the large curvature
+                if veh_length > max_vehicle_length and veh_length > self.conf.veh_params['length']['truck']:
                     if disallow is not None:
                         disallow = veh_class + ' ' + disallow
                     else:
@@ -312,17 +304,17 @@ class CR2SumoMapConverter:
         average_width = np.average(distance_array)
         return average_width
 
-    def _calculate_total_lanes_length(self):
-        """
-        Calculate the total lanes length of the map
-        :return: total_lanes_length
-        """
-        total_lanes_length = 0
-        for edge in self.new_edges.values():
-            for lane in edge.getLanes():
-                total_lanes_length += lane.getLength()
-
-        return total_lanes_length
+    # def _calculate_total_lanes_length(self):
+    #     """
+    #     Calculate the total lanes length of the map
+    #     :return: total_lanes_length
+    #     """
+    #     total_lanes_length = 0
+    #     for edge in self.edges.values():
+    #         for lane in edge.getLanes():
+    #             total_lanes_length += lane.getLength()
+    #
+    #     return total_lanes_length
 
     def _get_speeds_list(self):
         """

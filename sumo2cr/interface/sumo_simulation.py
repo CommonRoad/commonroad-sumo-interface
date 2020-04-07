@@ -94,9 +94,9 @@ class SumoSimulation:
 
         if self.conf.with_sumo_gui:
             warnings.warn('Continuous lane change currently not implemented.')
-            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
         else:
-            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
 
         # simulate until ego_time_start
         self.__presimulation_silent(self.conf.presimulation_steps)
@@ -125,7 +125,7 @@ class SumoSimulation:
 
         if self.conf.with_sumo_gui:
             warnings.warn('Continuous lane change currently not implemented')
-            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
         else:
             traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
             # traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
