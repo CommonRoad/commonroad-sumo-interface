@@ -14,7 +14,7 @@ from commonroad.scenario.trajectory import State
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
-from scenarios.Cornaredo.sumo_config import SumoCommonRoadConfig as conf  # adpat to corresponding configuration file
+from scenarios.Madrid.sumo_config import SumoConf as conf  # adpat to corresponding configuration file
 
 
 __author__ = "Moritz Klischat, Chuxuan Li"
@@ -23,24 +23,14 @@ __credits__ = ["ZIM Projekt ZF4086007BZ8"]
 __date__ = "2020-03-28"
 
 
-scenario_name = 'Madrid'
+conf.scenario_name = 'Madrid'
 scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
 
-cr_file = os.path.join(scenario_folder, scenario_name, scenario_name + '.xml')  # path to cr_map_file
-net_file = os.path.join(scenario_folder, scenario_name, scenario_name + '.net.xml') # path to sumo_net_file
+cr_file = os.path.join(scenario_folder, conf.scenario_name, conf.scenario_name + '.xml')  # path to cr_map_file
+net_file = os.path.join(scenario_folder, conf.scenario_name, conf.scenario_name + '.net.xml') # path to write sumo_net_file
 
-
-# convert commonroad xml to sumo net file
-max_node_distance:int = 15
-overwrite_speed_limit = 120  # [m/s]
-total_lanes_length, _ = ScenarioWrapper.init_from_cr_file(cr_file, net_file, max_node_distance, overwrite_speed_limit, conf)
-
-
-# generate commonroad map + add file + rou file + cfg file
-ScenarioWrapper.init_from_net_file(net_file, conf.dt, conf.n_vehicles_max, conf.max_veh_per_km, conf.n_ego_vehicles,
-                                   conf.ego_ids, conf.ego_start_time, conf.departure_time_ego, conf.departure_interval_vehicles,
-                                   conf.veh_per_second, scenario_folder, conf.fringe_factor, conf.veh_distribution,
-                                   conf.veh_params, conf.driving_params, total_lanes_length, cr_file)
+# convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
+ScenarioWrapper.init_from_cr_file(cr_file, scenario_folder, conf)
 
 
 # start sumo simulation with ego vehicles
@@ -53,11 +43,11 @@ for t in range(conf.simulation_steps):
     ego_vehicles = sumo_sim.ego_vehicles
     commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step)
 
-    # plan trajectories for all ego vehicles
-    for id, ego_vehicle in ego_vehicles.items():
-        current_state = ego_vehicle.current_state
-        ego_trajectory = # plug in a trajectory planner here
-        ego_vehicle.set_planned_trajectory(ego_trajectory)
+    # # plan trajectories for all ego vehicles
+    # for id, ego_vehicle in ego_vehicles.items():
+    #     current_state = ego_vehicle.current_state
+    #     ego_trajectory = # plug in a trajectory planner here
+    #     ego_vehicle.set_planned_trajectory(ego_trajectory)
 
     sumo_sim.simulate_step()
 

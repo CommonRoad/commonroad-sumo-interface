@@ -2,13 +2,14 @@
 Converts net.xml to Commonroad xml files and creates rou files for simulation.
 """
 
+import os
 import matplotlib.pyplot as plt
 from typing import List
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from commonroad.common.util import Interval
 from commonroad.scenario.trajectory import State
-import os
+from scenarios.a9.scenario_config import Conf as conf
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -24,25 +25,15 @@ net_file = os.path.join(scenario_folder, 'a9/a9.net.xml')
 sumo_cfg_file = os.path.join(scenario_folder, 'a9/a9.sumo.cfg')
 
 # parameters
-dt = 0.1
 convert_map = True
-n_vehicles_max:int = 30
-max_veh_per_km:int = 50
-n_ego_vehicles:int = 1
-ego_ids:List[int] = []
-initial_states:List[State] = []
-ego_start_time:int=10
-departure_time_ego = 3
-departure_interval_vehicles = Interval(0,20)
-veh_per_second = 50
-fringe_factor = 1000000000
+cr_map_path = None  # if no cr map file is specified, a cr map will be automatically converted by opendrive
 
 if convert_map:
     # generate commonroad map + add file + rou file + cfg file
-    scenario = ScenarioWrapper.init_from_net_file(net_file, dt, n_vehicles_max, max_veh_per_km, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles, veh_per_second, scenario_folder, fringe_factor)
+    scenario = ScenarioWrapper.init_from_net_file(net_file, scenario_folder, cr_map_path, conf)
 else:
     # generate rou file
-    scenario = ScenarioWrapper.recreate_route_file(sumo_cfg_file, dt, n_vehicles_max, max_veh_per_km, n_ego_vehicles, ego_ids, ego_start_time, departure_time_ego, departure_interval_vehicles,veh_per_second)
+    scenario = ScenarioWrapper.recreate_route_file(sumo_cfg_file, conf)
 
 plt.figure(figsize=(25, 25))
 draw_object(scenario.lanelet_network)
