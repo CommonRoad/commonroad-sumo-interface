@@ -33,13 +33,20 @@ class SumoCommonRoadConfig():
     window_width = 150
     window_height = 200
 
+    # Map conversion from CR to Sumo
+    # Maximum distance within which the Sumo nodes are combined
+    max_node_distance = 20
+
+    # adjust speed limits
+    overwrite_speed_limit = 120  # [m/s]
+
     # ego vehicle
     ego_veh_width = 2.0
     ego_veh_length = 5.0
-    n_ego_vehicles: int = 0
-    ego_ids: List[int] = []
+    n_ego_vehicles: int = 0  # number of ego vehicles
+    ego_ids: List[int] = []  # if desired ids of ego_vehicle known, specify here
     ego_start_time: int = 10
-    departure_time_ego = 3
+    departure_time_ego = 3 #desired departure time ego vehicle
 
     #ego vehicle sync parameters
     lanelet_check_time_window = int(2/dt)  # Time window to detect the lanelet change in seconds
@@ -49,11 +56,12 @@ class SumoCommonRoadConfig():
     lane_change_tol = 0.00  # tolerance for detecting start of lane change
 
     # sumo traffic generation
-    fringe_factor: int = 1000000000
-    veh_per_second = 50
-    departure_interval_vehicles = Interval(0, 30)
-    n_vehicles_max: int = 30
-    max_veh_per_km: int = 70
+    fringe_factor: int = 1000000000  # probability that vehicles will start at the fringe of the network (edges without
+                                     # predecessor), and end at the fringe of the network (edges without successor).
+    veh_per_second = 50  # number of vehicle departures per second
+    departure_interval_vehicles = Interval(0, 30)  # Interval of departure times for vehicles
+    n_vehicles_max: int = 30  # max. number of vehicles in route file
+    max_veh_per_km: int = 70  # max. number of vehicles per km
 
     # other vehicles size bound (values are sampled from normal distribution within bounds)
     vehicle_length_left_bound = 0.4
