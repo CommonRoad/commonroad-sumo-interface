@@ -9,7 +9,7 @@ __credits__ = ["ZIM Projekt ZF4086007BZ8"]
 __version__ = "1.0.0"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
-__status__ = "Testing"
+__status__ = "Released"
 
 parser = argparse.ArgumentParser(description='Testing a defined map by running SUMO simulation')
 parser.add_argument('scenario', metavar='SCENARIO', type=str, nargs=1, help='the name of the scenario to be tested')

@@ -1,12 +1,11 @@
 import sys, os
 from pathConfig import *
 
-if 'SUMO_BASE' in os.environ:
-    os.environ['SUMO_HOME'] = os.path.join(os.environ['SUMO_BASE'], SUMO_VERSION)
+if 'SUMO_HOME' in os.environ:
     tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
     sys.path.append(tools)
 else:
-    sys.exit("please declare environment variable 'SUMO_BASE'")
+    sys.exit("please declare environment variable 'SUMO_HOME'")
 
 from collections import defaultdict
 import logging
@@ -49,10 +48,6 @@ else:
 logging.basicConfig(stream=sys.stderr, level=logging.CRITICAL)
 
 
-def recreate_docker_volume():
-    os.system("ls")
-
-
 class SumoSimulation:
     """
     Class for interfacing between the SUMO simulation and CommonRoad.
@@ -80,7 +75,7 @@ class SumoSimulation:
         self._lc_inaction = 0  # Flag indicates that SUMO is performing a lane change for the ego
         self.lateral_position_buffer = dict()  # stores lateral position [ego_vehicle_id,float]
 
-    def initialize(self, conf: Type[SumoCommonRoadConfig] = None) -> None:
+    def initialize(self, conf: SumoCommonRoadConfig = None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
 
