@@ -208,10 +208,10 @@ class CR2SumoMapConverter:
             for lanelet_id in ordered_lanelet_ids:
                 shape = self.points_dict.get(lanelet_id)
                 max_curvature = self._compute_max_curvature_from_polyline(shape)
-                if lanelet_width <= self.max_vehicle_width:
-                    raise ValueError(
-                        "The lanelet width {} meters on lanelet {} is smaller than the allowed maximum vehicle width {} meters!".format(
-                            lanelet_width, lanelet_id, self.max_vehicle_width))
+                # if lanelet_width <= self.max_vehicle_width:
+                #     raise ValueError(
+                #         "The lanelet width {} meters on lanelet {} is smaller than the allowed maximum vehicle width {} meters!".format(
+                #             lanelet_width, lanelet_id, self.max_vehicle_width))
                 disallow = self._filter_disallowed_vehicle_classes(max_curvature, lanelet_width, lanelet_id)
 
                 Lane(edge, speed_limit, length, width=lanelet_width, allow=None, disallow=disallow, shape=shape)
@@ -244,14 +244,13 @@ class CR2SumoMapConverter:
         """
         if max_curvature > 0.001:  # not straight lanelet
             radius = 1 / max_curvature
-            max_vehicle_length = 2 * np.sqrt(
-                ((radius + lanelet_width / 2) ** 2) - ((radius + self.max_vehicle_width / 2) ** 2))
+            max_vehicle_length_sq = 4 * ((radius + lanelet_width / 2) ** 2 - (radius + self.max_vehicle_width / 2) ** 2)
 
             # select the disallowed vehicle classes
             disallow = None
             for veh_class, veh_length in self.conf.veh_params['length'].items():
-                # vehicles not longer than truck are all allowed despite the large curvature
-                if veh_length > max_vehicle_length and veh_length > self.conf.veh_params['length']['truck']:
+                # only disallow vehicles longer than car (class passenger)
+                if veh_length ** 2 > max_vehicle_length_sq and veh_length > self.conf.veh_params['length']['passenger']:
                     if disallow is not None:
                         disallow = veh_class + ' ' + disallow
                     else:
