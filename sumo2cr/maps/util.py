@@ -1,6 +1,6 @@
 import os
 import subprocess
-from typing import List
+from typing import List, Type
 from xml.dom import minidom
 from xml.etree import ElementTree as et
 
@@ -162,7 +162,7 @@ def get_total_lane_length_from_netfile(filepath:str) -> float:
     return total_lane_length
 
 
-def generate_rou_file(net_file:str, out_folder:str=None, conf:SumoCommonRoadConfig=SumoCommonRoadConfig) -> str:
+def generate_rou_file(net_file:str, out_folder:str=None, conf:Type[SumoCommonRoadConfig]=SumoCommonRoadConfig) -> str:
     """
     Creates route & trips files using randomTrips generator.
 

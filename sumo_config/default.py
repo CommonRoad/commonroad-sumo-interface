@@ -7,7 +7,7 @@ EGO_ID_START = 'egoVehicle'
 ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
 
 
-class SumoCommonRoadConfig():
+class SumoCommonRoadConfig:
     verbose = False
     # simulation
     dt = 0.1  # length of simulation step of the interface

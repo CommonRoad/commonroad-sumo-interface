@@ -1,6 +1,3 @@
-SUMO2CR = False
-CR2SUMO = True
-
 ego_id_start = 'ego'
 
 id_convention={'lane_ext': 1, 'lane_special': 2, 'obstacle_vehicle': 3, 'ego_vehicle': 4}

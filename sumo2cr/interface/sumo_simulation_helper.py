@@ -1,32 +1,8 @@
-from itertools import compress
 import os
 import xml.etree.ElementTree as et
 
-import numpy as np
 import warnings
-import params
-
-
-def unit_normal(point1, point2):
-    direction = point2 - point1
-    normal = np.array([-direction[1], direction[0]])
-    return normal / np.linalg.norm(normal)
-
-
-def get_net_file(config_file):
-    """
-    :param config_file: SUMO sumo_config file (.sumocfg)
-    :return: net-file specified in the sumo_config file
-    """
-    if not os.path.isfile(config_file):
-        raise FileNotFoundError(config_file)
-    tree = et.parse(config_file)
-    file_directory = os.path.dirname(config_file)
-    # find net-file
-    all_net_files = tree.findall('*/net-file')
-    if len(all_net_files) != 1:
-        raise NetError(len(all_net_files))
-    return os.path.join(file_directory, all_net_files[0].attrib['value'])
+import sumo2cr.interface.params as params
 
 
 def get_route_files(config_file):

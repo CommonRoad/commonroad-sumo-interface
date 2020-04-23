@@ -1,13 +1,13 @@
 import os, sys, warnings
 import matplotlib.pyplot as plt
 from commonroad.visualization.draw_dispatch_cr import draw_object
-from typing import List
+from typing import List, Type
 import pathlib
 import xml.etree.ElementTree as et
 from xml.dom import minidom
 from sumo2cr.interface.util import NetError
 from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, convert_net_to_cr, generate_rou_file, add_params_in_rou_file
-from sumo2cr.cr2sumo_map.cr2sumo import CR2SumoMapConverter
+from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
 from sumo_config.default import SumoCommonRoadConfig
 from pathConfig import DEFAULT_CFG_FILE
 from commonroad.scenario.trajectory import State
@@ -163,7 +163,7 @@ class ScenarioWrapper:
 
     @classmethod
     def init_from_net_file(cls, net_file: str, scenario_folder:str=None, cr_map_path:str=None,
-                           conf:SumoCommonRoadConfig=SumoCommonRoadConfig) -> 'ScenarioWrapper':
+                           conf:Type[SumoCommonRoadConfig]=SumoCommonRoadConfig) -> 'ScenarioWrapper':
         """
         Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.
 
