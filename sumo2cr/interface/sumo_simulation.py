@@ -63,6 +63,7 @@ class SumoSimulation:
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(sumo_config.default.ID_DICT)
         self.obstacle_shapes: Dict[int,Rectangle] = {}
+        self.obstacle_types: Dict[int,str] = {}
         self.scenarios = ScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = SumoCommonRoadConfig
@@ -93,9 +94,9 @@ class SumoSimulation:
 
         if self.conf.with_sumo_gui:
             warnings.warn('Continuous lane change currently not implemented.')
-            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
         else:
-            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
 
         # simulate until ego_time_start
         self.__presimulation_silent(self.conf.presimulation_steps)
@@ -124,9 +125,10 @@ class SumoSimulation:
 
         if self.conf.with_sumo_gui:
             warnings.warn('Continuous lane change currently not implemented')
-            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
         else:
-            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
+            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
+            # traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file, "--step-length", str(self.dt_sumo)])
 
         # simulate until ego_time_start
         self.__presimulation_silent(self.conf.presimulation_steps)
@@ -331,8 +333,23 @@ class SumoSimulation:
                     elif not self._silent:
                         # new obstacle vehicle
                         cr_id = self._create_cr_id('obstacleVehicle', veh_id)
-                        self.obstacle_shapes[cr_id] = Rectangle(self.vehicledomain.getLength(veh_id),
-                                                                self.vehicledomain.getWidth(veh_id))
+                        # read vehicle classes in sumo
+                        vehicle_class = self.vehicledomain.getVehicleClass(str(veh_id))
+                        self.obstacle_types[cr_id] = vehicle_class
+                        # sample dimensions from bounds
+                        vehicle_length_max = self.conf.veh_params['length'][vehicle_class]
+                        vehicle_width_max = self.conf.veh_params['width'][vehicle_class]
+                        rand_l = vehicle_length_max - self.conf.vehicle_length_left_bound + np.random.randn(1)[0] * 0.5
+                        rand_l = min(vehicle_length_max, rand_l)
+                        rand_l = max(vehicle_length_max - 2 * self.conf.vehicle_length_left_bound, rand_l)
+                        rand_w = vehicle_width_max - self.conf.vehicle_width_left_bound + np.random.randn(1)[0] * 0.1
+                        rand_w = min(vehicle_width_max, rand_w)
+                        rand_w = max(vehicle_width_max - 2 * self.conf.vehicle_width_left_bound, rand_w)
+                        # set the sampled dimensions into traci
+                        self.vehicledomain.setLength(str(veh_id), rand_l)
+                        self.vehicledomain.setWidth(str(veh_id), rand_w)
+
+                        self.obstacle_shapes[cr_id] = Rectangle(rand_l, rand_w)
                         self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
                         # TODO: read vehicle types
                         # veh_type = self.vehicledomain.getTypeID(str(veh_id))
@@ -405,14 +422,14 @@ class SumoSimulation:
         """
         # transform self.obstacle_states:Dict[time_step:[veh_id:State]] to veh_state:Dict[veh_id:[time_step:State]]
         veh_state = {}
-        for time_steps, veh_dicts in self.obstacle_states.items():
+        for time_step, veh_dicts in self.obstacle_states.items():
             for veh_id, state in veh_dicts.items():
                 veh_state[veh_id] = {}
 
-        for time_steps, veh_dicts in self.obstacle_states.items():
+        for time_step, veh_dicts in self.obstacle_states.items():
             for veh_id, state in veh_dicts.items():
-                state.time_step = time_steps
-                veh_state[veh_id][time_steps] = state
+                state.time_step = time_step
+                veh_state[veh_id][time_step] = state
 
         # get all vehicles' ids for id conflict check between lanelet_id and veh_id
         self.veh_ids: List = [*veh_state]
@@ -423,33 +440,40 @@ class SumoSimulation:
             state_list = []
             # coordinate transformation for all positions from sumo format to commonroad format
             for time_step, state in time_dict.items():
-                state.position[0] = state.position[0] - (self.obstacle_shapes[veh_id].length / 2) * math.cos(
+                state.position[0] = state.position[0] - (0.5 * self.obstacle_shapes[veh_id].length) * math.cos(
                     state.orientation)
-                state.position[1] = state.position[1] - (self.obstacle_shapes[veh_id].length / 2) * math.sin(
+                state.position[1] = state.position[1] - (0.5 * self.obstacle_shapes[veh_id].length) * math.sin(
                     state.orientation)
                 state_list.append(state)
 
+            # print('veh_id', veh_id, 'ORIG',[state.time_step for state in state_list])
             obstacle_shape = self.obstacle_shapes[veh_id]
+            type_mapping = {'DEFAULT_VEHTYPE': ObstacleType.CAR,
+                            'passenger':ObstacleType.CAR,
+                            'truck':ObstacleType.TRUCK,
+                            'bus':ObstacleType.BUS,
+                            'bicycle':ObstacleType.BICYCLE,
+                            'pedestrian':ObstacleType.PEDESTRIAN,}
+            obstacle_type = type_mapping[self.obstacle_types[veh_id]]
             initial_state = state_list[0]
 
             assert self.conf.video_start != self.conf.video_end, \
                 "Simulation start time and end time are the same. Please set simulation interval."
 
-            if len(state_list) > 4 and initial_state.time_step == 0:
+            if len(state_list) > 4:# and initial_state.time_step == 0:
                 obstacle_trajectory = Trajectory(state_list[1].time_step, state_list[1:])
                 obstacle_prediction = TrajectoryPrediction(obstacle_trajectory, obstacle_shape)
                 dynamic_obstacle = DynamicObstacle(obstacle_id=veh_id,
-                                                   obstacle_type=ObstacleType.CAR,
-                                                   # TODO: adapt the obstacle_type
-                                                   # add self.vehicledomain.getTypeID(veh_id) in self._fetch_sumo_vehicles
+                                                   #obstacle_type=ObstacleType.CAR,
+                                                   obstacle_type=obstacle_type,
                                                    initial_state=initial_state,
                                                    obstacle_shape=obstacle_shape,
                                                    prediction=obstacle_prediction)  # add a trajectory element
                 obstacles.append(dynamic_obstacle)
-            elif initial_state.time_step != 0:
-                print(
-                    'Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(
-                        veh_id))
+            # elif initial_state.time_step != 0:
+            #     print(
+            #         'Vehicle {} enters the roadmap after simulation starts. Not converted to cr obstacle.'.format(
+            #             veh_id))
             else:
                 print(
                     'Vehicle {} has been simulated less than 5 time_steps. Not converted to cr obstacle.'.format(

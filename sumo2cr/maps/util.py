@@ -1,6 +1,6 @@
 import os
 import subprocess
-from typing import List
+from typing import List, Type
 from xml.dom import minidom
 from xml.etree import ElementTree as et
 
@@ -14,6 +14,7 @@ from commonroad.common.file_writer import CommonRoadFileWriter
 from opendrive2lanelet.network import Network
 from opendrive2lanelet.opendriveparser.parser import parse_opendrive
 from sumo_config.default import EGO_ID_START
+from sumo_config.default import SumoCommonRoadConfig
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -22,7 +23,6 @@ __version__ = "1.0.0"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
-
 
 
 def convert_net_to_cr(net_file:str, out_folder:str=None,verbose=False) -> str:
@@ -111,6 +111,17 @@ def find_ego_ids_by_departure_time(rou_file: str, n_ego_vehicles: int, departure
     return ego_ids
 
 
+def get_scenario_name_from_crfile(filepath:str) -> str:
+    """
+    Returns the scenario name specified in the cr file.
+
+    :param filepath: the path of the cr file
+
+    """
+    scenario_name:str = (os.path.splitext(os.path.basename(filepath))[0]).split('.')[0]
+    return scenario_name
+
+
 def get_scenario_name_from_netfile(filepath:str) -> str:
     """
     Returns the scenario name specified in the net file.
@@ -121,6 +132,7 @@ def get_scenario_name_from_netfile(filepath:str) -> str:
     scenario_name:str = (os.path.splitext(os.path.basename(filepath))[0]).split('.')[0]
     return scenario_name
 
+
 def get_boundary_from_netfile(filepath:str) -> list:
     """
     Get the boundary of the netfile.
@@ -130,49 +142,54 @@ def get_boundary_from_netfile(filepath:str) -> list:
     tree = et.parse(filepath)
     root = tree.getroot()
     location = root.find("location")
-    boundary_list = location.attrib['convBoundary']
+    boundary_list = location.attrib['origBoundary']  # origBoundary
     min_x, min_y, max_x, max_y = boundary_list.split(',')
     boundary = [float(min_x), float(max_x), float(min_y), float(max_y)]
     return boundary
 
-def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, max_veh_per_km:int, fringe_factor:int,
-                      departure_time: Interval, n_ego_vehicles:int, departure_time_ego:int, ego_ids:List[int]=None,
-                      veh_per_second:float=None, total_lane_length:float=None, out_folder:str=None) -> str:
+
+def get_total_lane_length_from_netfile(filepath:str) -> float:
+    """
+    Compute the total length of all lanes in the net file.
+    :param filepath:
+    :return: float value of the total lane length
+    """
+    tree = et.parse(filepath)
+    root = tree.getroot()
+    total_lane_length = 0
+    for lane in root.iter('lane'):
+        total_lane_length += float(lane.get('length'))
+    return total_lane_length
+
+
+def generate_rou_file(net_file:str, out_folder:str=None, conf:Type[SumoCommonRoadConfig]=SumoCommonRoadConfig) -> str:
     """
     Creates route & trips files using randomTrips generator.
 
     :param net_file: path of .net.xml file
-    :param dt: length of the time step
-    :param n_vehicles_max: max. number of vehicles in route file
-    :param max_veh_per_km: max. number of vehicles per km
-    :param fringe_factor: probability that vehicles will start at the fringe of the network (edges without
-        predecessor), and end at the fringe of the network (edges without successor).
-    :param departure_time: Interval of departure times for vehicles
-    :param n_ego_vehicles: number of ego vehicles
-    :param departure_time_ego: desired departure time ego vehicle
-    :param ego_ids: if desired ids of ego_vehicle known, specify here
-    :param veh_per_second: number of vehicle departures per second
     :param total_lane_length: total lane length of the network
     :param out_folder: output folder of route file (same as net_file if None)
+    :param conf: configuration file for additional parameters
     :return: path of route file
     """
     if out_folder is None:
         out_folder = os.path.dirname(net_file)
 
+    total_lane_length = get_total_lane_length_from_netfile(net_file)
     if total_lane_length is not None:
         # calculate period based on traffic frequency depending on map size
-        period = 1 / (max_veh_per_km * (total_lane_length / 1000) * dt)
+        period = 1 / (conf.max_veh_per_km * (total_lane_length / 1000) * conf.dt)
         print('SUMO traffic generation: traffic frequency is defined based on the total lane length of the road network.')
-    elif veh_per_second is not None:
+    elif conf.veh_per_second is not None:
         # vehicles per second
-        period = 1 / (veh_per_second * dt)
+        period = 1 / (conf.veh_per_second * conf.dt)
         print('SUMO traffic generation: the total_lane_length of the road network is not available. '
               'Traffic frequency is defined based on equidistant depature time.')
     else:
         period = 0.5
         print('SUMO traffic generation: neither total_lane_length nor veh_per_second is defined. '
               'For each second there are two vehicles generated.')
-    #step_per_departure = ((departure_time.end - departure_time.start) / n_vehicles_max)
+    #step_per_departure = ((conf.departure_interval_vehicles.end - conf.departure_interval_vehicles.start) / n_vehicles_max)
 
     # filenames
     scenario_name = get_scenario_name_from_netfile(net_file)
@@ -185,26 +202,25 @@ def generate_rou_file(net_file:str, dt:float, n_vehicles_max:int, max_veh_per_km
                                  '-n', net_file,
                                  '-o', trip_file,
                                  '-r', rou_file,
-                                 '-b', str(departure_time.start),
-                                 '-e', str(departure_time.end),
+                                 '-b', str(conf.departure_interval_vehicles.start),
+                                 '-e', str(conf.departure_interval_vehicles.end),
                                  '-p', str(period),
                                  '--allow-fringe',
-                                 '--fringe-factor', str(fringe_factor),
-                                 '--vehicle-class', 'passenger',
-                                 '--trip-attributes=departLane=\"free\" departSpeed=\"random\" departPos=\"base\"',
+                                 '--fringe-factor', str(conf.fringe_factor),
+                                 '--trip-attributes=departLane=\"free\" departSpeed=\"max\" departPos=\"base\" '
                                  ])
     except subprocess.CalledProcessError as e:
         raise RuntimeError("Command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
 
-    if n_ego_vehicles != 0:
+    if conf.n_ego_vehicles != 0:
         #get ego ids and add EGO_ID_START prefix
-        ego_ids = find_ego_ids_by_departure_time(rou_file, n_ego_vehicles, departure_time_ego, ego_ids)
+        ego_ids = find_ego_ids_by_departure_time(rou_file, conf.n_ego_vehicles, conf.departure_time_ego, conf.ego_ids)
         write_ego_ids_to_rou_file(rou_file, ego_ids)
 
     return rou_file
 
 
-def add_params_in_rou_file(rou_file:str, driving_params:dict) -> None:
+def add_params_in_rou_file(rou_file:str, driving_params:dict=SumoCommonRoadConfig.driving_params) -> None:
     """
     Add parameters for the vType setting in the route file generated by SUMO. Parameters are sampled from uniform distribution.
     :param rou_file: the route file to be modified
