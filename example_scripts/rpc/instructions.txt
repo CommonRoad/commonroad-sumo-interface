@@ -1,12 +1,17 @@
-Pull and run the container of the SUMO simulator :
-	sudo docker run --name sumo-interface-test-ver0.0 -p 127.0.0.1:50051:50051 peterkocsistum/sumo-interface-test:ver0.0
+Step 1.
+	Ensure that docker has permission to run without root privileges
+		If you run "docker images" you should not get permission denied response
+	If not, follow the instrunctions under
+		https://docs.docker.com/engine/install/linux-postinstall/
 
-In another terminal sctivate the conda environment
-	conda activate cr37
+Step 2.
+	Activate your conda environment
+		conda activate cr37
 
-Install the requirements
-	conda install grpcio
-    conda install protobuf
+Step 3.
+	Install the requirements
+		pip install -r ./requirements.txt
 
-Run the client program from this folder
-	python3 test_map_sumo_sim.py a9
+Step 4.
+	Start the script
+		python3 test_map_sumo_sim.py a9

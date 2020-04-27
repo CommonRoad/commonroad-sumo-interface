@@ -1,6 +1,7 @@
 from copy import deepcopy
-from sumo_client import SumoClient
+from sumo_interface import SumoInterface
 from sumo_config.default import SumoCommonRoadConfig
+from docker_runner import DockerRunner
 import argparse
 
 __author__ = "Peter Kocsis"
@@ -11,17 +12,21 @@ __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Testing"
 
+
 def test_scenario(scenario_name):
     print("Testing {}".format(scenario_name))
-    conf = SumoCommonRoadConfig(scenario_name)
+    conf = SumoCommonRoadConfig()
+    conf.scenario_name = scenario_name
 
-    sumo_sim = SumoClient()
-    sumo_sim.initialize(conf)
+    sumo_interface = SumoInterface()
+    sumo_client = sumo_interface.start_session()
+
+    sumo_client.initialize(conf)
 
     for t in range(conf.simulation_steps):
-        ego_vehicles = sumo_sim.ego_vehicles()
-        time_step = sumo_sim.current_time_step()
-        commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(time_step)
+        ego_vehicles = sumo_client.ego_vehicles
+        time_step = sumo_client.current_time_step
+        commonroad_scenario = sumo_client.commonroad_scenario_at_time_step(time_step)
 
         # plan trajectories for all ego vehicles
         for id, ego_vehicle in ego_vehicles.items():
@@ -31,9 +36,10 @@ def test_scenario(scenario_name):
             ego_trajectory = [state]
             ego_vehicle.set_planned_trajectory(ego_trajectory)
 
-        sumo_sim.simulate_step()
+        sumo_client.simulate_step()
 
-    sumo_sim.stop()
+    sumo_client.stop()
+    sumo_client.stop_server()
     print("Testing {} ended".format(scenario_name))
 
 

@@ -1,64 +1,139 @@
-from __future__ import print_function
-import logging
-
+import pickle
 import grpc
-
-from sumo_interface_pb2 import *
-import sumo_interface_pb2_grpc as sumo_grpc
-from message_utils import *
-from ego_vehicle import EgoVehicle
-
-from sumo_config.default import SumoCommonRoadConfig
-
+from functools import wraps
+from functools import partial
 from typing import Dict
+
+from ego_vehicle import EgoVehicle
+from sumo_config.default import SumoCommonRoadConfig
 
 from commonroad.scenario.scenario import Scenario
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "1.0.0"
+__version__ = "0.2"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Testing"
 
 
-class SumoClient:
+def log_call(func):
+    """
+    Logging decorator
+    :param func: The function which call need to be logged
+    """
+    @wraps(func)
+    def logged_call(*args, **kwargs):
+        print(func.__qualname__ + " called")
+        return func(*args, *kwargs)
 
-    def __init__(self):
-        logging.basicConfig()
-        self.channel = grpc.insecure_channel('127.0.0.1:50051')
-        self.sumo_sim_stub = sumo_grpc.SumoInterfaceStub(self.channel)
+    return logged_call
+
+
+class SumoClient:
+    __module__ = 'sumointerface.SumoInterface'
+    __version__ = __version__
+
+    def __init__(self, address: str):
+        self._address = address
+        self.channel = grpc.insecure_channel(self._address)
+        self.request_stop_server = self._create_request_method('stop_server')
+        self.request_ping = self._create_request_method('ping')
+
+        self.request_current_time_step = self._create_request_method('current_time_step')
+        self.request_ego_vehicles = self._create_request_method('ego_vehicles')
+
+        self.request_initialize = self._create_request_method('initialize')
+        self.request_commonroad_scenario_at_time_step = self._create_request_method('commonroad_scenario_at_time_step')
+        self.request_simulate_step = self._create_request_method('simulate_step')
+        self.request_stop = self._create_request_method('stop')
+
+    def _create_request_method(self, method_name):
+        empty_message = (None,)
+
+        def pack_tuple_parameters(func, obj_to_bind=None):
+
+            @wraps(func)
+            def func_called_with_arguments(*args):
+
+                if obj_to_bind is not None:
+                    func_to_call = partial(func, obj_to_bind)
+                else:
+                    func_to_call = func
+
+                # Add None if size is zero
+                if len(args) == 0:
+                    args = empty_message
+                else:
+                    args = tuple(args)
+
+                ret_val = func_to_call(args)
+                if isinstance(ret_val, tuple) and len(ret_val) == 1 and ret_val[0] is None:
+                    ret_val = None
+                return ret_val
+
+            return func_called_with_arguments
+
+        def pack(obj) -> bytes:
+            """Packs the specified message into current Any message."""
+            return pickle.dumps(obj)
+
+        def unpack(msg: bytes) -> object:
+            """Unpacks the current Any message into specified message."""
+            return pickle.loads(msg)
+
+        return pack_tuple_parameters(self.channel.unary_unary(
+            "/" + self.__module__ + "/" + method_name,
+            request_serializer=pack,
+            response_deserializer=unpack,
+        ))
 
     def __del__(self):
-        self.sumo_sim_stub.stop_server(Empty())
+        if self.server_is_alive():
+            self.stop_server()
         self.channel.close()
 
-    def initialize(self, conf: SumoCommonRoadConfig = None) -> None:
-        print("SumoClient server initialize called")
-        self.sumo_sim_stub.initialize(Pack(conf))
+    @log_call
+    def stop_server(self):
+        self.request_stop_server()
 
-    def commonroad_scenario_at_time_step(self, time_step:int, add_ego=False, start_0=True) -> Scenario:
-        print("SumoClient server commonroad_scenario_at_time_step called")
-        args_any = Pack((time_step, add_ego, start_0))
-        commonroad_scenario_any = self.sumo_sim_stub.commonroad_scenario_at_time_step(args_any)
-        return Unpack(commonroad_scenario_any)
+    def server_is_alive(self) -> bool:
+        try:
+            self.ping()
+            return True
+        except grpc.RpcError as e:
+            return False
 
-    def simulate_step(self) -> None:
-        print("SumoClient server simulate_step called")
-        self.sumo_sim_stub.simulate_step(Empty())
+    @log_call
+    def ping(self):
+        self.request_ping()
 
-    def stop(self) -> None:
-        print("SumoClient server stop called")
-        self.sumo_sim_stub.stop(Empty())
-
-
-    def ego_vehicles(self) -> Dict[int, EgoVehicle]:
-        print("SumoClient server ego_vehicles called")
-        ego_vehicles_any = self.sumo_sim_stub.ego_vehicles(Empty())
-        return Unpack(ego_vehicles_any)
-
+    @property
+    @log_call
     def current_time_step(self) -> int:
-        print("SumoClient server current_time_step called")
-        time_step_any = self.sumo_sim_stub.current_time_step(Empty())
-        return Unpack(time_step_any)
+        current_time_step = self.request_current_time_step()
+        return current_time_step
+
+    @property
+    @log_call
+    def ego_vehicles(self) -> Dict[int, EgoVehicle]:
+        ego_vehicles = self.request_ego_vehicles()
+        return ego_vehicles
+
+    @log_call
+    def initialize(self, conf: SumoCommonRoadConfig = None) -> None:
+        self.request_initialize(conf)
+
+    @log_call
+    def commonroad_scenario_at_time_step(self, time_step: int, add_ego=False, start_0=True) -> Scenario:
+        commonroad_scenario = self.request_commonroad_scenario_at_time_step(time_step, add_ego, start_0)
+        return commonroad_scenario
+
+    @log_call
+    def simulate_step(self) -> None:
+        self.request_simulate_step()
+
+    @log_call
+    def stop(self) -> None:
+        self.request_stop()

@@ -1,20 +1,6 @@
-Step 1: Run the install script
+The following steps are required, if you want to build the sumo-interface on your own
+If you want just to use the sumo interface, then follow the instructions under 'example_scripts/rpc/instructions.txt'
+
+Step 1: Install the requirements
 	
-	sudo bash ./install_sumo.sh --version <desired_sumo_version>
-
-Step 2: Python dependencies:
-
-	Note: If you are using Anaconda environment, activate it to install the required libraries there!
-	sudo apt-get install ffmpeg cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig
-    pip install -r requirements.txt
-
-Step 3: Load the modified environment variables
-
-	If you want to check the defined variables, update your environment by calling '. ~/.profile'
-	If you want to use SUMO in an IDE (e.g. Pycharm) you need to log out and log in, because in the most cases the IDEs are using this ~/.profile file
-	which is loaded on log in. 
-
-Step 4: IDE config
-
-	(add interpreter path to this folder)
-	Specific to IDE, just google how to do it. You should add this folder (named sumo_interface by default) to the interpreter paths.
+	TODO: create install script
