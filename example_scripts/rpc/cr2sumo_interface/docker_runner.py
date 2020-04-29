@@ -70,7 +70,7 @@ class DockerRunner:
             """ Run the log handling """
             DockerRunner.logger.debug("Starting Docker logger")
             for log in self.log_generator:
-                DockerRunner.logger.info("DockerMsg: {}".format(log.decode("utf-8")))
+                DockerRunner.logger.info("DockerMsg: {}".format(log.decode("utf-8")).rstrip())
             DockerRunner.logger.debug("Docker logger ended")
 
         def stop(self):
