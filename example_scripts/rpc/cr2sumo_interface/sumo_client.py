@@ -4,9 +4,12 @@ import grpc
 import logging
 from functools import wraps
 from functools import partial
-from typing import Dict
+from typing import Dict, Union, List, Tuple
 
-from commonroad.scenario.scenario import Scenario
+from commonroad.scenario.scenario import Scenario, LaneletNetwork
+from commonroad.planning.planning_problem import PlanningProblemSet
+from commonroad.scenario.obstacle import DynamicObstacle
+from commonroad.scenario.trajectory import State
 
 from cr2sumo_interface.ego_vehicle import EgoVehicle
 from sumo_config.default import SumoCommonRoadConfig
@@ -71,9 +74,13 @@ class SumoClient:
         # ----------------------- SIMULATION METHOD REQUESTS ------------------------
 
         self.request_initialize = self._create_request_method('initialize')
+        self.request_init_ego_vehicles_from_planning_problem = self._create_request_method('init_ego_vehicles_from_planning_problem')
         self.request_commonroad_scenario_at_time_step = self._create_request_method('commonroad_scenario_at_time_step')
+        self.request_commonroad_scenarios_all_time_steps = self._create_request_method('commonroad_scenarios_all_time_steps')
         self.request_simulate_step = self._create_request_method('simulate_step')
+        self.request_get_ego_obstacles = self._create_request_method('get_ego_obstacles')
         self.request_stop = self._create_request_method('stop')
+        self.request_check_lanelets_future_change = self._create_request_method('check_lanelets_future_change')
 
         # ----------------------- SIMULATION METHOD REQUESTS ------------------------
         # ---------------------------------------------------------------------------
@@ -226,6 +233,27 @@ class SumoClient:
         self.request_initialize(conf)
 
     @Decorators.log_call(level=logging.DEBUG)
+    def init_ego_vehicles_from_planning_problem(self, planning_problem_set: PlanningProblemSet) -> None:
+        """
+        Initializes the ego vehicles according to planning problem set.
+
+        :param planning_problem_set: The planning problem set which defines the ego vehicles.
+        """
+        self.request_init_ego_vehicles_from_planning_problem(planning_problem_set)
+
+    @Decorators.log_call(level=logging.DEBUG)
+    def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False):
+        """
+        Plots commonroad road network without vehicles or obstacles.
+
+        :param with_lane_id: if set to true, the lane id will also be printed.
+        :param with_succ_pred: if set to true, the successor and predecessor lanelets will be printed.
+        :param with_adj: if set to true, adjacant lanelets will be printed.
+        :param with_speed: if set to true, the speed limit will be printed.
+        """
+        raise NotImplementedError("Plot from Docker is not implemented yet")
+
+    @Decorators.log_call(level=logging.DEBUG)
     def commonroad_scenario_at_time_step(self, time_step: int, add_ego=False, start_0=True) -> Scenario:
         """
         Creates and returns a commonroad scenario at the given time_step. Initial time_step=0 for all obstacles.
@@ -233,8 +261,16 @@ class SumoClient:
         :param add_ego: whether to add ego vehicles to the scenario.
         :param start_0: if set to true, initial time step of vehicles is 0, otherwise, the current time step
         """
-        commonroad_scenario = self.request_commonroad_scenario_at_time_step(time_step, add_ego, start_0)
-        return commonroad_scenario
+        return self.request_commonroad_scenario_at_time_step(time_step, add_ego, start_0)
+
+    @Decorators.log_call(level=logging.DEBUG)
+    def commonroad_scenarios_all_time_steps(self, lanelet_network: LaneletNetwork = None) -> Scenario:
+        """
+        Creates and returns a commonroad scenario with all the dynamic obstacles.
+        :param lanelet_network:
+        :return: list of cr scenarios, list of cr scenarios with ego, list of planning problem sets)
+        """
+        return self.request_commonroad_scenarios_all_time_steps(lanelet_network)
 
     @Decorators.log_call(level=logging.DEBUG)
     def simulate_step(self) -> None:
@@ -242,9 +278,32 @@ class SumoClient:
         self.request_simulate_step()
 
     @Decorators.log_call(level=logging.DEBUG)
+    def get_ego_obstacles(self, time_step: Union[int, None] = None) -> List[DynamicObstacle]:
+        """
+        Get list of ego vehicles converted to Dynamic obstacles
+        :param time_step: initial time step, if None, get complete driven trajectory
+        :return:
+        """
+        return self.request_get_ego_obstacles(time_step)
+
+    @Decorators.log_call(level=logging.DEBUG)
     def stop(self) -> None:
         """ Exits SUMO Simulation """
         self.request_stop()
+
+    @Decorators.log_call(level=logging.DEBUG)
+    def check_lanelets_future_change(self, current_state:State, planned_traj:List[State]) -> Tuple[str, int]:
+        """
+        Checks the lanelet changes of the ego vehicle in the future time_window.
+
+        :param lanelet_network: object of the lanelet network
+        :param time_window: the time of the window to check the lanelet change
+        :param traj_index: index of the planner output corresponding to the current time step
+
+        :return: lc_status, lc_duration: lc_status is the status of the lanelet change in the next time_window; lc_duration is the unit of time steps (using sumo dt)
+
+        """
+        return self.request_check_lanelets_future_change(current_state, planned_traj)
 
     # --------------------------- SIMULATION METHODS ----------------------------
     # ---------------------------------------------------------------------------
