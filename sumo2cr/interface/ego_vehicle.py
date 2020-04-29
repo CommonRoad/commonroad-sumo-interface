@@ -16,6 +16,7 @@ __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
+
 class EgoVehicle:
     """
     Interface object for ego vehicle.

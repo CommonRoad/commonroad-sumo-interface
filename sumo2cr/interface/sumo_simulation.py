@@ -13,9 +13,8 @@ import sumo_config.default
 import traci
 import numpy as np
 import copy
-import random
 from commonroad.scenario.trajectory import State,Trajectory
-from commonroad.planning.planning_problem import PlanningProblemSet, PlanningProblem
+from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.scenario.scenario import Scenario, LaneletNetwork
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.geometry.shape import Rectangle
@@ -23,13 +22,10 @@ from sumo2cr.interface.ego_vehicle import EgoVehicle
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
-from sumo_config.plot_params import *
 from sumo_config.default import SumoCommonRoadConfig
 from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type, Tuple
 from commonroad.prediction.prediction import TrajectoryPrediction
-from commonroad.planning.goal import GoalRegion
-from commonroad.common.util import Interval, AngleInterval
 
 __author__ = "Moritz Klischat, Mostafa Eissa"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -108,12 +104,12 @@ class SumoSimulation:
             self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
 
     # only for cr_scenario automatic generation tool
-    def initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, sumo_scenario_folder:str=None) -> None:
+    def _initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, sumo_scenario_folder:str=None) -> None:
         # only for cr_scenario automatic generation tool
         """
         Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
         :param conf: scenario configuraion
-        :param sumo_scenario_folder: directory of sumo intermediate files
+        :param sumo_scenario_folder: scenario_directory of sumo intermediate files
         """
         if conf is not None:
             self.conf = conf
@@ -174,6 +170,9 @@ class SumoSimulation:
 
         :param ego_vehicle: the ego vehicle to be added.
         """
+        if ego_vehicle.id in self._ego_vehicles:
+            raise ValueError('Ego vehicle with id {} already exists!'.format(ego_vehicle.id))
+
         self._ego_vehicles[ego_vehicle.id] = ego_vehicle
 
     @property
@@ -192,7 +191,7 @@ class SumoSimulation:
         :param ego_behicles: ego vehicles used to set up the current simulation.
         """
         if hasattr(self, '_ego_vehicles'):
-            raise ValueError('Cannot set ego_vehicles, use SumoSimlation.forward_ego_vehicles() or ._add_ego_vehicle()')
+            raise ValueError('Cannot add ego_vehicles manually, use init_ego_vehicles_from_planning_problem()')
         else:
             self._ego_vehicles = ego_vehicles
 
@@ -204,7 +203,7 @@ class SumoSimulation:
         return self._current_time_step
 
     @current_time_step.setter
-    def current_time_step(self,current_time_step):
+    def current_time_step(self, current_time_step):
         """
         Time step should not be set manually.
         """
@@ -237,7 +236,6 @@ class SumoSimulation:
         self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
-    # only for cr_scenario automatic generation tool
     def commonroad_scenarios_all_time_steps(self, lanelet_network:LaneletNetwork=None) -> Scenario:
         """
         Creates and returns a commonroad scenario with all the dynamic obstacles.
@@ -411,7 +409,6 @@ class SumoSimulation:
 
         return obstacles
 
-    # only for cr_scenario automatic generation tool
     def _get_all_cr_obstacles(self) -> List[DynamicObstacle]:
         """
         For simulation_steps, get states of all obstacles and convert them into commonroad dynamic obstacles.
@@ -477,8 +474,7 @@ class SumoSimulation:
                         veh_id))
         return obstacles
 
-    # only for cr_scenario automatic generation tool
-    def scenario_id_check(self, scenario:Scenario, lanelet_network: LaneletNetwork) -> Tuple[Dict, List]:
+    def _scenario_id_check(self, scenario:Scenario, lanelet_network: LaneletNetwork) -> Tuple[Dict, List]:
         """
         Check ID conflict between dynamic vehicles and lanelets. If conflict exists, change the obstacle ID.
         This step should only be used after all the simulation steps finish.
@@ -505,7 +501,6 @@ class SumoSimulation:
                     self.state_dict[time_step].pop(veh_id)
         return self.state_dict, self.veh_ids
 
-    # only for cr_scenario automatic generation tool
     def _veh_id_check(self, id:int, lanelet_ids:List) -> int:
         """
         Check whether the vehicle id conflicts with lanelet ids.
@@ -525,7 +520,6 @@ class SumoSimulation:
         else:
             return id
 
-    # only for cr_scenario automatic generation tool
     def _get_ids_of_all_lanelets(self, lanelet_network:LaneletNetwork) -> List[int]:
         """
         Get a list of ids of all the lanelets from the cr map which is converted from a osm map.
@@ -569,12 +563,12 @@ class SumoSimulation:
             # Check if there is a lanelet change in the configured time window
             lc_future_status, lc_duration = self.check_lanelets_future_change(ego_vehicle.current_state,ego_vehicle.get_planned_trajectory)
             # If there is a lanelet change, check whether the change is just started
-            lc_status = self.check_lc_start(id_cr, lc_future_status)
+            lc_status = self._check_lc_start(id_cr, lc_future_status)
             # Calculate the sync mechanism based on the future information
-            sync_mechanism = self.check_sync_mechanism(lc_status, id_cr, ego_vehicle.current_state)
+            sync_mechanism = self._check_sync_mechanism(lc_status, id_cr, ego_vehicle.current_state)
             # Execute MoveXY or SUMO lane change according to the sync mechanism
             planned_state = ego_vehicle.get_planned_state(delta_step)
-            self.forward_info2sumo(planned_state, sync_mechanism,  lc_duration, id_cr)
+            self._forward_info2sumo(planned_state, sync_mechanism, lc_duration, id_cr)
 
     def _get_ego_ids(self) -> Dict[int, str]:
         """
@@ -672,7 +666,7 @@ class SumoSimulation:
             print('lc_duration=' + str(lc_duration))
         return lc_status,lc_duration
 
-    def check_lc_start(self,ego_id:str,lc_future_status:str) ->str:
+    def _check_lc_start(self, ego_id:str, lc_future_status:str) ->str:
         """
         This function checks if a lane change is started according to the change in the lateral position and the lanelet
         change prediction. Note that checking the change of lateral position only is sensitive to the tiny changes, also
@@ -730,7 +724,7 @@ class SumoSimulation:
             cons_error = 'CONSISTENCY_NO_ERROR'
         return cons_error
 
-    def check_sync_mechanism(self, lc_status:str, ego_id:int, current_state:State) -> str:
+    def _check_sync_mechanism(self, lc_status:str, ego_id:int, current_state:State) -> str:
         """
         Defines the sync mechanism type that should be executed according to the ego vehicle motion.
 
@@ -770,7 +764,7 @@ class SumoSimulation:
             print('Lane change performed since ' + str(self._lc_counter))
         return retval
 
-    def forward_info2sumo(self, planned_state:State, sync_mechanism:str, lc_duration:int, ego_id:str):
+    def _forward_info2sumo(self, planned_state:State, sync_mechanism:str, lc_duration:int, ego_id:str):
         """
         Forwards the information to sumo (either initiate moveToXY or changeLane) according to the sync mechanism.
         
