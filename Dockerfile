@@ -21,7 +21,7 @@ ADD pathConfig_docker.py    /home/pathConfig.py
 RUN apt-get -qq install \
     python3-pip \
     python3-dev \
-    python
+    python3
 
 ADD requirements.txt /temp/
 RUN pip3 install --requirement /temp/requirements.txt

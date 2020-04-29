@@ -3,4 +3,6 @@ If you want just to use the sumo interface, then follow the instructions under '
 
 Step 1: Install the requirements
 	
+	Build: 
+		docker build -t peterkocsistum/sumo-interface-test:ver0.3.0 .
 	TODO: create install script

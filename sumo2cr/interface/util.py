@@ -4,7 +4,6 @@ import xml.etree.ElementTree as et
 import warnings
 
 import sumo_config.default
-from sumo_config import plot_params
 from typing import List, Tuple
 
 __author__ = "Moritz Klischat"
