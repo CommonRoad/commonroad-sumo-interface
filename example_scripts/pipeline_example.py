@@ -6,15 +6,12 @@ Tutorial script, which
 """
 
 import os
-import matplotlib.pyplot as plt
-from typing import List
-from commonroad.visualization.draw_dispatch_cr import draw_object
-from commonroad.common.util import Interval
-from commonroad.scenario.trajectory import State
+
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
-from scenarios.Madrid.sumo_config import SumoConf   # adpat to corresponding configuration file
+
+from scenarios.Madrid.sumo_config import SumoConf   # adapt to corresponding configuration file
 
 conf = SumoConf()
 
@@ -24,7 +21,7 @@ __credits__ = ["ZIM Projekt ZF4086007BZ8"]
 __date__ = "2020-03-28"
 
 
-conf.scenario_name = 'Madrid_2'
+conf.scenario_name = 'Madrid'
 scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
 
 cr_file = os.path.join(scenario_folder, conf.scenario_name, conf.scenario_name + '.xml')  # path to cr_map_file
