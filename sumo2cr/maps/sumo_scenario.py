@@ -7,7 +7,6 @@ import xml.etree.ElementTree as et
 from xml.dom import minidom
 from sumo2cr.interface.util import NetError
 from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, convert_net_to_cr, generate_rou_file, add_params_in_rou_file
-from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
 from sumo_config.default import SumoCommonRoadConfig
 from pathConfig import DEFAULT_CFG_FILE
 from commonroad.scenario.trajectory import State
@@ -18,6 +17,16 @@ import sumolib
 import numpy as np
 
 from sumo_config.default import SumoCommonRoadConfig as conf
+try:
+    from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
+except ImportError as e:
+    raise ImportError(f'crmapconverter can be installed from https://gitlab.lrz.de/cps/commonroad-map-tool!. {str(e)}')
+
+if 'SUMO_HOME' in os.environ:
+    tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
+    sys.path.append(tools)
+else:
+    sys.exit("please declare environment variable 'SUMO_HOME'")
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -26,12 +35,6 @@ __version__ = "1.0.0"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
-
-if 'SUMO_HOME' in os.environ:
-    tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
-    sys.path.append(tools)
-else:
-    sys.exit("please declare environment variable 'SUMO_HOME'")
 
 
 class ScenarioWrapper:
@@ -60,8 +63,6 @@ class ScenarioWrapper:
         self.cr_map_file = cr_map_file
         self.ego_start_time = ego_start_time
         self.lanelet_network = CommonRoadFileReader(self.cr_map_file).open_lanelet_network()
-        # self.ids_sumo2cr, self.ids_cr2sumo = self.initialize_id_dicts(params.ID_DICT)
-        # self.sumo_net = sumolib_net.readNet(self.net_file, withInternal=True)
 
     @classmethod
     def init_from_scenario(cls, scenario_name: str, ego_start_time:int =None) -> 'ScenarioWrapper':
@@ -80,7 +81,7 @@ class ScenarioWrapper:
                           .format(cr_map_file),stacklevel=2)
             net_file = obj._get_net_file(sumo_cfg_file)
             convert_net_to_cr(net_file)
-        obj.initialize(scenario_name,sumo_cfg_file,cr_map_file,ego_start_time)
+        obj.initialize(scenario_name, sumo_cfg_file, cr_map_file, ego_start_time)
         return obj
 
     @classmethod
@@ -143,7 +144,8 @@ class ScenarioWrapper:
         assert conversion_possible, "Conversion from cr file to net file failed!"
 
         # generate add file + rou file + cfg file in sumo
-        assert len(conf.ego_ids) <= conf.n_ego_vehicles, "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}"\
+        assert len(conf.ego_ids) <= conf.n_ego_vehicles,\
+            "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}"\
             .format(len(conf.ego_ids),conf.n_ego_vehicles)
         assert conf.n_ego_vehicles <= conf.n_vehicles_max
 
@@ -151,7 +153,6 @@ class ScenarioWrapper:
             scenario_folder = os.path.join(os.path.dirname(__file__), '../../scenarios')
 
         sumo_scenario = cls()
-
 
         # create files
         add_file = sumo_scenario.generate_add_file(scenario_name, out_folder, conf.veh_distribution, conf.veh_params, conf.driving_params)

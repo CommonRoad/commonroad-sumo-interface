@@ -72,7 +72,7 @@ class SumoSimulation:
         self._lc_inaction = 0  # Flag indicates that SUMO is performing a lane change for the ego
         self.lateral_position_buffer = dict()  # stores lateral position [ego_vehicle_id,float]
 
-    def initialize(self, conf: Type[SumoCommonRoadConfig] = None) -> None:
+    def initialize(self, conf: SumoCommonRoadConfig = None, scenario_wrapper: ScenarioWrapper=None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
 
@@ -82,7 +82,12 @@ class SumoSimulation:
         if conf is not None:
             self.conf = conf
 
-        self.scenarios = ScenarioWrapper.init_from_scenario(self.conf.scenario_name)
+        if scenario_wrapper is None:
+            self.scenarios = ScenarioWrapper.init_from_scenario(self.conf.scenario_name)
+        else:
+            assert isinstance(scenario_wrapper, ScenarioWrapper),\
+                f'scenario_wrapper expected type ScenarioWrapper or None, but got type {type(scenario_wrapper)}'
+            self.scenarios = scenario_wrapper
 
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
