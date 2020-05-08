@@ -83,7 +83,7 @@ class SumoSimulation:
             self.conf = conf
 
         if scenario_wrapper is None:
-            self.scenarios = ScenarioWrapper.init_from_scenario(self.conf.scenario_name)
+            self.scenarios = ScenarioWrapper.init_from_scenario(conf.scenario_name)
         else:
             assert isinstance(scenario_wrapper, ScenarioWrapper),\
                 f'scenario_wrapper expected type ScenarioWrapper or None, but got type {type(scenario_wrapper)}'
@@ -118,7 +118,7 @@ class SumoSimulation:
         """
         if conf is not None:
             self.conf = conf
-        self.scenarios = ScenarioWrapper.init_from_scenario_new(sumo_scenario_folder, self.conf.scenario_name)
+        self.scenarios = ScenarioWrapper.init_from_scenario_new(conf, self.conf.scenario_name)
 
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps

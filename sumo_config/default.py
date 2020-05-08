@@ -1,4 +1,6 @@
 # sumo id prefix
+import os
+
 from commonroad.common.util import Interval
 from typing import List
 
@@ -9,6 +11,12 @@ ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
 
 class SumoCommonRoadConfig:
     verbose = False
+
+    # default path under which scenario folder are located
+    scenario_path = os.path.join(os.path.dirname(__file__), '../scenarios/')
+    # scenario name and also folder name under which all scenario files are stored
+    scenario_name = '<scenario_name>'
+
     # simulation
     dt = 0.1  # length of simulation step of the interface
     delta_steps = 2  # number of sub-steps simulated in SUMO during every dt
@@ -19,7 +27,7 @@ class SumoCommonRoadConfig:
     # plotting
     video_start = 1
     video_end = 100
-    scenario_name = '<scenario_name>'
+
     # autoscale plot limits; plot_x1,plot_x2, plot_y1, plot_y2 only works if plot_auto is False
     plot_auto = True
 

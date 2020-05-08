@@ -16,7 +16,8 @@ from commonroad.common.file_reader import CommonRoadFileReader
 import sumolib
 import numpy as np
 
-from sumo_config.default import SumoCommonRoadConfig as conf
+from sumo_config.default import SumoCommonRoadConfig as default_config
+
 try:
     from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
 except ImportError as e:
@@ -47,7 +48,7 @@ class ScenarioWrapper:
         self.sumo_net = None
         self.lanelet_network: LaneletNetwork = None
 
-    def initialize(self,scenario_name:str, sumo_cfg_file:str, cr_map_file:str, ego_start_time: int = None) -> None:
+    def initialize(self, scenario_name:str, sumo_cfg_file:str, cr_map_file:str, ego_start_time: int = None) -> None:
         """
         Initializes the ScenarioWrapper.
 
@@ -65,37 +66,23 @@ class ScenarioWrapper:
         self.lanelet_network = CommonRoadFileReader(self.cr_map_file).open_lanelet_network()
 
     @classmethod
-    def init_from_scenario(cls, scenario_name: str, ego_start_time:int =None) -> 'ScenarioWrapper':
+    def init_from_scenario(cls, config: SumoCommonRoadConfig, ego_start_time:int=None, cr_map_file=None) -> 'ScenarioWrapper':
         """
         Initializes the ScenarioWrapper according to the given scenario_name/ego_start_time and returns the ScenarioWrapper.
-        :param cls:
-        :param scenario_name: name of the scenario usef for the initialization.
+        :param config: config file for the initialization, contain scenario_name.
         :param ego_start_time: the start time of the ego vehicle.
+        :param cr_map_file: path to commonroad map, if not in scenario folder
 
         """
+        assert isinstance(config, SumoCommonRoadConfig), f'Expected type SumoCommonRoadConfig, got {type(config)}'
+        
         obj = cls()
-        sumo_cfg_file = os.path.join(os.path.dirname(__file__), '../../scenarios/',scenario_name, scenario_name + '.sumo.cfg')
-        cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/',scenario_name, scenario_name + '.cr.xml')
-        if not os.path.exists(cr_map_file):
-            warnings.warn('<ScenarioWrapper/init_from_scenario> CR file {} does not exist. Converting from .net.xml file.'
-                          .format(cr_map_file),stacklevel=2)
-            net_file = obj._get_net_file(sumo_cfg_file)
-            convert_net_to_cr(net_file)
-        obj.initialize(scenario_name, sumo_cfg_file, cr_map_file, ego_start_time)
-        return obj
+        sumo_cfg_file = os.path.join(config.scenario_path, config.scenario_name, config.scenario_name + '.sumo.cfg')
+        if cr_map_file is None:
+            cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/',
+                                       config.scenario_name, config.scenario_name + '.cr.xml')
 
-    @classmethod
-    # only for cr_scenario automatic generation tool
-    def init_from_scenario_new(cls, scenario_folder:str = None, scenario_name:str = None, ego_start_time=None) -> 'ScenarioWrapper':
-        obj = cls()
-        sumo_cfg_file = os.path.join(os.path.dirname(__file__), '../../../', scenario_folder, scenario_name + '.sumo.cfg')
-        cr_map_file = os.path.join(os.path.dirname(__file__), '../../../', scenario_folder, scenario_name + '.cr.xml') # TODO: change to original xml file
-        if not os.path.exists(cr_map_file):
-            warnings.warn('<ScenarioWrapper/init_from_scenario> CR file {} does not exist. Converting from .net.xml file.'
-                          .format(cr_map_file),stacklevel=2)
-            net_file = obj._get_net_file(sumo_cfg_file)
-            convert_net_to_cr(net_file)
-        obj.initialize(scenario_name,sumo_cfg_file,cr_map_file,ego_start_time)
+        obj.initialize(config.scenario_name, sumo_cfg_file, cr_map_file, ego_start_time)
         return obj
 
     @classmethod
