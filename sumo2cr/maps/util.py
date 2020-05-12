@@ -164,7 +164,7 @@ def get_total_lane_length_from_netfile(filepath:str) -> float:
     return total_lane_length
 
 
-def generate_rou_file(net_file:str, out_folder:str=None, conf:Type[SumoCommonRoadConfig]=SumoCommonRoadConfig) -> str:
+def generate_rou_file(net_file:str, out_folder:str=None, conf:SumoCommonRoadConfig=SumoCommonRoadConfig()) -> str:
     """
     Creates route & trips files using randomTrips generator.
 

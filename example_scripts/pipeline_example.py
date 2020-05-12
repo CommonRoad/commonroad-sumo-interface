@@ -27,7 +27,7 @@ scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
 cr_file = os.path.join(scenario_folder, conf.scenario_name, conf.scenario_name + '.xml')  # path to cr_map_file
 
 # convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
-scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_file, scenario_folder, conf)
+scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_file, conf)
 
 # start sumo simulation with ego vehicles
 sumo_sim = SumoSimulation()

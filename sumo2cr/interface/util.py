@@ -55,6 +55,7 @@ def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     cr2sumo['all_ids'] = {}
     return sumo2cr, cr2sumo
 
+
 def generate_cr_id(type:str, sumo_id:int, ids_sumo2cr:dict) -> int:
     """ 
     Generates a new commonroad ID without adding it to any ID dictionary.
