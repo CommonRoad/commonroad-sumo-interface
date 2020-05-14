@@ -64,7 +64,7 @@ class TestSumoSimulation(unittest.TestCase):
 
 
     def test_commonroad_scenarios_all_time_steps(self):
-        # self.scenarios = self.sumo_sim._initialize_new(conf, self.sumo_scenario_folder)
+        # self.scenarios = self.sumo_sim._initialize_new(conf, self.scenario_folder)
         self.sumo_sim._initialize_new(conf, self.sumo_scenario_folder)
 
         for step in range(conf.simulation_steps):

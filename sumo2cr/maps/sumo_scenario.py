@@ -5,7 +5,6 @@ from typing import List, Type
 import pathlib
 import xml.etree.ElementTree as et
 
-from sumo2cr.maps.cr_route_planner import RoutePlanner
 from xml.dom import minidom
 from sumo2cr.interface.util import NetError
 from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, convert_net_to_cr, generate_rou_file, add_params_in_rou_file
@@ -20,7 +19,7 @@ from sumo_config.default import SumoCommonRoadConfig
 try:
     from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
 except ImportError as e:
-    raise ImportError(f'crmapconverter can be installed from https://gitlab.lrz.de/cps/commonroad-map-tool!. {str(e)}')
+    raise ImportError(f'crmapconverter can be installed from https://gitlab.lrz.de/cps/commonroad-map-tool. {str(e)}')
 
 if 'SUMO_HOME' in os.environ:
     tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
@@ -47,15 +46,6 @@ class ScenarioWrapper:
         self.sumo_net = None
         self.lanelet_network: LaneletNetwork = None
         self._route_planner = None
-
-    @property
-    def route_planner(self):
-        if self._route_planner is None:
-            if self.lanelet_network is None:
-                raise ValueError('Init lanelet_network first!')
-
-            self._route_planner = RoutePlanner(self.lanelet_network)
-        return self._route_planner
 
     def initialize(self, scenario_name:str, sumo_cfg_file:str, cr_map_file:str, ego_start_time: int = None) -> None:
         """
@@ -86,7 +76,7 @@ class ScenarioWrapper:
         assert isinstance(config, SumoCommonRoadConfig), f'Expected type SumoCommonRoadConfig, got {type(config)}'
 
         obj = cls()
-        sumo_cfg_file = os.path.join(config.scenario_path, config.scenario_name, config.scenario_name + '.sumo.cfg')
+        sumo_cfg_file = os.path.join(config.scenarios_path, config.scenario_name, config.scenario_name + '.sumo.cfg')
         if cr_map_file is None:
             cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/',
                                        config.scenario_name, config.scenario_name + '.cr.xml')
@@ -123,7 +113,7 @@ class ScenarioWrapper:
         :return:total length of all lanes, conversion_possible
         """
         scenario_name = get_scenario_name_from_crfile(cr_file)
-        out_folder = os.path.join(conf.scenario_path, scenario_name)
+        out_folder = os.path.join(conf.scenarios_path, scenario_name)
         pathlib.Path(out_folder).mkdir(parents=False, exist_ok=True)
         net_file = os.path.join(out_folder, scenario_name + '.net.xml')
 
@@ -170,7 +160,7 @@ class ScenarioWrapper:
 
         sumo_scenario = cls()
         scenario_name = get_scenario_name_from_netfile(net_file)
-        out_folder = os.path.join(conf.scenario_path, scenario_name)
+        out_folder = os.path.join(conf.scenarios_path, scenario_name)
         pathlib.Path(out_folder).mkdir(parents=False, exist_ok=True)
 
         # create files

@@ -15,6 +15,7 @@ __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
+
 def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str) -> None:
     """
     Creates a video from the simulated scenario.
@@ -49,12 +50,12 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
 
     with writer.saving(fig, video_file_name, 100):
         for t in range (video_start, video_end):
-            if sumo_sim.conf.verbose is True:
-                _printProgressBar(t + 1 - video_start, video_end - video_start + 1, prefix ='Writing video:', suffix ='Complete')
+            if sumo_sim.conf.logging_level in ('DEBUG','CRITICAL','WARN'):
+                _printProgressBar(t + 1 - video_start, video_end - video_start + 1, prefix ='Writing video:',
+                                  suffix ='Complete')
             plt.cla()
             draw_plot(sumo_sim, t)
             writer.grab_frame()
-            plt.savefig(plot_dir + '/' + str(t) + '.svg')
 
 
 def draw_plot(sumo_sim: SumoSimulation, time_step:int = None, _draw_params_ego = None, _draw_params_obstacle = None) -> None:
@@ -123,7 +124,8 @@ def draw_plot(sumo_sim: SumoSimulation, time_step:int = None, _draw_params_ego =
     plt.draw()
 
 # Print iterations progress
-def _printProgressBar (iteration:int, total:int, prefix:str ='', suffix:str ='', decimals:int = 1, length:int = 100, fill:str ='█') -> None:
+def _printProgressBar (iteration:int, total:int, prefix:str ='', suffix:str ='', decimals:int = 1, length:int = 100,
+                       fill:str ='█') -> None:
     """
     Call in a loop to create terminal progress bar
 

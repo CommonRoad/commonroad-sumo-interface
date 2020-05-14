@@ -1,9 +1,13 @@
 """
 Minimal example, plugging in of trajectory planner required.
 """
+import copy
+from typing import List
+
+from commonroad.scenario.trajectory import State
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
-from scenarios.a9.scenario_config import Conf as conf
+from scenarios.a9.scenario_config import Conf
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -13,6 +17,7 @@ __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
+conf = Conf()
 sumo_sim = SumoSimulation()
 sumo_sim.initialize(conf)
 
@@ -25,7 +30,12 @@ for t in range(conf.simulation_steps):
     # plan trajectories for all ego vehicles
     for id, ego_vehicle in ego_vehicles.items():
         current_state = ego_vehicle.current_state
-        ego_trajectory =  # plug in a trajectory planner here
+
+        # plug in a trajectory planner here, currently staying on initial state
+        next_state = copy.deepcopy(current_state)
+        next_state.time_step = 1
+        ego_trajectory: List[State] = [next_state]
+
         ego_vehicle.set_planned_trajectory(ego_trajectory)
 
     sumo_sim.simulate_step()
