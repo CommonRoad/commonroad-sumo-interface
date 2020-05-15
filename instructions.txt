@@ -1,0 +1,8 @@
+The following steps are required, if you want to build the sumo-interface on your own
+If you want just to use the sumo interface, then follow the instructions under 'example_scripts/rpc/instructions.txt'
+
+Step 1: Install the requirements
+	
+	Build: 
+		docker build -t peterkocsistum/sumo-interface-test:ver0.3.0 .
+	TODO: create install script

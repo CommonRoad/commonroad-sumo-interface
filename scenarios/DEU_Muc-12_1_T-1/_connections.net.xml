@@ -1,0 +1,46 @@
+<!-- generated on 2020-02-21 12:25:52.536672 by 
+-->
+<connections>
+	<connection from="3543" to="3573"/>
+	<connection from="3549" to="3560"/>
+	<connection from="3550" to="3562"/>
+	<connection from="3550" to="3574"/>
+	<connection from="3552" to="3563"/>
+	<connection from="3552" to="3570"/>
+	<connection from="3553" to="3561"/>
+	<connection from="3553" to="3566"/>
+	<connection from="3555" to="3567"/>
+	<connection from="3555" to="3575"/>
+	<connection from="3556" to="3551"/>
+	<connection from="3556" to="3562"/>
+	<connection from="3556" to="3574"/>
+	<connection from="3558" to="3556"/>
+	<connection from="3559" to="3548"/>
+	<connection from="3561" to="3556"/>
+	<connection from="3561" to="3557"/>
+	<connection from="3564" to="3553"/>
+	<connection from="3564" to="3570"/>
+	<connection from="3565" to="3552"/>
+	<connection from="3565" to="3561"/>
+	<connection from="3567" to="3571"/>
+	<connection from="3567" to="3578"/>
+	<connection from="3568" to="3554"/>
+	<connection from="3568" to="3575"/>
+	<connection from="3569" to="3553"/>
+	<connection from="3569" to="3563"/>
+	<connection from="3572" to="3568"/>
+	<connection from="3572" to="3578"/>
+	<connection from="3573" to="3552"/>
+	<connection from="3573" to="3561"/>
+	<connection from="3573" to="3566"/>
+	<connection from="3574" to="3554"/>
+	<connection from="3574" to="3567"/>
+	<connection from="3575" to="3551"/>
+	<connection from="3575" to="3562"/>
+	<connection from="3576" to="3542"/>
+	<connection from="3576" to="3573"/>
+	<connection from="3577" to="3548"/>
+	<connection from="3577" to="3560"/>
+	<connection from="3579" to="3568"/>
+	<connection from="3579" to="3571"/>
+</connections>

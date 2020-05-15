@@ -6,6 +6,8 @@
 SUMO_GUI_BINARY = '/usr/bin/sumo-gui'
 # path to binary of adapted sumo repository (see readme)
 SUMO_BINARY = '/home/user/sumo/bin/sumo'
+# sumo version to be used
+SUMO_VERSION = ''
 
 # by default port 8873 is used, you can modify the port number
 TRACI_PORT = 8873

@@ -1,0 +1,16 @@
+<!-- generated on 2020-02-21 12:25:57.508788 by 
+-->
+<connections>
+	<connection from="225" to="228"/>
+	<connection from="231" to="239"/>
+	<connection from="231" to="240"/>
+	<connection from="235" to="226"/>
+	<connection from="237" to="226"/>
+	<connection from="237" to="228"/>
+	<connection from="237" to="224"/>
+	<connection from="237" to="228"/>
+	<connection from="238" to="232"/>
+	<connection from="238" to="240"/>
+	<connection from="241" to="232"/>
+	<connection from="241" to="239"/>
+</connections>

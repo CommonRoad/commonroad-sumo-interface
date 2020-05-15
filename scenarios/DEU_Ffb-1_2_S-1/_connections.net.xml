@@ -1,0 +1,16 @@
+<!-- generated on 2020-02-21 12:27:36.823972 by 
+-->
+<connections>
+	<connection from="49564" to="49568"/>
+	<connection from="49564" to="49572"/>
+	<connection from="49564" to="49576"/>
+	<connection from="49570" to="49566"/>
+	<connection from="49570" to="49572"/>
+	<connection from="49570" to="49576"/>
+	<connection from="49574" to="49566"/>
+	<connection from="49574" to="49568"/>
+	<connection from="49574" to="49576"/>
+	<connection from="49578" to="49566"/>
+	<connection from="49578" to="49568"/>
+	<connection from="49578" to="49572"/>
+</connections>

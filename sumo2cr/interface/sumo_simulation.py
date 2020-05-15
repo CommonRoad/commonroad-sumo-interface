@@ -1,4 +1,5 @@
 import sys, os
+from pathConfig import *
 from functools import lru_cache
 
 if 'SUMO_HOME' in os.environ:
@@ -61,7 +62,7 @@ class SumoSimulation:
         self.obstacle_shapes: Dict[int,Rectangle] = {}
         self.obstacle_types: Dict[int,str] = {}
         self.scenarios = ScenarioWrapper()
-        self.ego_vehicles: Dict[int, EgoVehicle] = dict()
+        self._ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = SumoCommonRoadConfig
         self._silent = False
         # enables dummy synchronization of ego vehicles without planner for testing
@@ -188,8 +189,8 @@ class SumoSimulation:
         # create ego vehicles if planning problem is given
         if planning_problem_set is not None:
             for planning_problem in planning_problem_set.planning_problem_dict.values():
-                cr_id = self.cr_scenario.generate_object_id()
-                sumo_id = self._create_sumo_id()
+                cr_id = 1000 # self.cr_scenario.generate_object_id()
+                sumo_id = str(self._create_sumo_id())
                 self.vehicledomain.add(sumo_id,generic_route_id)
                 self.ids_sumo2cr[sumo_config.default.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
@@ -382,6 +383,9 @@ class SumoSimulation:
 
                         self.obstacle_shapes[cr_id] = Rectangle(rand_l, rand_w)
                         self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
+                        # TODO: read vehicle types
+                        # veh_type = self.vehicledomain.getTypeID(str(veh_id))
+                        # print(veh_type)
                 elif veh_id in self.ids_sumo2cr['obstacleVehicle']:
                     # get obstacle vehicle state
                     self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state

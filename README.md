@@ -22,7 +22,7 @@ For installation we recommend building with:
 sudo apt-get install cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig
 cd sumo
 export SUMO_HOME="$PWD/sumo"
-mkdir build && cd build
+cd build
 cmake ..
 make -j8
 ```

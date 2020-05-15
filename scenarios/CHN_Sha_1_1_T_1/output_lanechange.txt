@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Sun Feb  2 13:02:59 2020 by Eclipse SUMO Version v1_0_1+1110-90054a62a5
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="/home/dad/PycharmProjects/untitled1/sumo-interfaces/sumo_interface/sumo2cr/maps/../../scenarios/CHN_Sha_1_1_T_1/CHN_Sha_1_1_T_1.net.xml"/>
+        <route-files value="/home/dad/PycharmProjects/untitled1/sumo-interfaces/sumo_interface/sumo2cr/maps/../../scenarios/CHN_Sha_1_1_T_1/CHN_Sha_1_1_T_1.rou.xml"/>
+    </input>
+
+    <output>
+        <lanechange-output value="/home/dad/PycharmProjects/untitled1/sumo-interfaces/sumo_interface/sumo2cr/maps/../../scenarios/CHN_Sha_1_1_T_1/output_lanechange.txt"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <step-length value="0.1"/>
+    </time>
+
+    <processing>
+        <time-to-teleport value="-1"/>
+        <lanechange.duration value="15"/>
+        <lanechange.smooth-change value="true"/>
+    </processing>
+
+    <report>
+        <verbose value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="42427"/>
+    </traci_server>
+
+    <gui_only>
+        <tracker-interval value="0.1"/>
+    </gui_only>
+
+</configuration>
+-->
+
+<lanechanges>
+    <change id="49" type="DEFAULT_VEHTYPE" time="6.30" from="1414_0" to="1414_1" dir="1" speed="18.35" pos="29.97" reason="" leaderGap="14.68" leaderSecureGap="0.00" followerGap="None" followerSecureGap="None" origLeaderGap="28.84" origLeaderSecureGap="25.65"/>
+    <change id="68" type="DEFAULT_VEHTYPE" time="9.10" from="1414_0" to="1414_1" dir="1" speed="6.08" pos="10.71" reason="" leaderGap="3.41" leaderSecureGap="0.00" followerGap="None" followerSecureGap="None" origLeaderGap="4.36" origLeaderSecureGap="0.21"/>
+    <change id="66" type="DEFAULT_VEHTYPE" time="12.00" from="1414_0" to="1414_1" dir="1" speed="14.77" pos="57.72" reason="" leaderGap="41.22" leaderSecureGap="0.00" followerGap="13.59" followerSecureGap="2.60" origLeaderGap="116.17" origLeaderSecureGap="0.00"/>
+    <change id="125" type="DEFAULT_VEHTYPE" time="13.40" from="1414_0" to="1414_1" dir="1" speed="5.70" pos="9.13" reason="" leaderGap="35.02" leaderSecureGap="0.00" followerGap="None" followerSecureGap="None" origLeaderGap="3.18" origLeaderSecureGap="0.00"/>
+    <change id="79" type="DEFAULT_VEHTYPE" time="15.80" from="1414_0" to="1414_1" dir="1" speed="21.13" pos="99.88" reason="" leaderGap="22.62" leaderSecureGap="15.18" followerGap="2.63" followerSecureGap="0.00" origLeaderGap="171.69" origLeaderSecureGap="0.00"/>
+    <change id="239" type="DEFAULT_VEHTYPE" time="25.10" from="1414_1" to="1414_0" dir="-1" speed="5.25" pos="8.73" reason="" leaderGap="9.50" leaderSecureGap="0.00" followerGap="None" followerSecureGap="None" origLeaderGap="3.29" origLeaderSecureGap="0.10"/>
+    <change id="264" type="DEFAULT_VEHTYPE" time="37.10" from="1414_0" to="1414_1" dir="1" speed="18.01" pos="91.69" reason="" leaderGap="19.87" leaderSecureGap="1.45" followerGap="6.66" followerSecureGap="4.06" origLeaderGap="25.73" origLeaderSecureGap="2.78"/>
+    <change id="358" type="DEFAULT_VEHTYPE" time="37.50" from="1414_0" to="1414_1" dir="1" speed="8.04" pos="16.25" reason="" leaderGap="17.17" leaderSecureGap="0.00" followerGap="None" followerSecureGap="None" origLeaderGap="7.07" origLeaderSecureGap="2.52"/>
+</lanechanges>

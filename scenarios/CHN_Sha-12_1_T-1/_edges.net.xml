@@ -1,0 +1,16 @@
+<!-- generated on 2020-02-21 12:25:34.882480 by 
+-->
+<edges>
+	<edge from="0" function="normal" id="10" numLanes="1" spreadType="center" to="1">
+		<lane index="0" length="47.77521228603243" shape="-4.1591,-6.325950000000001 -13.750699999999998,-12.0718 -28.24955,-20.5034 -45.08665,-30.964 " speed="13.88888888888889" width="2.4989175279611042"/>
+	</edge>
+	<edge from="2" function="normal" id="11" numLanes="1" spreadType="center" to="0">
+		<lane index="0" length="230.4413059746255" shape="-105.60415,209.53345 -54.57925,106.22695 -3.55385,2.9204499999999998 " speed="13.88888888888889" width="2.499973944955753"/>
+	</edge>
+	<edge from="0" function="normal" id="12" numLanes="1" spreadType="center" to="2">
+		<lane index="0" length="230.44929365969716" shape="-1.31035,4.02135 -52.3371,107.3327 -103.36330000000001,210.64195 " speed="13.88888888888889" width="2.500013076232275"/>
+	</edge>
+	<edge from="4" function="normal" id="13" numLanes="1" spreadType="center" to="0">
+		<lane index="0" length="46.16136253725802" shape="46.748400000000004,24.6408 31.4269,16.72035 18.563699999999997,9.581949999999999 11.19255,5.1066 6.60815,1.92695 " speed="13.88888888888889" width="2.4992439575603242"/>
+	</edge>
+</edges>

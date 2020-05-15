@@ -1,0 +1,22 @@
+<!-- generated on 2020-02-21 12:25:33.174239 by 
+-->
+<connections>
+	<connection from="240" to="241"/>
+	<connection from="240" to="244"/>
+	<connection from="242" to="239"/>
+	<connection from="242" to="244"/>
+	<connection from="243" to="239"/>
+	<connection from="243" to="241"/>
+	<connection from="244" to="246"/>
+	<connection from="244" to="248"/>
+	<connection from="244" to="249"/>
+	<connection from="245" to="243"/>
+	<connection from="245" to="248"/>
+	<connection from="245" to="249"/>
+	<connection from="247" to="243"/>
+	<connection from="247" to="246"/>
+	<connection from="247" to="249"/>
+	<connection from="250" to="243"/>
+	<connection from="250" to="246"/>
+	<connection from="250" to="248"/>
+</connections>

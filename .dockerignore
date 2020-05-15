@@ -1,0 +1,18 @@
+# Ignore everything
+**
+
+# Allow files and directories
+!/scenarios/**
+!/sumo2cr/**
+!/sumo_config/**
+!/sumolib_net/**
+!/crmapconverter/**
+!/pathConfig_docker.py
+!/requirements.txt
+
+# Ignore unnecessary files inside allowed directories
+# This should go after the allowed directories
+**/*~
+**/*.log
+**/.__pycache__
+**/.idea
