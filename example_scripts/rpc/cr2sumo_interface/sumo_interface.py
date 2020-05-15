@@ -15,8 +15,8 @@ class SumoInterface:
 
     def __init__(self):
         """Init empty object"""
-        self._sumo_container = DockerRunner("peterkocsistum/sumo-interface-test",
-                                            "ver{}".format(SumoClient.__version__))
+        # self._sumo_container = DockerRunner("peterkocsistum/sumo-interface-test",
+        #                                     "ver{}".format(SumoClient.__version__))
         self.sumo_client: SumoClient or None = None
 
     def start_simulator(self) -> SumoClient:
@@ -24,14 +24,14 @@ class SumoInterface:
         Starting SUMO and connecting to it
         :return: Client which can communicate with SUMO
         """
-        self._sumo_container.start()
-        container_ip = self._sumo_container.get_ip()
-        container_ports = self._sumo_container.get_exposed_ports()
-        if len(container_ports) == 0:
-            raise RuntimeError("Exposed Docker port not found")
-
-        container_address = "{}:{}".format(container_ip, container_ports[0])
-        # container_address = '127.0.0.1:50051'
+        # self._sumo_container.start()
+        # container_ip = self._sumo_container.get_ip()
+        # container_ports = self._sumo_container.get_exposed_ports()
+        # if len(container_ports) == 0:
+        #     raise RuntimeError("Exposed Docker port not found")
+        #
+        # container_address = "{}:{}".format(container_ip, container_ports[0])
+        container_address = '127.0.0.1:50051'
         self.sumo_client = SumoClient(container_address)
         if not self.sumo_client.check_connection():
             raise RuntimeError("Unable to establish connection to SumoSimulator")

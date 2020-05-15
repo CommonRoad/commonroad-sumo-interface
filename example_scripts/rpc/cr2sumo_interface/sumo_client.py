@@ -59,28 +59,46 @@ class SumoClient:
         # ---------------------------------------------------------------------------
         # ---------------------------- HELPER REQUESTS ------------------------------
 
-        self.request_stop_server = self._create_request_method('stop_server')
-        self.request_ping = self._create_request_method('ping')
+        self._request_stop_server = self._create_request_method('stop_server')
+        self._request_ping = self._create_request_method('ping')
 
         # ---------------------------- HELPER REQUESTS ------------------------------
         # ---------------------------------------------------------------------------
         # ---------------------- SIMULATION PROPERTY REQUESTS -----------------------
 
-        self.request_current_time_step = self._create_request_method('current_time_step')
-        self.request_ego_vehicles = self._create_request_method('ego_vehicles')
+        self._request_current_time_step = self._create_request_method('current_time_step')
+        self._request_ego_vehicles = self._create_request_method('ego_vehicles')
 
         # ---------------------- SIMULATION PROPERTY REQUESTS -----------------------
         # ---------------------------------------------------------------------------
+        # ---------------------- SIMULATION VARIABLE REQUESTS -----------------------
+
+        self._request_dt = self._create_request_method('dt')
+        self._request_planning_problem_set = self._create_request_method('planning_problem_set')
+        self._request_obstacle_states = self._create_request_method('obstacle_states')
+        self._request_simulationdomain = self._create_request_method('simulationdomain')
+        self._request_vehicledomain = self._create_request_method('vehicledomain')
+        self._request_routedomain = self._create_request_method('routedomain')
+        self._request_ids_sumo2cr = self._create_request_method('ids_sumo2cr')
+        self._request_ids_cr2sumo = self._create_request_method('ids_cr2sumo')
+        self._request_obstacle_shapes = self._create_request_method('obstacle_shapes')
+        self._request_obstacle_types = self._create_request_method('obstacle_types')
+        self._request_scenarios = self._create_request_method('scenarios')
+        self._request_conf = self._create_request_method('conf')
+        self._request_lateral_position_buffer = self._create_request_method('lateral_position_buffer')
+
+        # ---------------------- SIMULATION VARIABLE REQUESTS -----------------------
+        # ---------------------------------------------------------------------------
         # ----------------------- SIMULATION METHOD REQUESTS ------------------------
 
-        self.request_initialize = self._create_request_method('initialize')
-        self.request_init_ego_vehicles_from_planning_problem = self._create_request_method('init_ego_vehicles_from_planning_problem')
-        self.request_commonroad_scenario_at_time_step = self._create_request_method('commonroad_scenario_at_time_step')
-        self.request_commonroad_scenarios_all_time_steps = self._create_request_method('commonroad_scenarios_all_time_steps')
-        self.request_simulate_step = self._create_request_method('simulate_step')
-        self.request_get_ego_obstacles = self._create_request_method('get_ego_obstacles')
-        self.request_stop = self._create_request_method('stop')
-        self.request_check_lanelets_future_change = self._create_request_method('check_lanelets_future_change')
+        self._request_initialize = self._create_request_method('initialize')
+        self._request_init_ego_vehicles_from_planning_problem = self._create_request_method('init_ego_vehicles_from_planning_problem')
+        self._request_commonroad_scenario_at_time_step = self._create_request_method('commonroad_scenario_at_time_step')
+        self._request_commonroad_scenarios_all_time_steps = self._create_request_method('commonroad_scenarios_all_time_steps')
+        self._request_simulate_step = self._create_request_method('simulate_step')
+        self._request_get_ego_obstacles = self._create_request_method('get_ego_obstacles')
+        self._request_stop = self._create_request_method('stop')
+        self._request_check_lanelets_future_change = self._create_request_method('check_lanelets_future_change')
 
         # ----------------------- SIMULATION METHOD REQUESTS ------------------------
         # ---------------------------------------------------------------------------
@@ -183,12 +201,12 @@ class SumoClient:
     @Decorators.log_call(level=logging.DEBUG)
     def stop_server(self):
         """Stop the server"""
-        self.request_stop_server()
+        self._request_stop_server()
 
     @Decorators.log_call(level=logging.NOTSET)
     def ping(self):
         """Check whether the server is alive"""
-        self.request_ping()
+        self._request_ping()
 
     # ---------------------------- HELPER METHODS -------------------------------
     # ---------------------------------------------------------------------------
@@ -198,8 +216,7 @@ class SumoClient:
     @Decorators.log_call(level=logging.DEBUG)
     def current_time_step(self) -> int:
         """ :return: current time step of interface """
-        current_time_step = self.request_current_time_step()
-        return current_time_step
+        return self._request_current_time_step()
 
     @current_time_step.setter
     @Decorators.log_call(level=logging.DEBUG)
@@ -207,20 +224,205 @@ class SumoClient:
         """ Time step should not be set manually. """
         raise (ValueError('Time step should not be set manually'))
 
+    # ---------------------------------------------------------------------------
+
     @property
     @Decorators.log_call(level=logging.DEBUG)
     def ego_vehicles(self) -> Dict[int, EgoVehicle]:
         """ :return: the ego vehicles of the current simulation. """
-        ego_vehicles = self.request_ego_vehicles()
-        return ego_vehicles
+        return self._request_ego_vehicles()
 
     @ego_vehicles.setter
     @Decorators.log_call(level=logging.DEBUG)
     def ego_vehicles(self, ego_vehicles: Dict[int, EgoVehicle]):
         """ The setter of the ego_vehicles is not implemented yet """
-        raise (NotImplementedError('The setter of the ego_vehicles is not implemented yet'))
+        raise (ValueError('Cannot add ego_vehicles manually, use init_ego_vehicles_from_planning_problem()'))
 
     # ------------------------- SIMULATION PROPERTIES ---------------------------
+    # ---------------------------------------------------------------------------
+    # ---------------------- SIMULATION VARIABLE REQUESTS -----------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def dt(self):
+        """ :return: dt of the simulation """
+        return self._request_dt()
+
+    @dt.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def dt(self, dt):
+        """ The setter of the dt is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def planning_problem_set(self):
+        """ :return: planning_problem_set of the simulation """
+        return self._request_planning_problem_set()
+
+    @planning_problem_set.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def planning_problem_set(self, planning_problem_set):
+        """ The setter of the planning_problem_set is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def obstacle_states(self):
+        """ :return: obstacle_states of the simulation """
+        return self._request_obstacle_states()
+
+    @obstacle_states.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def obstacle_states(self, obstacle_states):
+        """ The setter of the obstacle_states is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def simulationdomain(self):
+        """ :return: simulationdomain of the simulation """
+        return self._request_simulationdomain()
+
+    @simulationdomain.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def simulationdomain(self, simulationdomain):
+        """ The setter of the simulationdomain is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def vehicledomain(self):
+        """ :return: vehicledomain of the simulation """
+        return self._request_vehicledomain()
+
+    @vehicledomain.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def vehicledomain(self, vehicledomain):
+        """ The setter of the vehicledomain is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def routedomain(self):
+        """ :return: routedomain of the simulation """
+        return self._request_routedomain()
+
+    @routedomain.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def routedomain(self, routedomain):
+        """ The setter of the routedomain is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def ids_sumo2cr(self):
+        """ :return: ids_sumo2cr of the simulation """
+        return self._request_ids_sumo2cr()
+
+    @ids_sumo2cr.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def ids_sumo2cr(self, ids_sumo2cr):
+        """ The setter of the ids_sumo2cr is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def ids_cr2sumo(self):
+        """ :return: ids_cr2sumo of the simulation """
+        return self._request_ids_cr2sumo()
+
+    @ids_cr2sumo.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def ids_cr2sumo(self, ids_cr2sumo):
+        """ The setter of the ids_cr2sumo is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def obstacle_shapes(self):
+        """ :return: obstacle_shapes of the simulation """
+        return self._request_obstacle_shapes()
+
+    @obstacle_shapes.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def obstacle_shapes(self, obstacle_shapes):
+        """ The setter of the obstacle_shapes is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def obstacle_types(self):
+        """ :return: obstacle_types of the simulation """
+        return self._request_obstacle_types()
+
+    @obstacle_types.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def obstacle_types(self, obstacle_types):
+        """ The setter of the obstacle_types is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def scenarios(self):
+        """ :return: scenarios of the simulation """
+        return self._request_scenarios()
+
+    @scenarios.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def scenarios(self, scenarios):
+        """ The setter of the scenarios is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def conf(self):
+        """ :return: scenarios of the simulation """
+        return self._request_conf()
+
+    @conf.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def conf(self, conf):
+        """ The setter of the conf is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------------------------------------------------------------
+
+    @property
+    @Decorators.log_call(level=logging.DEBUG)
+    def lateral_position_buffer(self):
+        """ :return: scenarios of the simulation """
+        return self._request_lateral_position_buffer()
+
+    @lateral_position_buffer.setter
+    @Decorators.log_call(level=logging.DEBUG)
+    def lateral_position_buffer(self, lateral_position_buffer):
+        """ The setter of the lateral_position_buffer is not implemented yet """
+        raise NotImplementedError('Member variable setter is not supported yet')
+
+    # ---------------------- SIMULATION VARIABLE REQUESTS -----------------------
     # ---------------------------------------------------------------------------
     # --------------------------- SIMULATION METHODS ----------------------------
 
@@ -230,7 +432,7 @@ class SumoClient:
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
         :param conf: configuration object. If None, use default configuration.
         """
-        self.request_initialize(conf)
+        self._request_initialize(conf)
 
     @Decorators.log_call(level=logging.DEBUG)
     def init_ego_vehicles_from_planning_problem(self, planning_problem_set: PlanningProblemSet) -> None:
@@ -239,7 +441,7 @@ class SumoClient:
 
         :param planning_problem_set: The planning problem set which defines the ego vehicles.
         """
-        self.request_init_ego_vehicles_from_planning_problem(planning_problem_set)
+        self._request_init_ego_vehicles_from_planning_problem(planning_problem_set)
 
     @Decorators.log_call(level=logging.DEBUG)
     def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False):
@@ -261,7 +463,7 @@ class SumoClient:
         :param add_ego: whether to add ego vehicles to the scenario.
         :param start_0: if set to true, initial time step of vehicles is 0, otherwise, the current time step
         """
-        return self.request_commonroad_scenario_at_time_step(time_step, add_ego, start_0)
+        return self._request_commonroad_scenario_at_time_step(time_step, add_ego, start_0)
 
     @Decorators.log_call(level=logging.DEBUG)
     def commonroad_scenarios_all_time_steps(self, lanelet_network: LaneletNetwork = None) -> Scenario:
@@ -270,12 +472,12 @@ class SumoClient:
         :param lanelet_network:
         :return: list of cr scenarios, list of cr scenarios with ego, list of planning problem sets)
         """
-        return self.request_commonroad_scenarios_all_time_steps(lanelet_network)
+        return self._request_commonroad_scenarios_all_time_steps(lanelet_network)
 
     @Decorators.log_call(level=logging.DEBUG)
     def simulate_step(self) -> None:
         """ Executes next simulation step (consisting of delta_steps sub-steps with dt_sumo=dt/delta_steps) in SUMO """
-        self.request_simulate_step()
+        self._request_simulate_step()
 
     @Decorators.log_call(level=logging.DEBUG)
     def get_ego_obstacles(self, time_step: Union[int, None] = None) -> List[DynamicObstacle]:
@@ -284,12 +486,12 @@ class SumoClient:
         :param time_step: initial time step, if None, get complete driven trajectory
         :return:
         """
-        return self.request_get_ego_obstacles(time_step)
+        return self._request_get_ego_obstacles(time_step)
 
     @Decorators.log_call(level=logging.DEBUG)
     def stop(self) -> None:
         """ Exits SUMO Simulation """
-        self.request_stop()
+        self._request_stop()
 
     @Decorators.log_call(level=logging.DEBUG)
     def check_lanelets_future_change(self, current_state:State, planned_traj:List[State]) -> Tuple[str, int]:
@@ -303,7 +505,7 @@ class SumoClient:
         :return: lc_status, lc_duration: lc_status is the status of the lanelet change in the next time_window; lc_duration is the unit of time steps (using sumo dt)
 
         """
-        return self.request_check_lanelets_future_change(current_state, planned_traj)
+        return self._request_check_lanelets_future_change(current_state, planned_traj)
 
     # --------------------------- SIMULATION METHODS ----------------------------
     # ---------------------------------------------------------------------------

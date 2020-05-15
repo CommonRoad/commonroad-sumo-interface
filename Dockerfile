@@ -9,28 +9,6 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update
 
 # --------------------------------------------- 
-# ---- Add the SUMO-CommonRoad Interface ------
-# --------------------------------------------- 
-ADD scenarios               /home/scenarios
-ADD sumo2cr                 /home/sumo2cr
-ADD sumo_config             /home/sumo_config
-ADD sumolib_net             /home/sumolib_net
-ADD pathConfig_docker.py    /home/pathConfig.py
-
-# Install CommonRoad Interface dependencies
-RUN apt-get -qq install \
-    python3-pip \
-    python3-dev \
-    python3
-
-ADD requirements.txt /temp/
-RUN pip3 install --requirement /temp/requirements.txt
-
-# Add startup command for the interface server
-EXPOSE 50051
-CMD [ "python3", "-u" ,"/home/sumo2cr/interface/sumo_server.py" ]
-
-# --------------------------------------------- 
 # ------ Checkout commonroad-map-tool ---------
 # --------------------------------------------- 
 ADD crmapconverter             /home/crmapconverter
@@ -48,6 +26,7 @@ RUN apt-get -qq install git
 # -------- Install SUMO dependencies ----------
 # --------------------------------------------- 
 RUN apt-get -qq install \
+    python3 \
     wget \
     curl\
     g++ \
@@ -83,7 +62,30 @@ RUN cp -r /temp/sumo/bin     /home/sumo/bin      \
 ENV PYTHONPATH=/home  
 ENV SUMO_HOME=/home/sumo
 
+# --------------------------------------------- 
+# ---- Add the SUMO-CommonRoad Interface ------
+# --------------------------------------------- 
+ADD scenarios               /home/scenarios
+ADD sumo2cr                 /home/sumo2cr
+ADD sumo_config             /home/sumo_config
+ADD sumolib_net             /home/sumolib_net
+ADD pathConfig_docker.py    /home/pathConfig.py
+
+# Install CommonRoad Interface dependencies
+RUN apt-get -qq install \
+    python3-pip \
+    python3-dev
+
+ADD requirements.txt /temp/
+RUN pip3 install --requirement /temp/requirements.txt
+
+# Add startup command for the interface server
+EXPOSE 50051
+ENV rpc_server_log_level=info
+ENTRYPOINT python3 -u /home/sumo2cr/rpc/sumo_server.py --log_level $rpc_server_log_level
+
 # Clean the image
+WORKDIR /
 RUN rm -rf /temp
 RUN apt-get -qq remove --purge \
     wget \

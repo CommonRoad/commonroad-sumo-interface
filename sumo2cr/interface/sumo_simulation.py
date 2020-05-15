@@ -62,7 +62,7 @@ class SumoSimulation:
         self.obstacle_shapes: Dict[int,Rectangle] = {}
         self.obstacle_types: Dict[int,str] = {}
         self.scenarios = ScenarioWrapper()
-        self.ego_vehicles: Dict[int, EgoVehicle] = dict()
+        self._ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = SumoCommonRoadConfig
         self._silent = False
         # enables dummy synchronization of ego vehicles without planner for testing
