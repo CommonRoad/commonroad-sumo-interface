@@ -4,6 +4,9 @@ from typing import List
 
 
 class SumoConf(SumoCommonRoadConfig):
+    # logging level for logging module
+    logging_level = 'INFO'  # select DEBUG, INFO, WARNING, ERROR, CRITICAL
+
     # simulation
     dt = 0.1  # length of simulation step
     delta_steps = 1  # number of substeps simulated in SUMO during every dt

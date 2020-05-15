@@ -1,25 +1,48 @@
 # sumo id prefix
+import os
+
 from commonroad.common.util import Interval
 from typing import List
 
+from commonroad.scenario.obstacle import ObstacleType
+
 EGO_ID_START = 'egoVehicle'
-# CommonRoad id prefixes
-ID_DICT={'laneExt': 1, 'laneSpecial': 2, 'obstacleVehicle': 3, 'egoVehicle': 4}
+
+# CommonRoad ID prefixes
+ID_DICT={'obstacleVehicle': 3, 'egoVehicle': 4}
+
+# sumo type to CommonRoad obstacle type
+TYPE_MAPPING = {'DEFAULT_VEHTYPE': ObstacleType.CAR,
+                'passenger': ObstacleType.CAR,
+                'truck': ObstacleType.TRUCK,
+                'bus': ObstacleType.BUS,
+                'bicycle': ObstacleType.BICYCLE,
+                'pedestrian': ObstacleType.PEDESTRIAN}
 
 
 class SumoCommonRoadConfig:
-    verbose = False
+    # logging level for logging module
+    logging_level = 'INFO'  # select DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+    # default path under which the scenario folder with name SumoCommonRoadConfig.scenario_name are located
+    scenarios_path = os.path.join(os.path.dirname(__file__), '../scenarios/')
+
+    # scenario name and also folder name under which all scenario files are stored
+    scenario_name = '<scenario_name>'
+
     # simulation
     dt = 0.1  # length of simulation step of the interface
     delta_steps = 2  # number of sub-steps simulated in SUMO during every dt
     presimulation_steps = 30  # number of time steps before simulation with ego vehicle starts
     simulation_steps = 100  # number of simulated (and synchronized) time steps
     with_sumo_gui = False
+    # lateral resolution > 0 enables SUMO'S sublane model, see https://sumo.dlr.de/docs/Simulation/SublaneModel.html
+    lateral_resolution = 0
 
     # plotting
     video_start = 1
     video_end = 100
-    scenario_name = '<scenario_name>'
+
     # autoscale plot limits; plot_x1,plot_x2, plot_y1, plot_y2 only works if plot_auto is False
     plot_auto = True
 
@@ -46,7 +69,7 @@ class SumoCommonRoadConfig:
     n_ego_vehicles: int = 0  # number of ego vehicles
     ego_ids: List[int] = []  # if desired ids of ego_vehicle known, specify here
     ego_start_time: int = 10
-    departure_time_ego = 3 #desired departure time ego vehicle
+    departure_time_ego = 3 # desired departure time ego vehicle
 
     #ego vehicle sync parameters
     lanelet_check_time_window = int(2/dt)  # Time window to detect the lanelet change in seconds
@@ -56,8 +79,8 @@ class SumoCommonRoadConfig:
     lane_change_tol = 0.00  # tolerance for detecting start of lane change
 
     # sumo traffic generation
-    fringe_factor: int = 1000000000  # probability that vehicles will start at the fringe of the network (edges without
-                                     # predecessor), and end at the fringe of the network (edges without successor).
+    fringe_factor: int = 1000000000   # probability that vehicles will start at the fringe of the network (edges without
+                                      # predecessor), and end at the fringe of the network (edges without successor).
     veh_per_second = 50  # number of vehicle departures per second
     departure_interval_vehicles = Interval(0, 30)  # Interval of departure times for vehicles
     n_vehicles_max: int = 30  # max. number of vehicles in route file

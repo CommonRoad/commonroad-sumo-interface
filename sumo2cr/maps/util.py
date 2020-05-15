@@ -1,6 +1,8 @@
 import os
 import subprocess
 from typing import List, Type
+
+from commonroad.scenario.scenario import Tag
 from xml.dom import minidom
 from xml.etree import ElementTree as et
 
@@ -61,9 +63,9 @@ def convert_net_to_cr(net_file:str, out_folder:str=None,verbose=False) -> str:
     # write CommonRoad scenario to file
     commonroad_writer = CommonRoadFileWriter(scenario, planning_problem_set=None,
                                              source="Converted from SUMO net using netconvert and OpenDRIVE 2 Lanelet Converter",
-                                             tags='',author='',affiliation='')
-    with open(cr_map_file, "w") as fh:
-        commonroad_writer.write_scenario_to_file_io(file_io=fh)
+                                             tags=set(Tag.simulated), author='', affiliation='')
+
+    commonroad_writer.write_scenario_to_file(cr_map_file)
 
     return cr_map_file
 
@@ -162,7 +164,7 @@ def get_total_lane_length_from_netfile(filepath:str) -> float:
     return total_lane_length
 
 
-def generate_rou_file(net_file:str, out_folder:str=None, conf:Type[SumoCommonRoadConfig]=SumoCommonRoadConfig) -> str:
+def generate_rou_file(net_file:str, out_folder:str=None, conf:SumoCommonRoadConfig=SumoCommonRoadConfig()) -> str:
     """
     Creates route & trips files using randomTrips generator.
 

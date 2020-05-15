@@ -6,16 +6,14 @@ Tutorial script, which
 """
 
 import os
-import matplotlib.pyplot as plt
-from typing import List
-from commonroad.visualization.draw_dispatch_cr import draw_object
-from commonroad.common.util import Interval
-from commonroad.scenario.trajectory import State
+
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
-from scenarios.Madrid.sumo_config import SumoConf as conf  # adpat to corresponding configuration file
 
+from scenarios.Madrid.sumo_config import SumoConf   # adapt to corresponding configuration file
+
+conf = SumoConf()
 
 __author__ = "Moritz Klischat, Chuxuan Li"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -27,15 +25,13 @@ conf.scenario_name = 'Madrid'
 scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
 
 cr_file = os.path.join(scenario_folder, conf.scenario_name, conf.scenario_name + '.xml')  # path to cr_map_file
-net_file = os.path.join(scenario_folder, conf.scenario_name, conf.scenario_name + '.net.xml') # path to write sumo_net_file
 
 # convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
-ScenarioWrapper.init_from_cr_file(cr_file, scenario_folder, conf)
-
+scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_file, conf)
 
 # start sumo simulation with ego vehicles
 sumo_sim = SumoSimulation()
-sumo_sim.initialize(conf)
+sumo_sim.initialize(conf, scenario_wrapper=scenario_wrapper)
 
 output_folder = scenario_folder #"/path/to/output_folder"
 
@@ -54,3 +50,5 @@ for t in range(conf.simulation_steps):
 sumo_sim.stop()
 
 create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
+
+print('Finished!')

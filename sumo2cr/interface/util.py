@@ -4,7 +4,8 @@ import xml.etree.ElementTree as et
 import warnings
 
 import sumo_config.default
-from typing import List, Tuple
+from sumo_config import plot_params
+from typing import List, Tuple, Set
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -54,7 +55,8 @@ def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     cr2sumo['all_ids'] = {}
     return sumo2cr, cr2sumo
 
-def generate_cr_id(type:str, sumo_id:int, ids_sumo2cr:dict) -> int:
+
+def generate_cr_id(type:str, sumo_id:int, ids_sumo2cr:dict, lanelet_ids:Set[int]) -> int:
     """ 
     Generates a new commonroad ID without adding it to any ID dictionary.
     
@@ -72,10 +74,18 @@ def generate_cr_id(type:str, sumo_id:int, ids_sumo2cr:dict) -> int:
     elif sumo_id in ids_sumo2cr['all_ids']:
         raise ValueError(
             'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'.format(sumo_id))
-        # If this case happens for auto-generated nets, this code will have to be changed. Conversion of SUMO id to
-        # cr id would have to incorporate type.
 
-    cr_id = int(str(sumo_config.default.ID_DICT[type]) + str(len(ids_sumo2cr[type])))
+    if len(ids_sumo2cr[type]) > 0:
+        counter = int(str(max(list(ids_sumo2cr[type].values())))[1:]) + 1
+    else:
+        counter = 0
+
+    # prevent ids that taken for lanelets
+    cr_id = int(str(sumo_config.default.ID_DICT[type]) + str(counter))
+    while cr_id in lanelet_ids:
+        counter += 1
+        cr_id = int(str(sumo_config.default.ID_DICT[type]) + str(counter))
+
     return cr_id
 
 
@@ -140,16 +150,3 @@ class RouteError(Exception):
     """
     def __str__(self):
         return repr('There is no route-file.')
-
-
-
-class OutOfLanelet(Exception):
-    """ 
-    Exception raised if the position of the ego vehicle is outside all lanelets.
-    
-    """
-    def __init__(self, position):
-        self.position = position
-
-    def __str__(self):
-        return repr('The position %s is not part of any lanelet.' % self.position)
