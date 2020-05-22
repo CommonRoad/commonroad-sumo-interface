@@ -88,4 +88,10 @@ sumo_sim.stop()
 create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
 ```
 
+# Build and use docker image
+The [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository provides user interface for the simulation of CommonRoad scenarios using SUMO. It uses the docker image of this repository. To build the docker image, call
+~~~
+docker build -t gitlab.lrz.de:5005/cps/commonroad-sumo-manager/sumo-interface:ver<desired_version> .
+~~~
+
 [1] Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility

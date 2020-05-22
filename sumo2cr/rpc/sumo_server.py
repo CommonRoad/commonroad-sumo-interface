@@ -5,11 +5,16 @@ import argparse
 import signal
 import pickle
 import grpc
+from grpc import RpcMethodHandler
+import os
+import errno
+from grpc import ServerCredentials
 from functools import wraps
 from functools import partial
 import inspect
 
 from sumo2cr.interface.sumo_simulation import SumoSimulation
+from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -48,6 +53,7 @@ class SumoRPCServer:
 
     def __init__(self, logging_level: int = logging.INFO):
         """Init empty object"""
+        logging.basicConfig()
         self.logger.setLevel(log_level)
         self._stop_event = threading.Event()
         signal.signal(signal.SIGINT, self.handle_signal)
@@ -56,6 +62,7 @@ class SumoRPCServer:
         self._port = 50051
         self._address = "{}:{}".format(self._ip, self._port)
         self._sumo_sim = SumoSimulation()
+        self._request_handler = SumoRPCServer.RequestHandler()
 
     def __del__(self):
         """ Destruct the object """
@@ -69,14 +76,27 @@ class SumoRPCServer:
 
     def serve(self):
         """Starting the serve over RPC"""
+        server_credentials = self.create_credentials()
+
         server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
         self.register_services(server)
-        server.add_insecure_port(self._address)
+        server.add_secure_port(self._address, server_credentials)
         server.start()
         self.logger.info("SumoSimulation server started, listening on port {}".format(self._port))
         self._stop_event.wait()
         server.stop(grace=1)
         self.logger.info("SumoSimulation server terminated".format(self._port))
+
+    @staticmethod
+    def create_credentials() -> ServerCredentials:
+        """Create gRPC credentials"""
+        # read in key and certificate
+        with open('sumo2cr/rpc/server.key', 'rb') as f:
+            private_key = f.read()
+        with open('sumo2cr/rpc/server.crt', 'rb') as f:
+            certificate_chain = f.read()
+
+        return grpc.ssl_server_credentials(((private_key, certificate_chain,),))
 
     def register_services(self, server):
         """
@@ -93,8 +113,13 @@ class SumoRPCServer:
         Registering helper methods for the RPC server
         :param server: The rpc server to which the methods will be registered
         """
-        rpc_method_handlers = {'stop_server': self.create_request_handler(self.stop_server, log_call=True),
-                               'ping': self.create_request_handler(self.ping, log_call=True)}
+        rpc_method_handlers = {
+            'stop_server': self._request_handler.create_request_handler(self.stop_server, log_call=True),
+            'ping': self._request_handler.create_request_handler(self.ping, log_call=True),
+            'upload':
+                self._request_handler.create_client_streaming_handler(self.upload, log_call=True),
+            'generate_maps_from_cr_file': self._request_handler.create_request_handler(self.generate_maps_from_cr_file,
+                                                                                       log_call=True)}
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -112,7 +137,8 @@ class SumoRPCServer:
         for sumo_interface_public_method in sumo_interface_public_methods:
             rpc_method_handlers.update(
                 {sumo_interface_public_method[0]:
-                     self.create_request_handler(sumo_interface_public_method[1], self._sumo_sim, log_call=True)})
+                     self._request_handler.create_request_handler(sumo_interface_public_method[1], self._sumo_sim,
+                                                                  log_call=True)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -130,8 +156,8 @@ class SumoRPCServer:
         for sumo_interface_public_variable in sumo_interface_public_properties:
             rpc_method_handlers.update(
                 {sumo_interface_public_variable[0]:
-                     self.create_request_handler(
-                         partial(getattr, self._sumo_sim, sumo_interface_public_variable[0]), log_call=False)})
+                    self._request_handler.create_request_handler(
+                        partial(getattr, self._sumo_sim, sumo_interface_public_variable[0]), log_call=False)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -148,47 +174,70 @@ class SumoRPCServer:
         for sumo_interface_public_variable in sumo_interface_public_variables:
             rpc_method_handlers.update(
                 {sumo_interface_public_variable:
-                     self.create_request_handler(
-                         partial(getattr, self._sumo_sim, sumo_interface_public_variable), log_call=False)})
+                    self._request_handler.create_request_handler(
+                        partial(getattr, self._sumo_sim, sumo_interface_public_variable), log_call=False)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
         server.add_generic_rpc_handlers((generic_handler,))
 
-    def create_request_handler(self, func_to_be_handled, obj_to_bind_during_handling=None, log_call=False):
+    class RequestHandler:
         """
-        Function to create rpc request from function or member
-        :param func_to_be_handled: The function to be handled
-        :param obj_to_bind_during_handling: Object to which the function can be bounded
+        Class for creating gRPC request handlers
         """
+        _EMPTY_MESSAGE = (None,)
 
-        def unpack_tuple_parameters(func, obj_to_bind=None):
+        @staticmethod
+        def _grpc_unary_unary_call(func, obj_to_bind=None):
             """
-            Function wrapper to get the method argument from the passed tuple
+            Function wrapper to get the method argument from the passed tuple and pack the result into tuple
             :param func: The function to be wrapped
             :param obj_to_bind: Object to which the function can be bounded
             """
-            empty_message = (None,)
 
             @wraps(func)
-            def unpack_tuples_and_call(request, context):
+            def func_called_with_arguments(request, context):
+                if obj_to_bind is not None:
+                    func_to_call = partial(func, obj_to_bind)
+                else:
+                    func_to_call = func
+
+                args = list(request)
+                if len(args) == 1 and args[0] is None:
+                    args = []
+                ret_val = func_to_call(*args)
+
+                if ret_val is None:
+                    ret_val = SumoRPCServer.RequestHandler._EMPTY_MESSAGE
+                return ret_val
+
+            return func_called_with_arguments
+
+        @staticmethod
+        def _grpc_stream_unary_call(func, obj_to_bind=None):
+            """
+            Function wrapper to call the given function and pack the result into tuple
+            :param func: The function to be wrapped
+            :param obj_to_bind: Object to which the function can be bounded
+            """
+
+            @wraps(func)
+            def stream_func(request_iterator, context):
                 if obj_to_bind is not None:
                     func_to_call_unpacked = partial(func, obj_to_bind)
                 else:
                     func_to_call_unpacked = func
 
-                args = list(request)
-                if len(args) == 1 and args[0] is None:
-                    args = []
+                ret_val = func_to_call_unpacked(request_iterator)
 
-                ret_val = func_to_call_unpacked(*args)
                 if ret_val is None:
-                    ret_val = empty_message
+                    ret_val = SumoRPCServer.RequestHandler._EMPTY_MESSAGE
                 return ret_val
 
-            return unpack_tuples_and_call
+            return stream_func
 
-        def pack(obj) -> bytes:
+        @staticmethod
+        def _pack(obj) -> bytes:
             """
             Packs the specified object into bytes message
             :param obj: The object to be packed
@@ -196,9 +245,10 @@ class SumoRPCServer:
             try:
                 return pickle.dumps(obj)
             except Exception as e:
-                self.logger.critical("Exception occurred during packing the object: {}".format(e))
+                SumoRPCServer.logger.critical("Exception occurred during packing the object: {}".format(e))
 
-        def unpack(msg: bytes) -> object:
+        @staticmethod
+        def _unpack(msg: bytes) -> object:
             """
             Unpacks the specified bytes message into specified object
             :param msg: The message to be unpacked
@@ -206,16 +256,74 @@ class SumoRPCServer:
             try:
                 return pickle.loads(msg)
             except Exception as e:
-                self.logger.critical("Exception occurred during unpacking the messsage: {}".format(e))
+                SumoRPCServer.logger.critical("Exception occurred during unpacking the messsage: {}".format(e))
 
-        request_function = unpack_tuple_parameters(func_to_be_handled, obj_to_bind_during_handling)
-        if log_call:
-            request_function = self.Decorators.log_call(level=logging.DEBUG)(request_function)
+        def create_request_handler(self, func_to_be_handled, obj_to_bind_during_handling=None,
+                                   log_call=False) -> RpcMethodHandler:
+            """
+            Function to create rpc request from function or member
+            :param func_to_be_handled: The function to be handled
+            :param obj_to_bind_during_handling: Object to which the function can be bounded
+            """
 
-        return grpc.unary_unary_rpc_method_handler(
-            request_function,
-            request_deserializer=unpack,
-            response_serializer=pack)
+            request_function = self._grpc_unary_unary_call(func_to_be_handled, obj_to_bind_during_handling)
+            if log_call:
+                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
+
+            return grpc.unary_unary_rpc_method_handler(
+                request_function,
+                request_deserializer=self._unpack,
+                response_serializer=self._pack)
+
+        def create_client_streaming_handler(self, func_to_be_handled, obj_to_bind_during_handling=None,
+                                            log_call=False) -> RpcMethodHandler:
+            """
+            Function to create rpc request from function or member
+            :param func_to_be_handled: The function to be handled
+            :param obj_to_bind_during_handling: Object to which the function can be bounded
+            """
+
+            request_function = self._grpc_stream_unary_call(func_to_be_handled, obj_to_bind_during_handling)
+            if log_call:
+                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
+
+            return grpc.stream_unary_rpc_method_handler(
+                request_function,
+                request_deserializer=self._unpack,
+                response_serializer=self._pack)
+
+    def generate_maps_from_cr_file(self, scenario_name):
+        """
+        Convert commonroad scenario to necessary formats
+        :param scenario_name: Name of the scenario.
+            The commonroad scenario file must be present under <context_root>/scenario_name/scenario.cr.xml
+        """
+        cr_file = os.path.join(self._sumo_sim.conf.scenarios_path, scenario_name,
+                               scenario_name + '.cr.xml')  # path to cr_map_file
+        self._sumo_sim.scenarios = ScenarioWrapper.init_from_cr_file(cr_file)
+
+    def upload(self, content_iterator):
+        """
+        Upload a single file to the RPC server. The first chunk of the content contains the file path relatively to the
+        context's main directory
+        :param content_iterator: The iterator of the content from which the file's content can be read
+        """
+        relative_file_path = next(content_iterator)
+        cr_file = os.path.join(self._sumo_sim.conf.scenarios_path, relative_file_path)  # path to cr_map_file
+
+        if not os.path.exists(os.path.dirname(cr_file)):
+            try:
+                os.makedirs(os.path.dirname(cr_file))
+            except OSError as exc:  # Guard against race condition
+                if exc.errno != errno.EEXIST:
+                    raise
+
+        def save_chunks_to_file(chunks, filename):
+            with open(filename, 'wb') as f:
+                for chunk in chunks:
+                    f.write(chunk)
+
+        save_chunks_to_file(content_iterator, cr_file)
 
     def ping(self):
         """Simple ping to test the connection"""
@@ -227,6 +335,7 @@ class SumoRPCServer:
 
 
 def get_args():
+    """Parse program arguments"""
     parser = argparse.ArgumentParser(
         description='RPC Server providing SUMO simulation functionalities for CommonRoad scenarios')
     parser.add_argument('--log_level', '-ll', type=str, help="Level of the logging",
