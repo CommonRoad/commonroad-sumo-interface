@@ -30,10 +30,6 @@ class Conf(SumoCommonRoadConfig):
     window_width = 150
     window_height = 200
 
-    # Map conversion from CR to Sumo
-    # Maximum distance within which the Sumo nodes are combined
-    max_node_distance = 20
-
     # adjust speed limits
     overwrite_speed_limit = 120  # [m/s]
 
@@ -60,8 +56,8 @@ class Conf(SumoCommonRoadConfig):
     max_veh_per_km: int = 50  # max. number of vehicles per km
 
     # other vehicles size bound (values are sampled from normal distribution within bounds)
-    vehicle_length_left_bound = 0.4
-    vehicle_width_left_bound = 0.2
+    vehicle_length_interval = 0.4
+    vehicle_width_interval = 0.2
 
     # probability distribution of different vehicle classes. Do not need to sum up to 1.
     veh_distribution = {

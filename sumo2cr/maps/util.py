@@ -1,8 +1,7 @@
 import os
 import subprocess
-from typing import List, Type
+from typing import List
 
-from commonroad.scenario.scenario import Tag
 from xml.dom import minidom
 from xml.etree import ElementTree as et
 
@@ -10,11 +9,6 @@ import sumolib
 import numpy as np
 import warnings
 
-from commonroad.common.util import Interval
-from lxml import etree
-from commonroad.common.file_writer import CommonRoadFileWriter
-from opendrive2lanelet.network import Network
-from opendrive2lanelet.opendriveparser.parser import parse_opendrive
 from sumo_config.default import EGO_ID_START
 from sumo_config.default import SumoCommonRoadConfig
 
@@ -26,48 +20,6 @@ __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
-
-def convert_net_to_cr(net_file:str, out_folder:str=None,verbose=False) -> str:
-    """
-    Converts .net file to CommonRoad xml using netconvert and OpenDRIVE 2 Lanelet Converter.
-
-    :param net_file: path of .net.xml file
-    :param out_folder: path of output folder for CommonRoad scenario.
-
-    :return: commonroad map file
-    """
-    assert isinstance(net_file,str)
-
-    if out_folder is None:
-        out_folder = os.path.dirname(net_file)
-
-    # filenames
-    scenario_name = get_scenario_name_from_netfile(net_file)
-    opendrive_file = os.path.join(out_folder, scenario_name + '.xodr')
-    cr_map_file = os.path.join(out_folder, scenario_name + '.cr.xml')
-
-    # convert to OpenDRIVE file using netconvert
-    out = subprocess.check_output(['netconvert', '-s', net_file, '--opendrive-output', opendrive_file, '--junctions.scurve-stretch','1.0'])
-    if verbose:
-        print('converted to OpenDrive (.xodr)')
-    # convert to commonroad using opendrive2lanelet
-    # import, parse and convert OpenDRIVE file
-    with open(opendrive_file, "r") as fi:
-        open_drive = parse_opendrive(etree.parse(fi).getroot())
-
-    road_network = Network()
-    road_network.load_opendrive(open_drive)
-    scenario = road_network.export_commonroad_scenario()
-    if verbose:
-        print('converted to Commonroad (.cr.xml)')
-    # write CommonRoad scenario to file
-    commonroad_writer = CommonRoadFileWriter(scenario, planning_problem_set=None,
-                                             source="Converted from SUMO net using netconvert and OpenDRIVE 2 Lanelet Converter",
-                                             tags=set(Tag.simulated), author='', affiliation='')
-
-    commonroad_writer.write_scenario_to_file(cr_map_file)
-
-    return cr_map_file
 
 def find_ego_ids_by_departure_time(rou_file: str, n_ego_vehicles: int, departure_time_ego: int, ego_ids: list) -> list:
     """
@@ -197,20 +149,25 @@ def generate_rou_file(net_file:str, out_folder:str=None, conf:SumoCommonRoadConf
     scenario_name = get_scenario_name_from_netfile(net_file)
     rou_file = os.path.join(out_folder, scenario_name + '.rou.xml')
     trip_file = os.path.join(out_folder, scenario_name + '.trips.xml')
+    add_file = os.path.join(out_folder, scenario_name + '.add.xml')
 
     # create route file
+    cmd = ['python', os.path.join(os.environ['SUMO_HOME'], 'tools/randomTrips.py'),
+           '-n', net_file,
+           '-o', trip_file,
+           '-r', rou_file,
+           '-b', str(conf.departure_interval_vehicles.start),
+           '-e', str(conf.departure_interval_vehicles.end),
+           '-p', str(period),
+           '--allow-fringe',
+           '--fringe-factor', str(conf.fringe_factor),
+           '--trip-attributes=departLane=\"best\" departSpeed=\"max\" departPos=\"base\" '
+           ]
+    # if os.path.isfile(add_file):
+    #     cmd.extend(['--additional-files', add_file])
+
     try:
-        subprocess.check_output(['python', os.path.join(os.environ['SUMO_HOME'],'tools/randomTrips.py'),
-                                 '-n', net_file,
-                                 '-o', trip_file,
-                                 '-r', rou_file,
-                                 '-b', str(conf.departure_interval_vehicles.start),
-                                 '-e', str(conf.departure_interval_vehicles.end),
-                                 '-p', str(period),
-                                 '--allow-fringe',
-                                 '--fringe-factor', str(conf.fringe_factor),
-                                 '--trip-attributes=departLane=\"free\" departSpeed=\"max\" departPos=\"base\" '
-                                 ])
+        subprocess.check_output(cmd)
     except subprocess.CalledProcessError as e:
         raise RuntimeError("Command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
 

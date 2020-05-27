@@ -38,6 +38,9 @@ class SumoCommonRoadConfig:
     with_sumo_gui = False
     # lateral resolution > 0 enables SUMO'S sublane model, see https://sumo.dlr.de/docs/Simulation/SublaneModel.html
     lateral_resolution = 0
+    # re-compute orientation when fetching vehicles from SUMO.
+    # Avoids lateral "sliding" at lane changes at computational costs
+    compute_orientation = True
 
     # plotting
     video_start = 1
@@ -55,10 +58,6 @@ class SumoCommonRoadConfig:
     figsize_y= 15
     window_width = 150
     window_height = 200
-
-    # Map conversion from CR to Sumo
-    # Maximum distance within which the Sumo nodes are combined
-    max_node_distance = 20
 
     # adjust speed limits
     overwrite_speed_limit = 120  # [m/s]
@@ -87,15 +86,15 @@ class SumoCommonRoadConfig:
     max_veh_per_km: int = 70  # max. number of vehicles per km
 
     # other vehicles size bound (values are sampled from normal distribution within bounds)
-    vehicle_length_left_bound = 0.4
-    vehicle_width_left_bound = 0.2
+    vehicle_length_interval = 0.4
+    vehicle_width_interval = 0.2
 
     # probability distribution of different vehicle classes. Do not need to sum up to 1.
     veh_distribution = {
         'passenger': 4,
-        'truck': 1,
-        'bus': 0.5,
-        'bicycle': 1,
+        'truck': 0.8,
+        'bus': 0.3,
+        'bicycle': 0.2,
         'pedestrian': 0
     }
 
@@ -103,7 +102,7 @@ class SumoCommonRoadConfig:
     veh_params = {
         # maximum length
         'length': {
-            'passenger': 4.7,
+            'passenger': 5.0,
             'truck': 7.5,
             'bus': 12.4,
             'bicycle': 2.,
@@ -111,7 +110,7 @@ class SumoCommonRoadConfig:
         },
         # maximum width
         'width': {
-            'passenger': 2.,
+            'passenger': 2.0,
             'truck': 2.6,
             'bus': 2.7,
             'bicycle': 0.68,
@@ -142,7 +141,7 @@ class SumoCommonRoadConfig:
             'passenger': 180 / 3.6,  # default 180/3.6 m/s
             'truck': 130 / 3.6,  # default 130/3.6
             'bus': 85 / 3.6,  # default 85/3.6
-            'bicycle': 20 / 3.6,  # default 85/3.6
+            'bicycle': 25 / 3.6,  # default 85/3.6
             'pedestrian': 5.4 / 3.6,  # default 5.4/3.6
         }
     }
@@ -165,4 +164,6 @@ class SumoCommonRoadConfig:
                       'lcCooperative': Interval(1, 3),
                       'sigma': Interval(0.5, 0.65),
                       'speedDev': Interval(0.1, 0.2),
-                      'speedFactor': Interval(0.9, 1.1)}
+                      'speedFactor': Interval(0.9, 1.1),
+                      'lcImpatience': Interval(0, 0.5),
+                      'impatience': Interval(0, 0.5)}
