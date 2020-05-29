@@ -15,6 +15,7 @@ import inspect
 
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
+from sumo2cr.rpc.messaging import *
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -31,7 +32,7 @@ class SumoSimulationSession(SumoSimulation):
         self._access_token = token
         self._session_manager = session_manager
 
-    def generate_maps_from_cr_file(self, scenario_name):
+    def generate_maps_from_cr_file(self, scenario_name: str):
         """
         Convert commonroad scenario to necessary formats
         :param scenario_name: Name of the scenario.
@@ -41,28 +42,33 @@ class SumoSimulationSession(SumoSimulation):
                                scenario_name + '.cr.xml')  # path to cr_map_file
         self.scenarios = ScenarioWrapper.init_from_cr_file(cr_file)
 
-    def upload(self, content_iterator):
+    def upload_scenario(self, content_iterator):
         """
         Upload a single file to the RPC server. The first chunk of the content contains the file path relatively to the
         context's main directory
         :param content_iterator: The iterator of the content from which the file's content can be read
         """
         relative_file_path = next(content_iterator)
-        cr_file = os.path.join(self.conf.scenarios_path, relative_file_path)  # path to cr_map_file
+        absolute_file_path = os.path.join(self.conf.scenarios_path, relative_file_path)
 
-        if not os.path.exists(os.path.dirname(cr_file)):
-            try:
-                os.makedirs(os.path.dirname(cr_file))
-            except OSError as exc:  # Guard against race condition
-                if exc.errno != errno.EEXIST:
-                    raise
+        if not os.path.exists(os.path.dirname(absolute_file_path)):
+            os.makedirs(os.path.dirname(absolute_file_path), exist_ok=True)
 
-        def save_chunks_to_file(chunks, filename):
-            with open(filename, 'wb') as f:
-                for chunk in chunks:
-                    f.write(chunk)
+        save_chunks_to_file(content_iterator, absolute_file_path)
 
-        save_chunks_to_file(content_iterator, cr_file)
+    def download_scenario(self, relative_path: str):
+        """
+        Download a single file from the server.
+        :param relative_path: The relative path of the desired file
+        """
+        absolute_path = os.path.join(self.conf.scenarios_path, relative_path)
+        # get_data_chunks(absolute_path)
+        if os.path.isdir(absolute_path):
+            zip_absolute_path = zip_directory(absolute_path, "/tmp")
+        else:
+            zip_absolute_path = zip_file(absolute_path, "/tmp")
+        content_iterator = get_data_chunks(zip_absolute_path)
+        return content_iterator
 
     def ping(self):
         """Simple ping to test the connection"""
@@ -168,8 +174,11 @@ class SumoRPCServer:
                                                                           log_call=True),
             'ping': self._request_handler.create_request_handler(SumoSimulationSession.ping, log_call=True),
             'stop_server': self._request_handler.create_request_handler(SumoRPCServer.RequestHandler.release_token, log_call=True),
-            'upload':
-                self._request_handler.create_client_streaming_handler(SumoSimulationSession.upload, log_call=True),
+            'upload_scenario':
+                self._request_handler.create_client_streaming_handler(SumoSimulationSession.upload_scenario, log_call=True),
+            'download_scenario':
+                self._request_handler.create_server_streaming_handler(SumoSimulationSession.download_scenario,
+                                                                      log_call=True),
             'generate_maps_from_cr_file': self._request_handler.create_request_handler(SumoSimulationSession.generate_maps_from_cr_file,
                                                                                        log_call=True)}
 
@@ -275,7 +284,7 @@ class SumoRPCServer:
             """
 
             @wraps(func)
-            def func_called_with_arguments(request, context):
+            def unary_unary_func(request, context):
                 token = ""
                 for key, value in context.invocation_metadata():
                     if key == "accesstoken":
@@ -297,7 +306,7 @@ class SumoRPCServer:
                     ret_val = SumoRPCServer.RequestHandler._EMPTY_MESSAGE
                 return ret_val
 
-            return func_called_with_arguments
+            return unary_unary_func
 
         def _grpc_stream_unary_call(self, func):
             """
@@ -307,7 +316,7 @@ class SumoRPCServer:
             """
 
             @wraps(func)
-            def stream_func(request_iterator, context):
+            def stream_unary_func(request_iterator, context):
                 token = ""
                 for key, value in context.invocation_metadata():
                     if key == "accesstoken":
@@ -326,7 +335,35 @@ class SumoRPCServer:
                     ret_val = SumoRPCServer.RequestHandler._EMPTY_MESSAGE
                 return ret_val
 
-            return stream_func
+            return stream_unary_func
+
+        def _grpc_unary_stream_call(self, func):
+            """
+            Function wrapper to call the given function and pack the result into tuple
+            :param func: The function to be wrapped
+            :param obj_to_bind: Object to which the function can be bounded
+            """
+
+            @wraps(func)
+            def unary_stream_func(request, context):
+                token = ""
+                for key, value in context.invocation_metadata():
+                    if key == "accesstoken":
+                        token = value
+
+                try:
+                    obj_to_bind = self.sessions[token]
+                except KeyError:
+                    obj_to_bind = self
+
+                func_to_call = partial(func, obj_to_bind)
+
+                args = list(request)
+                if len(args) == 1 and args[0] is None:
+                    args = []
+                return func_to_call(*args)
+
+            return unary_stream_func
 
         @staticmethod
         def _pack(obj) -> bytes:
@@ -380,6 +417,23 @@ class SumoRPCServer:
                 request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
 
             return grpc.stream_unary_rpc_method_handler(
+                request_function,
+                request_deserializer=self._unpack,
+                response_serializer=self._pack)
+
+        def create_server_streaming_handler(self, func_to_be_handled,
+                                            log_call=False) -> RpcMethodHandler:
+            """
+            Function to create rpc request from function or member
+            :param func_to_be_handled: The function to be handled
+            :param obj_to_bind_during_handling: Object to which the function can be bounded
+            """
+
+            request_function = self._grpc_unary_stream_call(func_to_be_handled)
+            if log_call:
+                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
+
+            return grpc.unary_stream_rpc_method_handler(
                 request_function,
                 request_deserializer=self._unpack,
                 response_serializer=self._pack)
