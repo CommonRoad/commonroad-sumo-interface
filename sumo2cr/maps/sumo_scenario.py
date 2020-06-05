@@ -1,3 +1,4 @@
+import logging
 import os, sys, warnings
 import matplotlib.pyplot as plt
 from commonroad.visualization.draw_dispatch_cr import draw_object
@@ -7,7 +8,7 @@ import xml.etree.ElementTree as et
 
 from xml.dom import minidom
 from sumo2cr.interface.util import NetError
-from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, convert_net_to_cr, generate_rou_file, add_params_in_rou_file
+from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file, add_params_in_rou_file
 from pathConfig import DEFAULT_CFG_FILE
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.util import Interval
@@ -16,8 +17,11 @@ import numpy as np
 
 from sumo_config.default import SumoCommonRoadConfig
 
+from crmapconverter.sumo_map.config import CR2SumoNetConfig
+
 try:
     from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
+    # from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
 except ImportError as e:
     raise ImportError(f'crmapconverter can be installed from https://gitlab.lrz.de/cps/commonroad-map-tool. {str(e)}')
 
@@ -118,13 +122,10 @@ class ScenarioWrapper:
         net_file = os.path.join(out_folder, scenario_name + '.net.xml')
 
         # convert from cr to net
-        cr2sumo_converter = CR2SumoMapConverter.from_file(cr_file, conf)
-        cr2sumo_converter.convert_net()
-        cr2sumo_converter.write_net_new(net_file)
-
+        cr2sumo_converter = CR2SumoMapConverter.from_file(cr_file, CR2SumoNetConfig.from_dict(conf.__dict__))
         # Write final net file
-        print('write map to path', net_file)
-        conversion_possible = cr2sumo_converter.merge_files(net_file, cleanup=False)
+        logging.info('write map to path', net_file)
+        conversion_possible = cr2sumo_converter.convert_to_net_file(net_file)
         assert conversion_possible, "Conversion from cr file to net file failed!"
 
         # generate add file + rou file + cfg file in sumo

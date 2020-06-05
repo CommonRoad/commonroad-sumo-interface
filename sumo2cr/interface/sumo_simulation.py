@@ -1,6 +1,7 @@
 import sys, os
 from pathConfig import *
 from functools import lru_cache
+from turtle import position
 
 if 'SUMO_HOME' in os.environ:
     tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
@@ -15,7 +16,7 @@ import sumo_config.default
 import traci
 import numpy as np
 import copy
-from commonroad.scenario.trajectory import State,Trajectory
+from commonroad.scenario.trajectory import State, Trajectory
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.scenario.scenario import Scenario, LaneletNetwork
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
@@ -48,22 +49,26 @@ class SumoSimulation:
     """
     Class for interfacing between the SUMO simulation and CommonRoad.
     """
+
     def __init__(self):
         """Init empty object"""
         self.dt = None
+        self.dt_sumo = None
+        self.delta_steps = None
         self.planning_problem_set = None
         # {time_step: {obstacle_id: state}}
-        self.obstacle_states: Dict[int,Dict[int,State]] = defaultdict(lambda: dict())
+        self.obstacle_states: Dict[int, Dict[int, State]] = defaultdict(lambda: dict())
         self.simulationdomain = traci._simulation.SimulationDomain()
         self.vehicledomain = traci._vehicle.VehicleDomain()
         self.routedomain = traci._route.RouteDomain()
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(sumo_config.default.ID_DICT)
-        self.obstacle_shapes: Dict[int,Rectangle] = {}
-        self.obstacle_types: Dict[int,str] = {}
+        self.obstacle_shapes: Dict[int, Rectangle] = {}
+        self.obstacle_types: Dict[int, str] = {}
+        self.cached_position = {}  # caches position for orientation computation
         self.scenarios = ScenarioWrapper()
-        self._ego_vehicles: Dict[int, EgoVehicle] = dict()
-        self.conf = SumoCommonRoadConfig
+        self.ego_vehicles: Dict[int, EgoVehicle] = dict()
+        self.conf = SumoCommonRoadConfig()
         self._silent = False
         # enables dummy synchronization of ego vehicles without planner for testing
         self._dummy_ego_simulation = False
@@ -74,7 +79,7 @@ class SumoSimulation:
         self.lateral_position_buffer = dict()  # stores lateral position [ego_vehicle_id,float]
         self.logger: logging.Logger = None
 
-    def initialize(self, conf: SumoCommonRoadConfig, scenario_wrapper: ScenarioWrapper=None) -> None:
+    def initialize(self, conf: SumoCommonRoadConfig, scenario_wrapper: ScenarioWrapper = None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
 
@@ -91,7 +96,7 @@ class SumoSimulation:
         if scenario_wrapper is None:
             self.scenarios = ScenarioWrapper.init_from_scenario(self.conf)
         else:
-            assert isinstance(scenario_wrapper, ScenarioWrapper),\
+            assert isinstance(scenario_wrapper, ScenarioWrapper), \
                 f'scenario_wrapper expected type ScenarioWrapper or None, but got type {type(scenario_wrapper)}'
             self.scenarios = scenario_wrapper
 
@@ -100,13 +105,21 @@ class SumoSimulation:
         self.delta_steps = self.conf.delta_steps
 
         if self.conf.with_sumo_gui:
-            self.logger.warning('Continuous lane change currently not implemented.')
-            traci.start([SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                         "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
+            self.logger.warning('Continuous lane change currently not implemented for sumo-gui.')
+            cmd = [SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file,
+                   "--step-length", str(self.dt_sumo),
+                   "--ignore-route-errors",
+                   "--lateral-resolution", str(self.conf.lateral_resolution)]
         else:
-            traci.start([SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                         "--step-length", str(self.dt_sumo), "--ignore-route-errors"])
+            cmd = [SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file,
+                   "--step-length", str(self.dt_sumo),
+                   "--ignore-route-errors",
+                   "--lateral-resolution", str(self.conf.lateral_resolution)]
 
+        if self.conf.lateral_resolution > 0.0:
+            cmd.extend(['--lanechange.duration', '0'])
+
+        traci.start(cmd)
         # simulate until ego_time_start
         self.__presimulation_silent(self.conf.presimulation_steps)
 
@@ -114,7 +127,7 @@ class SumoSimulation:
         if self.planning_problem_set is not None:
             if len(self.ego_vehicles) > 0:
                 self.logger.warning('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined through .rou'
-                                'file and planning problem. Is that intended?')
+                                    'file and planning problem. Is that intended?')
             self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
 
     def _init_logging(self):
@@ -135,7 +148,7 @@ class SumoSimulation:
         return logger
 
     # only for cr_scenario automatic generation tool
-    def _initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, sumo_scenario_folder:str=None) -> None:
+    def _initialize_new(self, conf: Type[SumoCommonRoadConfig] = None, sumo_scenario_folder: str = None) -> None:
         # only for cr_scenario automatic generation tool
         """
         Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
@@ -189,15 +202,16 @@ class SumoSimulation:
         # create ego vehicles if planning problem is given
         if planning_problem_set is not None:
             for planning_problem in planning_problem_set.planning_problem_dict.values():
-                cr_id = 1000 # self.cr_scenario.generate_object_id()
-                sumo_id = str(self._create_sumo_id())
-                self.vehicledomain.add(sumo_id,generic_route_id)
+                cr_id = self.cr_scenario.generate_object_id()
+                sumo_id = self._create_sumo_id()
+                self.vehicledomain.add(sumo_id, generic_route_id)
                 self.ids_sumo2cr[sumo_config.default.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
                 self.ids_cr2sumo[sumo_config.default.EGO_ID_START][cr_id] = sumo_id
                 self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
                 self._add_ego_vehicle(
-                    EgoVehicle(cr_id, planning_problem.initial_state, self.conf.delta_steps, width, length, planning_problem))
+                    EgoVehicle(cr_id, planning_problem.initial_state, self.conf.delta_steps, width, length,
+                               planning_problem))
 
     def _add_ego_vehicle(self, ego_vehicle: EgoVehicle):
         """
@@ -243,7 +257,7 @@ class SumoSimulation:
         """
         Time step should not be set manually.
         """
-        raise(ValueError('Time step should not be set manually'))
+        raise (ValueError('Time step should not be set manually'))
 
     def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False):
         """ 
@@ -257,7 +271,7 @@ class SumoSimulation:
         self.scenarios.print_lanelet_net(with_lane_id=with_lane_id, with_succ_pred=with_succ_pred,
                                          with_adj=with_adj, with_speed=with_speed)
 
-    def commonroad_scenario_at_time_step(self, time_step:int, add_ego=False, start_0=True) -> Scenario:
+    def commonroad_scenario_at_time_step(self, time_step: int, add_ego=False, start_0=True) -> Scenario:
         """ 
         Creates and returns a commonroad scenario at the given time_step. Initial time_step=0 for all obstacles.
         
@@ -305,7 +319,7 @@ class SumoSimulation:
         self._current_time_step += 1
         self._fetch_sumo_vehicles()
 
-    def __presimulation_silent(self, presimulation_steps:int):
+    def __presimulation_silent(self, presimulation_steps: int):
         """
         Simulate SUMO without synchronization of interface. Used before starting interface simulation.
         
@@ -328,7 +342,7 @@ class SumoSimulation:
 
         # when ego vehicles has not entered simulation: continue simulation
         j = 0
-        while len(self.ego_vehicles)==0 and j<=self.conf.simulation_steps*self.conf.delta_steps:
+        while len(self.ego_vehicles) == 0 and j <= self.conf.simulation_steps * self.conf.delta_steps:
             j += 1
             traci.simulationStep()
 
@@ -357,11 +371,12 @@ class SumoSimulation:
                         # new ego vehicle
                         cr_id = self._create_cr_id(sumo_config.default.EGO_ID_START, veh_id)
                         if self._dummy_ego_simulation:
-                            state.time_step = step -1
+                            state.time_step = step - 1
                         else:
                             state.time_step = step
                         self._add_ego_vehicle(
-                            EgoVehicle(cr_id, state, self.conf.delta_steps, self.conf.ego_veh_width, self.conf.ego_veh_length))
+                            EgoVehicle(cr_id, state, self.conf.delta_steps, self.conf.ego_veh_width,
+                                       self.conf.ego_veh_length))
                     elif not self._silent:
                         # new obstacle vehicle
                         cr_id = self._create_cr_id('obstacleVehicle', veh_id)
@@ -371,13 +386,14 @@ class SumoSimulation:
                         # sample dimensions from bounds
                         vehicle_length_max = self.conf.veh_params['length'][vehicle_class]
                         vehicle_width_max = self.conf.veh_params['width'][vehicle_class]
-                        rand_l = vehicle_length_max - self.conf.vehicle_length_left_bound + np.random.randn(1)[0] * 0.5
+                        rand_l = vehicle_length_max - self.conf.vehicle_length_interval + np.random.randn(1)[0] * 0.5
                         rand_l = min(vehicle_length_max, rand_l)
-                        rand_l = max(vehicle_length_max - 2 * self.conf.vehicle_length_left_bound, rand_l)
-                        rand_w = vehicle_width_max - self.conf.vehicle_width_left_bound + np.random.randn(1)[0] * 0.1
+                        rand_l = max(vehicle_length_max - 2 * self.conf.vehicle_length_interval, rand_l)
+                        rand_w = vehicle_width_max - self.conf.vehicle_width_interval + np.random.randn(1)[0] * 0.1
                         rand_w = min(vehicle_width_max, rand_w)
-                        rand_w = max(vehicle_width_max - 2 * self.conf.vehicle_width_left_bound, rand_w)
-                        # set the sampled dimensions into traci
+                        rand_w = max(vehicle_width_max - 2 * self.conf.vehicle_width_interval, rand_w)
+
+                        # set the sampled dimensions via traci
                         self.vehicledomain.setLength(str(veh_id), rand_l)
                         self.vehicledomain.setWidth(str(veh_id), rand_w)
 
@@ -392,15 +408,16 @@ class SumoSimulation:
                 elif not self._silent and not veh_id in self.ids_sumo2cr['egoVehicle']:
                     raise NotImplemented
 
-                """For testing wit _dummy_ego_simulation"""
+                """For testing with _dummy_ego_simulation"""
                 if not self._silent and self._dummy_ego_simulation and veh_id in self.ids_sumo2cr['egoVehicle']:
                     ego_veh = self.ego_vehicles[self.ids_sumo2cr['egoVehicle'][veh_id]]
                     ori = state.orientation
                     state_list = []
-                    for t in range(0,self.conf.delta_steps):
+                    for t in range(0, self.conf.delta_steps):
                         state_tmp = copy.deepcopy(state)
-                        state_tmp.position = state.position + (t+1) * state.velocity * self.dt * np.array([np.cos(ori), np.sin(ori)])
-                        state_tmp.time_step = t +1
+                        state_tmp.position = state.position + (t + 1) * state.velocity * self.dt * np.array(
+                            [np.cos(ori), np.sin(ori)])
+                        state_tmp.time_step = t + 1
                         state_list.append(state_tmp)
 
                     ego_veh.set_planned_trajectory(state_list)
@@ -413,14 +430,32 @@ class SumoSimulation:
 
         :return: the state of the given vehicle 
         """
-        state = State(position=np.array(self.vehicledomain.getPosition(veh_id)),
-                      orientation=math.radians(-self.vehicledomain.getAngle(veh_id) + 90),
-                      velocity=self.vehicledomain.getSpeed(veh_id),
+        position = np.array(self.vehicledomain.getPosition(veh_id))
+        velocity = self.vehicledomain.getSpeed(veh_id)
+        if veh_id in self.obstacle_shapes:
+            length = self.obstacle_shapes[veh_id].length
+        else:
+            length = self.vehicledomain.getLength(str(veh_id))
+
+        if self.conf.compute_orientation and self.current_time_step > 1 and velocity > 0.5\
+                and veh_id in self.cached_position:
+            delta_pos = position - self.cached_position[veh_id]
+            orientation = math.atan2(delta_pos[1], delta_pos[0])
+        else:
+            orientation = math.radians(-self.vehicledomain.getAngle(veh_id) + 90)
+
+        self.cached_position[veh_id] = position
+        len_half = 0.5 * length
+        position[0] = position[0] - len_half * math.cos(orientation)
+        position[1] = position[1] - len_half * math.sin(orientation)
+        state = State(position=position,
+                      orientation=orientation,
+                      velocity=velocity,
                       acceleration=self.vehicledomain.getAcceleration(veh_id),
                       time_step=0)
         return state
 
-    def _get_cr_obstacles(self, time_step: int, add_ego:bool=False, start_0:bool=False) -> List[DynamicObstacle]:
+    def _get_cr_obstacles(self, time_step: int, add_ego: bool = False, start_0: bool = False) -> List[DynamicObstacle]:
         """
         Gets current state of all vehicles in commonroad format from recorded simulation.
 
@@ -429,7 +464,7 @@ class SumoSimulation:
         :param start_0: if True, initial time step of vehicles is 0, otherwise, the current time step
 
         """
-        vehicle_dict: Dict[int,State] = self.obstacle_states[time_step]
+        vehicle_dict: Dict[int, State] = self.obstacle_states[time_step]
         obstacles = []
         for veh_id, state in vehicle_dict.items():
             if start_0:
@@ -469,15 +504,8 @@ class SumoSimulation:
         # create cr obstacles
         obstacles = []
         for veh_id, time_dict in veh_state.items():
-            state_list = []
+            state_list = list(time_dict.values())
             # coordinate transformation for all positions from sumo format to commonroad format
-            for time_step, state in time_dict.items():
-                state.position[0] = state.position[0] - (0.5 * self.obstacle_shapes[veh_id].length) * math.cos(
-                    state.orientation)
-                state.position[1] = state.position[1] - (0.5 * self.obstacle_shapes[veh_id].length) * math.sin(
-                    state.orientation)
-                state_list.append(state)
-
             obstacle_shape = self.obstacle_shapes[veh_id]
             obstacle_type = sumo_config.default.TYPE_MAPPING[self.obstacle_types[veh_id]]
             initial_state = state_list[0]
@@ -525,7 +553,7 @@ class SumoSimulation:
 
         return obstacles
 
-    def _send_ego_vehicles(self, ego_vehicles: Dict[int, EgoVehicle], delta_step:int=0) -> None:
+    def _send_ego_vehicles(self, ego_vehicles: Dict[int, EgoVehicle], delta_step: int = 0) -> None:
         """
         Sends the information of ego vehicles to SUMO.
 
@@ -541,7 +569,8 @@ class SumoSimulation:
                 f'while simulation step {self.current_time_step + 1} should be simulated.'
 
             # Check if there is a lanelet change in the configured time window
-            lc_future_status, lc_duration = self.check_lanelets_future_change(ego_vehicle.current_state,ego_vehicle.get_planned_trajectory)
+            lc_future_status, lc_duration = self.check_lanelets_future_change(ego_vehicle.current_state,
+                                                                              ego_vehicle.get_planned_trajectory)
             # If there is a lanelet change, check whether the change is just started
             lc_status = self._check_lc_start(id_cr, lc_future_status)
             # Calculate the sync mechanism based on the future information
@@ -564,14 +593,14 @@ class SumoSimulation:
         id_list = self.vehicledomain.getIDList()
         id = int(len(id_list))
         i = 0
-        while i<1000:
+        while i < 1000:
             if id not in id_list:
                 return id
             else:
                 id += 1
-                i+=1
+                i += 1
 
-    def _create_cr_id(self, type:str, sumo_id) -> int:
+    def _create_cr_id(self, type: str, sumo_id) -> int:
         """
         Generates a new cr ID and adds it to ID dictionaries
 
@@ -595,7 +624,7 @@ class SumoSimulation:
 
     @_silent.setter
     def _silent(self, silent):
-        assert self.current_time_step==0
+        assert self.current_time_step == 0
         self.__silent = silent
 
     def stop(self):
@@ -604,7 +633,7 @@ class SumoSimulation:
         sys.stdout.flush()
 
     # Ego sync functions
-    def check_lanelets_future_change(self, current_state:State, planned_traj:List[State]) -> Tuple[str, int]:
+    def check_lanelets_future_change(self, current_state: State, planned_traj: List[State]) -> Tuple[str, int]:
         """
         Checks the lanelet changes of the ego vehicle in the future time_window.
 
@@ -615,37 +644,37 @@ class SumoSimulation:
         :return: lc_status, lc_duration: lc_status is the status of the lanelet change in the next time_window; lc_duration is the unit of time steps (using sumo dt)
 
         """
-        lc_duration_max = min(self.conf.lanelet_check_time_window,len(planned_traj))
+        lc_duration_max = min(self.conf.lanelet_check_time_window, len(planned_traj))
         lanelet_network = self.scenarios.lanelet_network
         lc_status = 'NO_LC'
         lc_duration = 0
 
         # find current lanelets
-        current_position=current_state.position
-        current_lanelets_ids=lanelet_network.find_lanelet_by_position([current_position])[0]
-        current_lanelets=[lanelet_network.find_lanelet_by_id(id) for id in current_lanelets_ids]
+        current_position = current_state.position
+        current_lanelets_ids = lanelet_network.find_lanelet_by_position([current_position])[0]
+        current_lanelets = [lanelet_network.find_lanelet_by_id(id) for id in current_lanelets_ids]
 
         # check for lane change
         for current_lanelet in current_lanelets:
             for t in range(lc_duration_max):
-                    future_lanelet_ids=lanelet_network.find_lanelet_by_position([planned_traj[t].position])[0]
-                    if current_lanelet.adj_right in future_lanelet_ids:
-                        lc_status = 'RIGHT_LC'
-                        lc_duration = 2 * t * self.conf.delta_steps
-                        break
-                    elif current_lanelet.adj_left in future_lanelet_ids:
-                        lc_status = 'LEFT_LC'
-                        lc_duration = 2 * t * self.conf.delta_steps
-                        break
-                    else:
-                        pass
+                future_lanelet_ids = lanelet_network.find_lanelet_by_position([planned_traj[t].position])[0]
+                if current_lanelet.adj_right in future_lanelet_ids:
+                    lc_status = 'RIGHT_LC'
+                    lc_duration = 2 * t * self.conf.delta_steps
+                    break
+                elif current_lanelet.adj_left in future_lanelet_ids:
+                    lc_status = 'LEFT_LC'
+                    lc_duration = 2 * t * self.conf.delta_steps
+                    break
+                else:
+                    pass
 
-        self.logger.debug('current lanelets: '+str(current_lanelets))
-        self.logger.debug('lc_status='+lc_status)
+        self.logger.debug('current lanelets: ' + str(current_lanelets))
+        self.logger.debug('lc_status=' + lc_status)
         self.logger.debug('lc_duration=' + str(lc_duration))
-        return lc_status,lc_duration
+        return lc_status, lc_duration
 
-    def _check_lc_start(self, ego_id:str, lc_future_status:str) ->str:
+    def _check_lc_start(self, ego_id: str, lc_future_status: str) -> str:
         """
         This function checks if a lane change is started according to the change in the lateral position and the lanelet
         change prediction. Note that checking the change of lateral position only is sensitive to the tiny changes, also
@@ -661,20 +690,22 @@ class SumoSimulation:
 
         if lc_future_status == 'NO_LC' or not id in self.lateral_position_buffer:
             lc_status = 'NO_LC'
-        elif lc_future_status=='RIGHT_LC' and self.lateral_position_buffer[id] > self.conf.lane_change_tol + lateral_position:
-            lc_status='RIGHT_LC_STARTED'
-        elif lc_future_status=='LEFT_LC' and self.lateral_position_buffer[id] < -self.conf.lane_change_tol + lateral_position:
-            lc_status='LEFT_LC_STARTED'
+        elif lc_future_status == 'RIGHT_LC' and self.lateral_position_buffer[
+            id] > self.conf.lane_change_tol + lateral_position:
+            lc_status = 'RIGHT_LC_STARTED'
+        elif lc_future_status == 'LEFT_LC' and self.lateral_position_buffer[
+            id] < -self.conf.lane_change_tol + lateral_position:
+            lc_status = 'LEFT_LC_STARTED'
         else:
-            lc_status='NO_LC'
+            lc_status = 'NO_LC'
 
-        self.logger.debug('LC current status: '+ lc_status)
+        self.logger.debug('LC current status: ' + lc_status)
 
         self.lateral_position_buffer[id] = lateral_position
 
         return lc_status
 
-    def _consistency_protection(self,ego_id:str, current_state:State) -> str:
+    def _consistency_protection(self, ego_id: str, current_state: State) -> str:
         """
         Checks the L2 distance between SUMO position and the planner position and returns CONSISTENCY_ERROR if it is
         above the configured margin.
@@ -690,18 +721,18 @@ class SumoSimulation:
         pos_cr = current_state.position
         dist_error = np.linalg.norm(pos_cr - pos_sumo)
         if dist_error > self.conf.protection_margin:
-            cons_error='CONSISTENCY_ERROR'
+            cons_error = 'CONSISTENCY_ERROR'
 
-        self.logger.debug('SUMO X: '+str(pos_sumo[0])+' **** SUMO Y: '+str(pos_sumo[1]))
+        self.logger.debug('SUMO X: ' + str(pos_sumo[0]) + ' **** SUMO Y: ' + str(pos_sumo[1]))
         self.logger.debug('TRAJ X: ' + str(pos_cr[0]) + ' **** TRAJ Y: ' + str(pos_cr[1]))
-        self.logger.debug('Error Value: '+str(dist_error))
-        self.logger.debug('Error Status: '+cons_error)
+        self.logger.debug('Error Value: ' + str(dist_error))
+        self.logger.debug('Error Status: ' + cons_error)
 
         if self._lc_inaction == 0:
             cons_error = 'CONSISTENCY_NO_ERROR'
         return cons_error
 
-    def _check_sync_mechanism(self, lc_status:str, ego_id:int, current_state:State) -> str:
+    def _check_sync_mechanism(self, lc_status: str, ego_id: int, current_state: State) -> str:
         """
         Defines the sync mechanism type that should be executed according to the ego vehicle motion.
 
@@ -712,25 +743,25 @@ class SumoSimulation:
         :return: retval: the sync mechanism that should be followed while communicating from the interface to sumo
         """
         if self.conf.lane_change_sync == True:
-            #Check the error between SUMO and CR positions
+            # Check the error between SUMO and CR positions
             cons_error = self._consistency_protection(ego_id, current_state)
-            if cons_error=='CONSISTENCY_NO_ERROR': #CONSISTENCY_NO_ERROR means error below the configured margin
-                if self._lc_inaction==0:
+            if cons_error == 'CONSISTENCY_NO_ERROR':  # CONSISTENCY_NO_ERROR means error below the configured margin
+                if self._lc_inaction == 0:
                     if lc_status == 'RIGHT_LC_STARTED':
                         self._lc_inaction = 1
-                        retval='SYNC_SUMO_R_LC'
+                        retval = 'SYNC_SUMO_R_LC'
                     elif lc_status == 'LEFT_LC_STARTED':
                         self._lc_inaction = 1
-                        retval='SYNC_SUMO_L_LC'
+                        retval = 'SYNC_SUMO_L_LC'
                     else:
                         retval = 'SYNC_MOVE_XY'
-                else: #There is a lane change currently in action so do nothing and just increament the counter
-                    self._lc_counter+=1
-                    if self._lc_counter>=self._lc_duration_max:
-                        self._lc_counter=0
-                        self._lc_inaction=0
-                    retval='SYNC_DO_NOTHING'
-            else: #There is a consistency error so force the sync mechanism to moveToXY to return back to zero error
+                else:  # There is a lane change currently in action so do nothing and just increament the counter
+                    self._lc_counter += 1
+                    if self._lc_counter >= self._lc_duration_max:
+                        self._lc_counter = 0
+                        self._lc_inaction = 0
+                    retval = 'SYNC_DO_NOTHING'
+            else:  # There is a consistency error so force the sync mechanism to moveToXY to return back to zero error
                 retval = 'SYNC_MOVE_XY'
                 self._lc_counter = 0
                 self._lc_inaction = 0
@@ -741,7 +772,7 @@ class SumoSimulation:
         self.logger.debug('Lane change performed since ' + str(self._lc_counter))
         return retval
 
-    def _forward_info2sumo(self, planned_state:State, sync_mechanism:str, lc_duration:int, ego_id:str):
+    def _forward_info2sumo(self, planned_state: State, sync_mechanism: str, lc_duration: int, ego_id: int):
         """
         Forwards the information to sumo (either initiate moveToXY or changeLane) according to the sync mechanism.
         
@@ -752,29 +783,32 @@ class SumoSimulation:
         """
         id_sumo = cr2sumo(ego_id, self.ids_cr2sumo)
 
-        if sync_mechanism=='SYNC_MOVE_XY':
-            position = planned_state.position
+        if sync_mechanism == 'SYNC_MOVE_XY':
+            len_half = 0.5 * self.ego_vehicles[ego_id].length
+            position_sumo = [0, 0]
+            position_sumo[0] = planned_state.position[0] + len_half * math.cos(planned_state.orientation)
+            position_sumo[1] = planned_state.position[1] + len_half * math.sin(planned_state.orientation)
             sumo_angle = 90 - math.degrees(planned_state.orientation)
 
-            self.vehicledomain.moveToXY(vehID=id_sumo, edgeID='dummy', lane=-1, x=position[0], y=position[1],
+            self.vehicledomain.moveToXY(vehID=id_sumo, edgeID='dummy', lane=-1, x=position_sumo[0], y=position_sumo[1],
                                         angle=sumo_angle, keepRoute=2)
 
             self.vehicledomain.setSpeedMode(id_sumo, 0)
             self.vehicledomain.setSpeed(id_sumo, planned_state.velocity)
 
-        elif sync_mechanism=='SYNC_SUMO_R_LC':
+        elif sync_mechanism == 'SYNC_SUMO_R_LC':
             # A lane change (right lane change) is just started, so we will initiate lane change request by traci
             # self.vehicledomain.setLaneChangeDuration(cr2sumo(default_ego_id, self.ids_cr2sumo), lc_duration)
             self.vehicledomain.setLaneChangeMode(id_sumo, 512)
             targetlane = self.vehicledomain.getLaneIndex(id_sumo) - 1
             self.vehicledomain.changeLane(id_sumo, targetlane, 0.1)
-        elif sync_mechanism=='SYNC_SUMO_L_LC':
+        elif sync_mechanism == 'SYNC_SUMO_L_LC':
             # A lane change (left lane change) is just started, so we will initiate lane change request by traci
             # self.vehicledomain.setLaneChangeDuration(cr2sumo(default_ego_id, self.ids_cr2sumo), lc_duration)
             self.vehicledomain.setLaneChangeMode(id_sumo, 512)
             targetlane = self.vehicledomain.getLaneIndex(id_sumo) + 1
             self.vehicledomain.changeLane(id_sumo, targetlane, 0.1)
-        elif sync_mechanism=='SYNC_DO_NOTHING':
+        elif sync_mechanism == 'SYNC_DO_NOTHING':
             pass
         else:
             pass

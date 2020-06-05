@@ -14,13 +14,6 @@ from sumo2cr.visualization.video import create_video
 from scenarios.Madrid.sumo_config import SumoConf   # adapt to corresponding configuration file
 
 conf = SumoConf()
-
-__author__ = "Moritz Klischat, Chuxuan Li"
-__copyright__ = "TUM Cyber-Physical Systems Group"
-__credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__date__ = "2020-03-28"
-
-
 conf.scenario_name = 'Madrid'
 scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
 
@@ -49,6 +42,7 @@ for t in range(conf.simulation_steps):
 
 sumo_sim.stop()
 
-create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
+print('create video')
+create_video(sumo_sim, conf.video_start, 50, output_folder)
 
 print('Finished!')
