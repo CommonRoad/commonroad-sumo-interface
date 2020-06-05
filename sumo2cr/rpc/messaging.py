@@ -30,18 +30,18 @@ def save_chunks_to_file(chunks, filename):
 
 
 def zip_directory(path: str, output_path: str) -> str:
-    zip_file_name = f"{path}.zip"
+    zip_file_name = os.path.join(output_path, f"{os.path.basename(path)}.zip")
     zip_file = zipfile.ZipFile(zip_file_name, 'w', zipfile.ZIP_DEFLATED)
     for root, dirs, files in os.walk(path):
         for file in files:
             file_path = os.path.join(root, file)
-            zip_file.write(file_path, output_path)
+            zip_file.write(file_path, os.path.basename(file_path))
     zip_file.close()
     return zip_file_name
 
 
 def zip_file(path: str, output_path: str) -> str:
-    zip_file_name = f"{path}.zip"
+    zip_file_name = os.path.join(output_path, f"{os.path.basename(path)}.zip")
     zip_file = zipfile.ZipFile(zip_file_name, 'w', zipfile.ZIP_DEFLATED)
     zip_file.write(path, output_path)
     zip_file.close()

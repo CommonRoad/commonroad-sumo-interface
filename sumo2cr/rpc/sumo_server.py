@@ -20,7 +20,7 @@ from sumo2cr.rpc.messaging import *
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Integration"
@@ -51,9 +51,6 @@ class SumoSimulationSession(SumoSimulation):
         relative_file_path = next(content_iterator)
         absolute_file_path = os.path.join(self.conf.scenarios_path, relative_file_path)
 
-        if not os.path.exists(os.path.dirname(absolute_file_path)):
-            os.makedirs(os.path.dirname(absolute_file_path), exist_ok=True)
-
         save_chunks_to_file(content_iterator, absolute_file_path)
 
     def download_scenario(self, relative_path: str):
@@ -62,7 +59,6 @@ class SumoSimulationSession(SumoSimulation):
         :param relative_path: The relative path of the desired file
         """
         absolute_path = os.path.join(self.conf.scenarios_path, relative_path)
-        # get_data_chunks(absolute_path)
         if os.path.isdir(absolute_path):
             zip_absolute_path = zip_directory(absolute_path, "/tmp")
         else:
@@ -146,9 +142,9 @@ class SumoRPCServer:
     def create_credentials() -> ServerCredentials:
         """Create gRPC credentials"""
         # read in key and certificate
-        with open('sumo2cr/rpc/server.key', 'rb') as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server.key'), 'rb') as f:
             private_key = f.read()
-        with open('sumo2cr/rpc/server.crt', 'rb') as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server.crt'), 'rb') as f:
             certificate_chain = f.read()
 
         return grpc.ssl_server_credentials(((private_key, certificate_chain,),))

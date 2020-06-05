@@ -61,11 +61,11 @@ RUN cp -r /temp/sumo/bin     /home/sumo/bin      \
 # Set SUMO_HOME environment variable 
 ENV PYTHONPATH=/home  
 ENV SUMO_HOME=/home/sumo
+ENV PATH=$PATH:/home/sumo/bin
 
 # --------------------------------------------- 
 # ---- Add the SUMO-CommonRoad Interface ------
 # --------------------------------------------- 
-ADD scenarios               /home/scenarios
 ADD sumo2cr                 /home/sumo2cr
 ADD sumo_config             /home/sumo_config
 ADD sumolib_net             /home/sumolib_net
@@ -74,7 +74,8 @@ ADD pathConfig_docker.py    /home/pathConfig.py
 # Install CommonRoad Interface dependencies
 RUN apt-get -qq install \
     python3-pip \
-    python3-dev
+    python3-dev \
+    python
 
 ADD requirements.txt /temp/
 RUN pip3 install --requirement /temp/requirements.txt
