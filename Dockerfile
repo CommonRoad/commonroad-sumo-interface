@@ -16,24 +16,9 @@ RUN apt-get update
 # ------ Pull and build dependencies  ---------
 # --------------------------------------------- 
 
-# ----------- Commonroad-map-tool -------------
-RUN apt-get -qq install git
-
-ARG SSH_PRIVATE_KEY
-RUN mkdir /root/.ssh/
-RUN echo "${SSH_PRIVATE_KEY}" > /root/.ssh/id_rsa
-RUN chmod 600 /root/.ssh/*
-
-RUN touch /root/.ssh/known_hosts
-RUN ssh-keyscan gitlab.lrz.de >> /root/.ssh/known_hosts
-
-RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
-WORKDIR /commonroad-map-tool
-RUN git checkout development_SUMO2Commonroad
-WORKDIR /
-
 # ------------ SUMO dependencies --------------
 RUN apt-get -qq install \
+    git \
     python3 \
     wget \
     curl\
@@ -59,6 +44,63 @@ RUN cmake ../..
 RUN make -j $(nproc)
 WORKDIR /
 
+# ------- CommonRoad Collision Checker --------
+
+# Install dependencies
+## Install libccd
+RUN git clone https://github.com/danfis/libccd.git
+RUN mkdir /libccd/build
+WORKDIR /libccd/build
+RUN cmake -G "Unix Makefiles" -DENABLE_DOUBLE_PRECISION=ON -DBUILD_SHARED_LIBS=ON ..
+RUN make -j $(nproc)
+RUN make install
+WORKDIR /
+
+## Install FCL
+RUN apt-get -qq install \
+    libboost-dev \
+    libboost-thread-dev \
+    libboost-test-dev \
+    libboost-filesystem-dev \
+    libeigen3-dev
+
+RUN git clone https://github.com/flexible-collision-library/fcl.git
+RUN mkdir /fcl/build
+WORKDIR /fcl/build
+RUN cmake ..
+RUN make -j $(nproc)
+RUN make install
+WORKDIR /
+
+## Install commonroad_cc
+RUN apt-get -qq install \
+    python3-dev
+
+ARG SSH_PRIVATE_KEY
+RUN mkdir /root/.ssh/
+RUN echo "${SSH_PRIVATE_KEY}" > /root/.ssh/id_rsa
+RUN chmod 600 /root/.ssh/*
+
+RUN touch /root/.ssh/known_hosts
+RUN ssh-keyscan gitlab.lrz.de >> /root/.ssh/known_hosts
+
+RUN git clone git@gitlab.lrz.de:tum-cps/commonroad-collision-checker.git
+RUN mkdir /commonroad-collision-checker/build
+WORKDIR /commonroad-collision-checker/build
+RUN cmake \
+    -DADD_PYTHON_BINDINGS=TRUE \
+    -DPATH_TO_PYTHON_ENVIRONMENT="/usr" \
+    -DPYTHON_VERSION="3.6" \
+    -DCMAKE_BUILD_TYPE=Release \
+    ..
+RUN make -j $(nproc)
+WORKDIR /
+
+# ----------- Commonroad-map-tool -------------
+RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
+WORKDIR /commonroad-map-tool
+RUN git checkout develop
+WORKDIR /
 
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
 # xxxxxxxxxxxxxxxx Final layer xxxxxxxxxxxxxxxx
@@ -76,6 +118,37 @@ RUN apt-get update
 # --------------------------------------------- 
 # ----------- Setup dependencies  -------------
 # --------------------------------------------- 
+
+# ------- CommonRoad Collision Checker --------
+
+# Install dependencies
+RUN apt-get -qq install \
+    python3 \
+    python3-setuptools \
+    cmake \
+    make \
+    g++ \
+    libeigen3-dev
+
+## Setup libccd
+COPY --from=intermediate /libccd  /libccd
+WORKDIR /libccd/build
+RUN make install
+WORKDIR /
+RUN rm -rf /libccd
+
+## Install FCL
+COPY --from=intermediate /fcl  /fcl
+WORKDIR /fcl/build
+RUN make install
+WORKDIR /
+RUN rm -rf /fcl
+
+## Setup commonroad_cc
+COPY --from=intermediate /commonroad-collision-checker /commonroad-collision-checker
+WORKDIR /commonroad-collision-checker
+RUN python3 setup.py install
+WORKDIR /
 
 # ----------- Commonroad-map-tool -------------
 # Copy the required sources
@@ -108,7 +181,6 @@ ENV PATH=$PATH:/home/sumo/bin
 RUN apt-get -qq install \
     python3-pip \
     python3-dev \
-    python \
     python3-tk
 
 ADD requirements.txt /temp/
@@ -128,12 +200,7 @@ ENV PYTHONPATH=/home
 ENTRYPOINT python3 -u /home/sumo2cr/rpc/sumo_server.py --log_level $rpc_server_log_level
 
 # # Clean the image
-# WORKDIR /
-# RUN rm -rf /temp
-# RUN apt-get -qq remove --purge \
-#     wget \
-#     curl\
-#     g++ \
-#     make \
-#     git \
-#     cmake 
+RUN apt-get -qq remove --purge \
+    cmake \
+    make \
+    g++
