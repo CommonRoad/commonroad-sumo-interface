@@ -122,7 +122,8 @@ class ScenarioWrapper:
         net_file = os.path.join(out_folder, scenario_name + '.net.xml')
 
         # convert from cr to net
-        cr2sumo_converter = CR2SumoMapConverter.from_file(cr_file, CR2SumoNetConfig.from_dict(conf.__dict__))
+        cr2sumo_converter = CR2SumoMapConverter.from_file(cr_file, CR2SumoNetConfig.from_dict(
+            {attr_name: getattr(conf, attr_name) for attr_name in dir(conf) if not attr_name.startswith('_')}))
         # Write final net file
         logging.info('write map to path', net_file)
         conversion_possible = cr2sumo_converter.convert_to_net_file(net_file)
