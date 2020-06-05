@@ -5,7 +5,6 @@
 !/sumo2cr/**
 !/sumo_config/**
 !/sumolib_net/**
-!/crmapconverter/**
 !/pathConfig_docker.py
 !/requirements.txt
 

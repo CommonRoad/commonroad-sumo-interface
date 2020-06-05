@@ -89,9 +89,17 @@ create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
 ```
 
 # Build and use docker image
-The [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository provides user interface for the simulation of CommonRoad scenarios using SUMO. It uses the docker image of this repository. To build the docker image, call
+The [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository provides user interface for the simulation of CommonRoad scenarios using SUMO. It uses the docker image of this repository. To build the docker image, folow the following steps
+
+## Get an SSH key to Gitlab
+The docker image uses the [develop branch](https://gitlab.lrz.de/cps/commonroad-map-tool/-/tree/develop) of the private repository [commonroad-map-tool](https://gitlab.lrz.de/cps/commonroad-map-tool). To grant access for the docker during the build to pull this repository, you need to set up an SSH key and pass it to the docker during the build. 
+1.  [Create an ssh key](https://gitlab.lrz.de/help/ssh/README#ed25519-ssh-keys)
+2.  [Add SSH key to your or to the organization's account](https://gitlab.lrz.de/help/ssh/README#adding-an-ssh-key-to-your-gitlab-account)
+
+## Build the Docker image
 ~~~
-docker build -t gitlab.lrz.de:5005/cps/commonroad-sumo-manager/sumo-interface:ver<desired_version> .
+SSH_PRIVATE_KEY=`cat ./<path_to_the_private_key>`
+docker build --build-arg SSH_PRIVATE_KEY="${SSH_PRIVATE_KEY}" -t gitlab.lrz.de:5005/cps/commonroad-sumo-manager/sumo-interface:ver0.6.0 .
 ~~~
 
 [1] Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility
