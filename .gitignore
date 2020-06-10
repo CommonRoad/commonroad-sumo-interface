@@ -1,6 +1,9 @@
 pathConfig.py
 scenarios/*
 
+
+.vscode
+
 ## Core latex/pdflatex auxiliary files:
 *.aux
 *.lof

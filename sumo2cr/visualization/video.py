@@ -5,7 +5,7 @@ import warnings
 import os
 import time
 from copy import deepcopy
-from sumo2cr.interface.sumo_simulation import SumoSimulation
+from sumo2cr.interface import SumoSimulation
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"

@@ -20,7 +20,7 @@ from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.scenario.scenario import Scenario, LaneletNetwork
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.geometry.shape import Rectangle
-from sumo2cr.interface.ego_vehicle import EgoVehicle
+from sumo2cr.interface import EgoVehicle
 from sumo2cr.maps.sumo_scenario import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
