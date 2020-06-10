@@ -5,11 +5,12 @@ from sumo2cr.interface import SumoSimulation
 from sumo2cr.visualization import create_video
 from scenarios.a9.scenario_config import Conf as conf
 from copy import deepcopy
+import os
 
 sumo_sim = SumoSimulation()
 sumo_sim.initialize(conf)
 
-output_folder = "/home/klischat/GIT_REPOS/sumo-interface/sumo2cr/tests"
+output_folder = os.path.join(os.path.dirname(__file__), 'test_files')
 
 for t in range(conf.simulation_steps):
     print('time step :' +str(t))

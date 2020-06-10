@@ -21,11 +21,10 @@ from commonroad.scenario.scenario import Scenario, LaneletNetwork
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.geometry.shape import Rectangle
 from sumo2cr.interface import EgoVehicle
-from sumo2cr.maps.sumo_scenario import ScenarioWrapper
+from sumo2cr.maps import ScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
 from sumo_config.default import SumoCommonRoadConfig
-from sumo2cr.interface.util import initialize_id_dicts
 from typing import Dict, List, Union, Type, Tuple
 from commonroad.prediction.prediction import TrajectoryPrediction
 
@@ -36,12 +35,6 @@ __version__ = "1.0.0"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
-
-if 'SUMO_HOME' in os.environ:
-    tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
-    sys.path.append(tools)
-else:
-    sys.exit("please declare environment variable 'SUMO_HOME' to point at the path of your SUMO installation.")
 
 
 class SumoSimulation:
@@ -156,7 +149,7 @@ class SumoSimulation:
         """
         if conf is not None:
             self.conf = conf
-        self.scenarios = ScenarioWrapper.init_from_scenario_new(conf, self.conf.scenario_name)
+        self.scenarios = ScenarioWrapper.init_from_scenario(conf, self.conf.scenario_name)
 
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps

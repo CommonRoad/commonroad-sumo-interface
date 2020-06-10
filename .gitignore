@@ -1,6 +1,9 @@
 pathConfig.py
 scenarios/*
 
+build/
+dist/
+
 
 .vscode
 
