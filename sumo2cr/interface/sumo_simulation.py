@@ -21,7 +21,7 @@ from commonroad.scenario.scenario import Scenario, LaneletNetwork
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.geometry.shape import Rectangle
 from sumo2cr.interface import EgoVehicle
-from sumo2cr.maps import ScenarioWrapper
+from sumo2cr.maps import AbstractScenarioWrapper
 from sumo2cr.interface.util import *
 from pathConfig import *
 from sumo_config.default import SumoCommonRoadConfig
@@ -58,7 +58,7 @@ class SumoSimulation:
         self.obstacle_shapes: Dict[int, Rectangle] = {}
         self.obstacle_types: Dict[int, str] = {}
         self.cached_position = {}  # caches position for orientation computation
-        self.scenarios = ScenarioWrapper()
+        self.scenarios = AbstractScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = SumoCommonRoadConfig()
         self._silent = False
@@ -71,7 +71,7 @@ class SumoSimulation:
         self.lateral_position_buffer = dict()  # stores lateral position [ego_vehicle_id,float]
         self.logger: logging.Logger = None
 
-    def initialize(self, conf: SumoCommonRoadConfig, scenario_wrapper: ScenarioWrapper = None) -> None:
+    def initialize(self, conf: SumoCommonRoadConfig, scenario_wrapper: AbstractScenarioWrapper = None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
 
@@ -86,10 +86,10 @@ class SumoSimulation:
         self.logger = self._init_logging()
 
         if scenario_wrapper is None:
-            self.scenarios = ScenarioWrapper.init_from_scenario(self.conf)
+            self.scenarios = AbstractScenarioWrapper.init_from_scenario(self.conf)
         else:
-            assert isinstance(scenario_wrapper, ScenarioWrapper), \
-                f'scenario_wrapper expected type ScenarioWrapper or None, but got type {type(scenario_wrapper)}'
+            assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
+                f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
             self.scenarios = scenario_wrapper
 
         self.dt = self.conf.dt
@@ -149,7 +149,7 @@ class SumoSimulation:
         """
         if conf is not None:
             self.conf = conf
-        self.scenarios = ScenarioWrapper.init_from_scenario(conf, self.conf.scenario_name)
+        self.scenarios = AbstractScenarioWrapper.init_from_scenario(conf, self.conf.scenario_name)
 
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps

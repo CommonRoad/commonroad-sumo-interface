@@ -9,15 +9,17 @@ from commonroad.scenario.obstacle import ObstacleType
 EGO_ID_START = 'egoVehicle'
 
 # CommonRoad ID prefixes
-ID_DICT={'obstacleVehicle': 3, 'egoVehicle': 4}
+ID_DICT = {'obstacleVehicle': 3, 'egoVehicle': 4}
 
 # sumo type to CommonRoad obstacle type
-TYPE_MAPPING = {'DEFAULT_VEHTYPE': ObstacleType.CAR,
-                'passenger': ObstacleType.CAR,
-                'truck': ObstacleType.TRUCK,
-                'bus': ObstacleType.BUS,
-                'bicycle': ObstacleType.BICYCLE,
-                'pedestrian': ObstacleType.PEDESTRIAN}
+TYPE_MAPPING = {
+    'DEFAULT_VEHTYPE': ObstacleType.CAR,
+    'passenger': ObstacleType.CAR,
+    'truck': ObstacleType.TRUCK,
+    'bus': ObstacleType.BUS,
+    'bicycle': ObstacleType.BICYCLE,
+    'pedestrian': ObstacleType.PEDESTRIAN
+}
 
 
 class SumoCommonRoadConfig:
@@ -55,7 +57,7 @@ class SumoCommonRoadConfig:
     plot_y1 = 65
     plot_y2 = 1100
     figsize_x = 15
-    figsize_y= 15
+    figsize_y = 15
     window_width = 150
     window_height = 200
 
@@ -66,22 +68,25 @@ class SumoCommonRoadConfig:
     ego_veh_width = 2.0
     ego_veh_length = 5.0
     n_ego_vehicles: int = 0  # number of ego vehicles
-    ego_ids: List[int] = []  # if desired ids of ego_vehicle known, specify here
+    ego_ids: List[int] = [
+    ]  # if desired ids of ego_vehicle known, specify here
     ego_start_time: int = 10
-    departure_time_ego = 3 # desired departure time ego vehicle
+    departure_time_ego = 3  # desired departure time ego vehicle
 
     #ego vehicle sync parameters
-    lanelet_check_time_window = int(2/dt)  # Time window to detect the lanelet change in seconds
+    lanelet_check_time_window = int(
+        2 / dt)  # Time window to detect the lanelet change in seconds
     protection_margin = 2.0  # The absolute margin allowed between the planner position and ego position in SUMO
     consistency_window = 4  # Variable can be used  to force the consistency to certain number of steps
     lane_change_sync = False  # Used to limit the sync mechanism only to movexy
     lane_change_tol = 0.00  # tolerance for detecting start of lane change
 
     # sumo traffic generation
-    fringe_factor: int = 1000000000   # probability that vehicles will start at the fringe of the network (edges without
-                                      # predecessor), and end at the fringe of the network (edges without successor).
+    fringe_factor: int = 1000000000  # probability that vehicles will start at the fringe of the network (edges without
+    # predecessor), and end at the fringe of the network (edges without successor).
     veh_per_second = 50  # number of vehicle departures per second
-    departure_interval_vehicles = Interval(0, 30)  # Interval of departure times for vehicles
+    departure_interval_vehicles = Interval(
+        0, 30)  # Interval of departure times for vehicles
     n_vehicles_max: int = 30  # max. number of vehicles in route file
     max_veh_per_km: int = 70  # max. number of vehicles per km
 
@@ -159,11 +164,13 @@ class SumoCommonRoadConfig:
     'speedDev': [0-1] deviation of the speedFactor. sumo_default 0.1
     'speedFactor': [0-1] The vehicles expected multiplicator for lane speed limits. sumo_default 1.0
     """
-    driving_params = {'lcStrategic': Interval(10, 100),
-                      'lcSpeedGain': Interval(3, 20),
-                      'lcCooperative': Interval(1, 3),
-                      'sigma': Interval(0.5, 0.65),
-                      'speedDev': Interval(0.1, 0.2),
-                      'speedFactor': Interval(0.9, 1.1),
-                      'lcImpatience': Interval(0, 0.5),
-                      'impatience': Interval(0, 0.5)}
+    driving_params = {
+        'lcStrategic': Interval(10, 100),
+        'lcSpeedGain': Interval(3, 20),
+        'lcCooperative': Interval(1, 3),
+        'sigma': Interval(0.5, 0.65),
+        'speedDev': Interval(0.1, 0.2),
+        'speedFactor': Interval(0.9, 1.1),
+        'lcImpatience': Interval(0, 0.5),
+        'impatience': Interval(0, 0.5)
+    }
