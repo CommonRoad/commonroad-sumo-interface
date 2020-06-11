@@ -20,8 +20,8 @@ import traci
 from sumo2cr.interface import EgoVehicle
 from sumo2cr.maps import AbstractScenarioWrapper
 from sumo2cr.interface.util import *
-from sumo2cr.sumo_config import DefaultConfig
-from sumo2cr.pathConfig import *
+from sumo2cr.sumo_config import DefaultConfig, EGO_ID_START, ID_DICT, TYPE_MAPPING
+from sumo2cr.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
 
 __author__ = "Moritz Klischat, Mostafa Eissa"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -50,15 +50,14 @@ class SumoSimulation:
         self.vehicledomain = traci._vehicle.VehicleDomain()
         self.routedomain = traci._route.RouteDomain()
         self._current_time_step = 0
-        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(
-            sumo_config.default.ID_DICT)
+        self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(ID_DICT)
         self.obstacle_shapes: Dict[int, Rectangle] = {}
         self.obstacle_types: Dict[int, str] = {}
         self.cached_position = {
         }  # caches position for orientation computation
         self.scenarios = AbstractScenarioWrapper()
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
-        self.conf = SumoCommonRoadConfig()
+        self.conf = DefaultConfig()
         self._silent = False
         # enables dummy synchronization of ego vehicles without planner for testing
         self._dummy_ego_simulation = False
@@ -71,7 +70,7 @@ class SumoSimulation:
         self.logger: logging.Logger = None
 
     def initialize(self,
-                   conf: SumoCommonRoadConfig,
+                   conf: DefaultConfig,
                    scenario_wrapper: AbstractScenarioWrapper = None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
@@ -153,7 +152,7 @@ class SumoSimulation:
 
     # only for cr_scenario automatic generation tool
     def _initialize_new(self,
-                        conf: Type[SumoCommonRoadConfig] = None,
+                        conf: Type[DefaultConfig] = None,
                         sumo_scenario_folder: str = None) -> None:
         # only for cr_scenario automatic generation tool
         """
@@ -402,11 +401,9 @@ class SumoSimulation:
                 state = self._get_current_state_from_sumo(veh_id)
                 if veh_id not in self.ids_sumo2cr['all_ids']:
                     # initializes new vehicle
-                    if veh_id.startswith(sumo_config.default.EGO_ID_START
-                                         ) and not self._silent:
+                    if veh_id.startswith(EGO_ID_START) and not self._silent:
                         # new ego vehicle
-                        cr_id = self._create_cr_id(
-                            sumo_config.default.EGO_ID_START, veh_id)
+                        cr_id = self._create_cr_id(EGO_ID_START, veh_id)
                         if self._dummy_ego_simulation:
                             state.time_step = step - 1
                         else:
@@ -525,8 +522,7 @@ class SumoSimulation:
             else:
                 state.time_step = time_step
 
-            obstacle_type = sumo_config.default.TYPE_MAPPING[
-                self.obstacle_types[veh_id]]
+            obstacle_type = TYPE_MAPPING[self.obstacle_types[veh_id]]
             dynamic_obstacle = DynamicObstacle(
                 obstacle_id=veh_id,
                 obstacle_type=obstacle_type,
@@ -564,8 +560,7 @@ class SumoSimulation:
             state_list = list(time_dict.values())
             # coordinate transformation for all positions from sumo format to commonroad format
             obstacle_shape = self.obstacle_shapes[veh_id]
-            obstacle_type = sumo_config.default.TYPE_MAPPING[
-                self.obstacle_types[veh_id]]
+            obstacle_type = TYPE_MAPPING[self.obstacle_types[veh_id]]
             initial_state = state_list[0]
 
             assert self.conf.video_start != self.conf.video_end, \
@@ -651,7 +646,7 @@ class SumoSimulation:
         """
         Returns a dictionary with all current ego vehicle ids and corresponding sumo ids
         """
-        return self.ids_cr2sumo[sumo_config.default.EGO_ID_START]
+        return self.ids_cr2sumo[EGO_ID_START]
 
     def _create_sumo_id(self) -> int:
         """

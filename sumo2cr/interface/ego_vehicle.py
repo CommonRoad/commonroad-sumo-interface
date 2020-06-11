@@ -2,6 +2,7 @@ import warnings
 from typing import Dict, List, Union
 import numpy as np
 import copy
+
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblem, GoalRegion
 from commonroad.prediction.prediction import TrajectoryPrediction

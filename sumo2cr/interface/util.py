@@ -3,8 +3,7 @@ import xml.etree.ElementTree as et
 
 import warnings
 
-import sumo_config.default
-from sumo_config import plot_params
+from sumo2cr.sumo_config import plot_params, ID_DICT
 from typing import List, Tuple, Set
 
 __author__ = "Moritz Klischat"
@@ -14,6 +13,7 @@ __version__ = "1.0.0"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
+
 
 def get_route_files(config_file) -> List[str]:
     """
@@ -56,7 +56,8 @@ def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     return sumo2cr, cr2sumo
 
 
-def generate_cr_id(type:str, sumo_id:int, ids_sumo2cr:dict, lanelet_ids:Set[int]) -> int:
+def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
+                   lanelet_ids: Set[int]) -> int:
     """ 
     Generates a new commonroad ID without adding it to any ID dictionary.
     
@@ -65,15 +66,19 @@ def generate_cr_id(type:str, sumo_id:int, ids_sumo2cr:dict, lanelet_ids:Set[int]
     :param ids_sumo2cr: dictionary of ids in sumo2cr
 
     """
-    if type not in sumo_config.default.ID_DICT:
+    if type not in ID_DICT:
         raise ValueError(
-            '{0} is not a valid type of id_convention. Only allowed: {1}'.format(type, sumo_config.default.ID_DICT.keys()))
+            '{0} is not a valid type of id_convention. Only allowed: {1}'.
+            format(type, ID_DICT.keys()))
     if sumo_id in ids_sumo2cr[type]:
-        warnings.warn('For this sumo_id there is already a commonroad id. No cr ID is generated')
+        warnings.warn(
+            'For this sumo_id there is already a commonroad id. No cr ID is generated'
+        )
         return ids_sumo2cr[type][sumo_id]
     elif sumo_id in ids_sumo2cr['all_ids']:
         raise ValueError(
-            'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'.format(sumo_id))
+            'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'
+            .format(sumo_id))
 
     if len(ids_sumo2cr[type]) > 0:
         counter = int(str(max(list(ids_sumo2cr[type].values())))[1:]) + 1
@@ -81,15 +86,15 @@ def generate_cr_id(type:str, sumo_id:int, ids_sumo2cr:dict, lanelet_ids:Set[int]
         counter = 0
 
     # prevent ids that taken for lanelets
-    cr_id = int(str(sumo_config.default.ID_DICT[type]) + str(counter))
+    cr_id = int(str(ID_DICT[type]) + str(counter))
     while cr_id in lanelet_ids:
         counter += 1
-        cr_id = int(str(sumo_config.default.ID_DICT[type]) + str(counter))
+        cr_id = int(str(ID_DICT[type]) + str(counter))
 
     return cr_id
 
 
-def cr2sumo(cr_id:int, ids_cr2sumo:dict) -> int:
+def cr2sumo(cr_id: int, ids_cr2sumo: dict) -> int:
     """ 
     Gets CommonRoad ID and returns corresponding SUMO ID.
     
@@ -109,7 +114,7 @@ def cr2sumo(cr_id:int, ids_cr2sumo:dict) -> int:
         raise ValueError('Commonroad id {0} does not exist.'.format(cr_id))
 
 
-def sumo2cr(sumo_id:int, ids_sumo2cr:dict) -> int:
+def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
     """ 
     Returns corresponding CommonRoad ID according to sumo id. 
     
@@ -124,7 +129,8 @@ def sumo2cr(sumo_id:int, ids_sumo2cr:dict) -> int:
     else:
         if sumo_id == "":
             warnings.warn('Tried to convert id <empty string>. \
-                Check if your net file is complete (e. g. having internal-links,...)')
+                Check if your net file is complete (e. g. having internal-links,...)'
+                          )
         raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
 
 
