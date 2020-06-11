@@ -30,7 +30,7 @@ class DefaultConfig(metaclass=ABCMeta):
     ## simulation
     ##
     dt = 0.1  # length of simulation step of the interface
-    delta_steps = 2  # number of sub-steps simulated in SUMO during every dt
+    delta_steps = 1  # number of sub-steps simulated in SUMO during every dt
     presimulation_steps = 30  # number of time steps before simulation with ego vehicle starts
     simulation_steps = 100  # number of simulated (and synchronized) time steps
     with_sumo_gui = False
@@ -44,7 +44,7 @@ class DefaultConfig(metaclass=ABCMeta):
     ## Plotting
     ##
     video_start = 1
-    video_end = 100
+    video_end = simulation_steps
 
     # autoscale plot limits; plot_x1,plot_x2, plot_y1, plot_y2 only works if plot_auto is False
     plot_auto = True

@@ -7,7 +7,7 @@ Tutorial script, which
 
 import os
 
-from sumo2cr.maps.sumo_scenario import ScenarioWrapper
+from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
 

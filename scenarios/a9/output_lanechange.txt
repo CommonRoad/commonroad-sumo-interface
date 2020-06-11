@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Fri May  8 12:54:09 2020 by Eclipse SUMO Version v1_0_1+1110-90054a62a5
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="/root/sumo-interface/sumo2cr/maps/../../scenarios/a9/a9.net.xml"/>
+        <route-files value="/root/sumo-interface/sumo2cr/maps/../../scenarios/a9/a9.rou.xml"/>
+    </input>
+
+    <output>
+        <lanechange-output value="/root/sumo-interface/sumo2cr/maps/../../scenarios/a9/output_lanechange.txt"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <step-length value="0.1"/>
+    </time>
+
+    <processing>
+        <time-to-teleport value="-1"/>
+        <lanechange.duration value="20"/>
+        <lanechange.smooth-change value="true"/>
+    </processing>
+
+    <report>
+        <verbose value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="55661"/>
+    </traci_server>
+
+    <gui_only>
+        <tracker-interval value="0.1"/>
+    </gui_only>
+
+</configuration>
+-->
+
+<lanechanges>
+    <change id="10" type="DEFAULT_VEHTYPE" time="8.10" from="135586672_1" to="135586672_2" dir="1" speed="16.20" pos="38.69" reason="" leaderGap="107.65" leaderSecureGap="0.00" followerGap="7.37" followerSecureGap="0.00" origLeaderGap="19.22" origLeaderSecureGap="15.80"/>
+    <change id="9" type="DEFAULT_VEHTYPE" time="8.90" from="135586672_0" to="135586672_1" dir="1" speed="12.66" pos="40.08" reason="" leaderGap="2.74" leaderSecureGap="0.00" followerGap="18.24" followerSecureGap="0.00" origLeaderGap="11.23" origLeaderSecureGap="7.74"/>
+    <change id="15" type="DEFAULT_VEHTYPE" time="11.60" from="135586672_0" to="135586672_1" dir="1" speed="15.50" pos="41.50" reason="" leaderGap="32.91" leaderSecureGap="7.52" followerGap="3.33" followerSecureGap="0.00" origLeaderGap="12.40" origLeaderSecureGap="7.91"/>
+</lanechanges>

@@ -17,8 +17,8 @@ from commonroad.geometry.shape import Rectangle
 
 import traci
 
-from sumo2cr.interface import EgoVehicle
-from sumo2cr.maps import AbstractScenarioWrapper
+from sumo2cr.interface.ego_vehicle import EgoVehicle
+from sumo2cr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumo2cr.interface.util import *
 from sumo2cr.sumo_config import DefaultConfig, EGO_ID_START, ID_DICT, TYPE_MAPPING
 from sumo2cr.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
@@ -55,7 +55,7 @@ class SumoSimulation:
         self.obstacle_types: Dict[int, str] = {}
         self.cached_position = {
         }  # caches position for orientation computation
-        self.scenarios = AbstractScenarioWrapper()
+        self.scenarios = None
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = DefaultConfig()
         self._silent = False
@@ -69,9 +69,8 @@ class SumoSimulation:
         )  # stores lateral position [ego_vehicle_id,float]
         self.logger: logging.Logger = None
 
-    def initialize(self,
-                   conf: DefaultConfig,
-                   scenario_wrapper: AbstractScenarioWrapper = None) -> None:
+    def initialize(self, conf: DefaultConfig,
+                   scenario_wrapper: AbstractScenarioWrapper) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
 
@@ -85,13 +84,9 @@ class SumoSimulation:
 
         self.logger = self._init_logging()
 
-        if scenario_wrapper is None:
-            self.scenarios = AbstractScenarioWrapper.init_from_scenario(
-                self.conf)
-        else:
-            assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
-                f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
-            self.scenarios = scenario_wrapper
+        assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
+            f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
+        self.scenarios = scenario_wrapper
 
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps

@@ -11,3 +11,7 @@ SUMO_BINARY = os.path.join(os.environ['SUMO_HOME'], 'bin', 'sumo')
 
 # by default port 8873 is used, you can modify the port number
 TRACI_PORT = 8873
+
+# default sumo configuration
+DEFAULT_CFG_FILE = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), 'sumo_config', '.sumo.cfg'))
