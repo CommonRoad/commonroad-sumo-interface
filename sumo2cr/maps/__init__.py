@@ -1,1 +1,1 @@
-from sumo2cr.maps.sumo_scenario import AbstractScenarioWrapper, ScenarioWrapper
+from sumo2cr.maps.scenario_wrapper import AbstractScenarioWrapper, ScenarioWrapper

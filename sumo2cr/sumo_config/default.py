@@ -1,9 +1,9 @@
 # sumo id prefix
 import os
 
-from commonroad.common.util import Interval
 from typing import List
-
+from abc import ABCMeta, abstractmethod
+from commonroad.common.util import Interval
 from commonroad.scenario.obstacle import ObstacleType
 
 EGO_ID_START = 'egoVehicle'
@@ -22,17 +22,13 @@ TYPE_MAPPING = {
 }
 
 
-class SumoCommonRoadConfig:
+class DefaultConfig(metaclass=ABCMeta):
     # logging level for logging module
     logging_level = 'INFO'  # select DEBUG, INFO, WARNING, ERROR, CRITICAL
 
-    # default path under which the scenario folder with name SumoCommonRoadConfig.scenario_name are located
-    scenarios_path = os.path.join(os.path.dirname(__file__), '../scenarios/')
-
-    # scenario name and also folder name under which all scenario files are stored
-    scenario_name = '<scenario_name>'
-
-    # simulation
+    ##
+    ## simulation
+    ##
     dt = 0.1  # length of simulation step of the interface
     delta_steps = 2  # number of sub-steps simulated in SUMO during every dt
     presimulation_steps = 30  # number of time steps before simulation with ego vehicle starts
@@ -44,7 +40,9 @@ class SumoCommonRoadConfig:
     # Avoids lateral "sliding" at lane changes at computational costs
     compute_orientation = True
 
-    # plotting
+    ## 
+    ## Plotting
+    ##
     video_start = 1
     video_end = 100
 
@@ -61,34 +59,47 @@ class SumoCommonRoadConfig:
     window_width = 150
     window_height = 200
 
-    # adjust speed limits
-    overwrite_speed_limit = 120  # [m/s]
+    ##
+    ## Adjust Speed Limits
+    ##
+    # [m/s] if not None: use this speed limit instead of speed limit from CommonRoad files
+    overwrite_speed_limit = 130 / 3.6
+    # [m/s] default max. speed for SUMO for unrestricted sped limits
+    unrestricted_max_speed_default = 120 / 3.6
+    # [m] shifted waiting position at junction (equivalent to SUMO's contPos parameter)
+    wait_pos_internal_junctions = -4.0
+    # [m/s] default speed limit when no speed_limit is given
+    unrestricted_speed_limit_default = 130 / 3.6
 
-    # ego vehicle
-    ego_veh_width = 2.0
-    ego_veh_length = 5.0
-    n_ego_vehicles: int = 0  # number of ego vehicles
-    ego_ids: List[int] = [
-    ]  # if desired ids of ego_vehicle known, specify here
-    ego_start_time: int = 10
-    departure_time_ego = 3  # desired departure time ego vehicle
 
-    #ego vehicle sync parameters
-    lanelet_check_time_window = int(
-        2 / dt)  # Time window to detect the lanelet change in seconds
-    protection_margin = 2.0  # The absolute margin allowed between the planner position and ego position in SUMO
-    consistency_window = 4  # Variable can be used  to force the consistency to certain number of steps
-    lane_change_sync = False  # Used to limit the sync mechanism only to movexy
-    lane_change_tol = 0.00  # tolerance for detecting start of lane change
+    ##
+    ## ego vehicle sync parameters
+    ##
+    # Time window to detect the lanelet change in seconds
+    lanelet_check_time_window = int(2 / dt)
+    # The absolute margin allowed between the planner position and ego position in SUMO
+    protection_margin = 2.0
+    # Variable can be used  to force the consistency to certain number of steps
+    consistency_window = 4
+    # Used to limit the sync mechanism only to move xy
+    lane_change_sync = False
+    # tolerance for detecting start of lane change
+    lane_change_tol = 0.00
 
-    # sumo traffic generation
-    fringe_factor: int = 1000000000  # probability that vehicles will start at the fringe of the network (edges without
+    ##
+    ## TRAFFIC GENERATION
+    ##
+    # probability that vehicles will start at the fringe of the network (edges without
     # predecessor), and end at the fringe of the network (edges without successor).
-    veh_per_second = 50  # number of vehicle departures per second
-    departure_interval_vehicles = Interval(
-        0, 30)  # Interval of departure times for vehicles
-    n_vehicles_max: int = 30  # max. number of vehicles in route file
-    max_veh_per_km: int = 70  # max. number of vehicles per km
+    fringe_factor: int = 1000000000
+    # number of vehicle departures per second
+    veh_per_second = 50
+    # Interval of departure times for vehicles
+    departure_interval_vehicles = Interval(0, 30)
+    # max. number of vehicles in route file
+    n_vehicles_max: int = 30
+    # max. number of vehicles per km
+    max_veh_per_km: int = 70
 
     # other vehicles size bound (values are sampled from normal distribution within bounds)
     vehicle_length_interval = 0.4
@@ -102,6 +113,8 @@ class SumoCommonRoadConfig:
         'bicycle': 0.2,
         'pedestrian': 0
     }
+
+    # default vehicle attributes to determine edge restrictions
 
     # vehicle attributes
     veh_params = {
@@ -125,29 +138,45 @@ class SumoCommonRoadConfig:
             'passenger': 2.5,
             'truck': 2.5,
             'bus': 2.5,
-            'bicycle': 1.,  # default 0.5
+            # default 0.5
+            'bicycle': 1.,
             'pedestrian': 0.25
         },
         'accel': {
-            'passenger': Interval(2, 2.9),  # default 2.9 m/s²
-            'truck': Interval(1, 1.5),  # default 1.3
-            'bus': Interval(1, 1.4),  # default 1.2
-            'bicycle': Interval(1, 1.4),  # default 1.2
-            'pedestrian': Interval(1.3, 1.7),  # default 1.5
+            # default 2.9 m/s²
+            'passenger': Interval(2, 2.9),
+            # default 1.3
+            'truck': Interval(1, 1.5),
+            # default 1.2
+            'bus': Interval(1, 1.4),
+            # default 1.2
+            'bicycle': Interval(1, 1.4),
+            # default 1.5
+            'pedestrian': Interval(1.3, 1.7),
         },
         'decel': {
-            'passenger': Interval(4, 6.5),  # default 7.5 m/s²
-            'truck': Interval(3, 4.5),  # default 4
-            'bus': Interval(3, 4.5),  # default 4
-            'bicycle': Interval(2.5, 3.5),  # default 3
-            'pedestrian': Interval(1.5, 2.5),  # default 2
+            # default 7.5 m/s²
+            'passenger': Interval(4, 6.5),
+            # default 4
+            'truck': Interval(3, 4.5),
+            # default 4
+            'bus': Interval(3, 4.5),
+            # default 3
+            'bicycle': Interval(2.5, 3.5),
+            # default 2
+            'pedestrian': Interval(1.5, 2.5),
         },
         'maxSpeed': {
-            'passenger': 180 / 3.6,  # default 180/3.6 m/s
-            'truck': 130 / 3.6,  # default 130/3.6
-            'bus': 85 / 3.6,  # default 85/3.6
-            'bicycle': 25 / 3.6,  # default 85/3.6
-            'pedestrian': 5.4 / 3.6,  # default 5.4/3.6
+            # default 180/3.6 m/s
+            'passenger': 180 / 3.6,
+            # default 130/3.6
+            'truck': 130 / 3.6,
+            # default 85/3.6
+            'bus': 85 / 3.6,
+            # default 85/3.6
+            'bicycle': 25 / 3.6,
+            # default 5.4/3.6
+            'pedestrian': 5.4 / 3.6,
         }
     }
 

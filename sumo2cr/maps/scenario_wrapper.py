@@ -5,22 +5,23 @@ from commonroad.visualization.draw_dispatch_cr import draw_object
 from typing import List, Type
 import pathlib
 import xml.etree.ElementTree as et
-
 from xml.dom import minidom
-from sumo2cr.interface.util import NetError
-from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file, add_params_in_rou_file
-from pathConfig import DEFAULT_CFG_FILE
+import numpy as np
+
+from abc import ABCMeta, abstractmethod
+
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.util import Interval
 from commonroad.common.file_reader import CommonRoadFileReader
-import numpy as np
 
-from sumo_config.default import SumoCommonRoadConfig
-
-from crmapconverter.sumo_map.config import CR2SumoNetConfig
+from sumo2cr.interface.util import NetError
+from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file, add_params_in_rou_file
+from sumo2cr.pathConfig import DEFAULT_CFG_FILE
+from sumo2cr.sumo_config import DefaultConfig
 
 try:
     from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crmapconverter.sumo_map.config import CR2SumoNetConfig
     # from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
 except ImportError as e:
     raise ImportError(
@@ -34,8 +35,6 @@ __version__ = "1.0.0"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
-
-from abc import ABCMeta, abstractmethod
 
 
 class AbstractScenarioWrapper(metaclass=ABCMeta):
@@ -52,7 +51,7 @@ class AbstractScenarioWrapper(metaclass=ABCMeta):
     @abstractmethod
     @classmethod
     def init_from_scenario(cls,
-                           config: SumoCommonRoadConfig,
+                           config: DefaultConfig,
                            ego_start_time: int = None,
                            cr_map_file=None) -> 'ScenarioWrapperInterface':
         """
@@ -116,7 +115,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
     @classmethod
     def init_from_scenario(cls,
-                           config: SumoCommonRoadConfig,
+                           config: DefaultConfig,
                            ego_start_time: int = None,
                            cr_map_file=None) -> 'ScenarioWrapper':
         """
@@ -126,9 +125,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         :param cr_map_file: path to commonroad map, if not in scenario folder
 
         """
-        assert isinstance(
-            config, SumoCommonRoadConfig
-        ), f'Expected type SumoCommonRoadConfig, got {type(config)}'
+        assert issubclass(config, DefaultConfig) or isinstance(
+            config,
+            DefaultConfig), f'{type(config)} is not a subclass of DefaultConfig'
 
         obj = cls()
         sumo_cfg_file = os.path.join(config.scenarios_path,
@@ -145,10 +144,10 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         return obj
 
     @classmethod
-    def recreate_route_file(cls,
-                            sumo_cfg_file,
-                            conf: SumoCommonRoadConfig = SumoCommonRoadConfig
-                            ) -> 'ScenarioWrapper':
+    def recreate_route_file(
+            cls,
+            sumo_cfg_file,
+            conf: DefaultConfig = DefaultConfig) -> 'ScenarioWrapper':
         """
         Creates new .rou.xml file and returns ScenarioWrapper. Assumes .cr.xml, .net.xml and .sumo.cfg file have already been created in scenario folder.
 
@@ -172,8 +171,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
     @classmethod
     def init_from_cr_file(
-        cls, cr_file, conf: SumoCommonRoadConfig = SumoCommonRoadConfig()
-    ) -> 'ScenarioWrapper':
+        cls, cr_file,
+        conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
         """
         Convert CommonRoad xml to sumo net file and return Scenario Wrapper.
         :param cr_file: path to the cr map file
@@ -223,7 +222,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         cls,
         net_file: str,
         cr_map_path: str = None,
-        conf: SumoCommonRoadConfig = SumoCommonRoadConfig()
+        conf: DefaultConfig = DefaultConfig()
     ) -> 'ScenarioWrapper':
         """
         Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.
