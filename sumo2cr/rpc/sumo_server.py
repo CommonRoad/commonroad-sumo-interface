@@ -6,6 +6,7 @@ import signal
 import pickle
 import grpc
 from grpc import RpcMethodHandler
+from typing import Iterator
 import os
 import errno
 from grpc import ServerCredentials
@@ -20,17 +21,14 @@ from sumo2cr.rpc.messaging import *
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Integration"
 
-class SumoSimulationSession(SumoSimulation):
 
-    def __init__(self, token: str, session_manager: 'SumoRPCServer.RequestHandler'):
-        super().__init__()
-        self._access_token = token
-        self._session_manager = session_manager
+class SumoSimulationSession(SumoSimulation):
+    '''Class for simulation session'''
 
     def generate_maps_from_cr_file(self, scenario_name: str):
         """
@@ -42,7 +40,7 @@ class SumoSimulationSession(SumoSimulation):
                                scenario_name + '.cr.xml')  # path to cr_map_file
         self.scenarios = ScenarioWrapper.init_from_cr_file(cr_file)
 
-    def upload_scenario(self, content_iterator):
+    def upload_scenario(self, content_iterator: Iterator[str]):
         """
         Upload a single file to the RPC server. The first chunk of the content contains the file path relatively to the
         context's main directory
@@ -53,7 +51,7 @@ class SumoSimulationSession(SumoSimulation):
 
         save_chunks_to_file(content_iterator, absolute_file_path)
 
-    def download_scenario(self, relative_path: str):
+    def download_scenario(self, relative_path: str) -> Iterator[str]:
         """
         Download a single file from the server.
         :param relative_path: The relative path of the desired file
@@ -66,12 +64,6 @@ class SumoSimulationSession(SumoSimulation):
         content_iterator = get_data_chunks(zip_absolute_path)
         return content_iterator
 
-    def ping(self):
-        """Simple ping to test the connection"""
-        pass
-
-    def release_token(self):
-        self._session_manager.release_token(self._access_token)
 
 class SumoRPCServer:
     """
@@ -109,17 +101,17 @@ class SumoRPCServer:
         self._ip = '[::]'
         self._port = 50051
         self._address = "{}:{}".format(self._ip, self._port)
-        self._request_handler = SumoRPCServer.RequestHandler(self)
+        self._request_handler = SumoRPCServer.RequestHandler()
 
     def __del__(self):
         """ Destruct the object """
         if not self._stop_event.is_set():
-            self._stop_server()
+            self.stop_server()
 
     def handle_signal(self, signum, frame):
         """ Handling signal """
         if not self._stop_event.is_set():
-            self._stop_server()
+            self.stop_server()
 
     def serve(self):
         """Starting the serve over RPC"""
@@ -133,10 +125,6 @@ class SumoRPCServer:
         self._stop_event.wait()
         server.stop(grace=1)
         self.logger.info("SumoSimulation server terminated".format(self._port))
-
-    def _stop_server(self):
-        """Method to stop the server"""
-        self._stop_event.set()
 
     @staticmethod
     def create_credentials() -> ServerCredentials:
@@ -165,18 +153,17 @@ class SumoRPCServer:
         :param server: The rpc server to which the methods will be registered
         """
         rpc_method_handlers = {
-            'request_token': self._request_handler.create_request_handler(SumoRPCServer.RequestHandler.request_token, log_call=True),
-            'release_token': self._request_handler.create_request_handler(SumoSimulationSession.release_token,
-                                                                          log_call=True),
-            'ping': self._request_handler.create_request_handler(SumoSimulationSession.ping, log_call=True),
-            'stop_server': self._request_handler.create_request_handler(SumoRPCServer.RequestHandler.release_token, log_call=True),
+            'ping': self._request_handler.create_request_handler(self.ping, log_call=True),
+            'stop_server': self._request_handler.create_request_handler(self.stop_server, log_call=True),
             'upload_scenario':
-                self._request_handler.create_client_streaming_handler(SumoSimulationSession.upload_scenario, log_call=True),
+                self._request_handler.create_client_streaming_handler(
+                    SumoSimulationSession.upload_scenario, log_call=True, obj_to_bind=self._request_handler.session),
             'download_scenario':
-                self._request_handler.create_server_streaming_handler(SumoSimulationSession.download_scenario,
-                                                                      log_call=True),
-            'generate_maps_from_cr_file': self._request_handler.create_request_handler(SumoSimulationSession.generate_maps_from_cr_file,
-                                                                                       log_call=True)}
+                self._request_handler.create_server_streaming_handler(
+                    SumoSimulationSession.download_scenario, log_call=True, obj_to_bind=self._request_handler.session),
+            'generate_maps_from_cr_file': self._request_handler.create_request_handler(
+                SumoSimulationSession.generate_maps_from_cr_file, log_call=True,
+                obj_to_bind=self._request_handler.session)}
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -194,7 +181,8 @@ class SumoRPCServer:
         for sumo_interface_public_method in sumo_interface_public_methods:
             rpc_method_handlers.update(
                 {sumo_interface_public_method[0]:
-                     self._request_handler.create_request_handler(sumo_interface_public_method[1], log_call=True)})
+                    self._request_handler.create_request_handler(
+                        sumo_interface_public_method[1], log_call=True, obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -210,6 +198,7 @@ class SumoRPCServer:
         def get_attribute(attribute_name):
             def get_attribute_wrap(obj):
                 return getattr(obj, attribute_name)
+
             return get_attribute_wrap
 
         sumo_interface_properties = inspect.getmembers(SumoSimulation, lambda a: not (inspect.isroutine(a)))
@@ -218,7 +207,8 @@ class SumoRPCServer:
             rpc_method_handlers.update(
                 {sumo_interface_public_variable[0]:
                     self._request_handler.create_request_handler(
-                        get_attribute(sumo_interface_public_variable[0]), log_call=False)})
+                        get_attribute(sumo_interface_public_variable[0]), log_call=False,
+                        obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -234,6 +224,7 @@ class SumoRPCServer:
         def get_attribute(attribute_name):
             def get_attribute_wrap(obj):
                 return getattr(obj, attribute_name)
+
             return get_attribute_wrap
 
         sumo_interface_public_variables = [attr for attr in vars(SumoSimulation()) if not attr.startswith("_")]
@@ -241,11 +232,20 @@ class SumoRPCServer:
             rpc_method_handlers.update(
                 {sumo_interface_public_variable:
                     self._request_handler.create_request_handler(
-                        get_attribute(sumo_interface_public_variable), log_call=False)})
+                        get_attribute(sumo_interface_public_variable), log_call=False,
+                        obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
         server.add_generic_rpc_handlers((generic_handler,))
+
+    def ping(self):
+        """Simple ping to test the connection"""
+        pass
+
+    def stop_server(self):
+        """Method to stop the server"""
+        self._stop_event.set()
 
     class RequestHandler:
         """
@@ -253,26 +253,10 @@ class SumoRPCServer:
         """
         _EMPTY_MESSAGE = (None,)
 
-        def __init__(self, rpc_server: 'SumoRPCServer'):
-            self.sessions = dict()
-            self._sessions_lock = threading.RLock()
-            self._sessions_count = 0
-            self._rpc_server = rpc_server
+        def __init__(self):
+            self.session = SumoSimulationSession()
 
-        def request_token(self) -> str:
-            with self._sessions_lock:
-                self._sessions_count += 1
-                token = str(self._sessions_count)
-                self.sessions[token] = SumoSimulationSession(token, self)
-            return token
-
-        def release_token(self, token: str):
-            """Method to stop the server"""
-            del self.sessions[token]
-            if len(self.sessions) == 0:
-                self._rpc_server._stop_server()
-
-        def _grpc_unary_unary_call(self, func):
+        def _grpc_unary_unary_call(self, func, obj_to_bind=None):
             """
             Function wrapper to get the method argument from the passed tuple and pack the result into tuple
             :param func: The function to be wrapped
@@ -281,17 +265,10 @@ class SumoRPCServer:
 
             @wraps(func)
             def unary_unary_func(request, context):
-                token = ""
-                for key, value in context.invocation_metadata():
-                    if key == "accesstoken":
-                        token = value
-
-                try:
-                    obj_to_bind = self.sessions[token]
-                except KeyError:
-                    obj_to_bind = self
-
-                func_to_call = partial(func, obj_to_bind)
+                if obj_to_bind is not None:
+                    func_to_call = partial(func, obj_to_bind)
+                else:
+                    func_to_call = func
 
                 args = list(request)
                 if len(args) == 1 and args[0] is None:
@@ -304,7 +281,7 @@ class SumoRPCServer:
 
             return unary_unary_func
 
-        def _grpc_stream_unary_call(self, func):
+        def _grpc_stream_unary_call(self, func, obj_to_bind=None):
             """
             Function wrapper to call the given function and pack the result into tuple
             :param func: The function to be wrapped
@@ -313,17 +290,10 @@ class SumoRPCServer:
 
             @wraps(func)
             def stream_unary_func(request_iterator, context):
-                token = ""
-                for key, value in context.invocation_metadata():
-                    if key == "accesstoken":
-                        token = value
-
-                try:
-                    obj_to_bind = self.sessions[token]
-                except KeyError:
-                    obj_to_bind = self
-
-                func_to_call = partial(func, obj_to_bind)
+                if obj_to_bind is not None:
+                    func_to_call = partial(func, obj_to_bind)
+                else:
+                    func_to_call = func
 
                 ret_val = func_to_call(request_iterator)
 
@@ -333,7 +303,7 @@ class SumoRPCServer:
 
             return stream_unary_func
 
-        def _grpc_unary_stream_call(self, func):
+        def _grpc_unary_stream_call(self, func, obj_to_bind=None):
             """
             Function wrapper to call the given function and pack the result into tuple
             :param func: The function to be wrapped
@@ -342,17 +312,10 @@ class SumoRPCServer:
 
             @wraps(func)
             def unary_stream_func(request, context):
-                token = ""
-                for key, value in context.invocation_metadata():
-                    if key == "accesstoken":
-                        token = value
-
-                try:
-                    obj_to_bind = self.sessions[token]
-                except KeyError:
-                    obj_to_bind = self
-
-                func_to_call = partial(func, obj_to_bind)
+                if obj_to_bind is not None:
+                    func_to_call = partial(func, obj_to_bind)
+                else:
+                    func_to_call = func
 
                 args = list(request)
                 if len(args) == 1 and args[0] is None:
@@ -384,14 +347,14 @@ class SumoRPCServer:
                 SumoRPCServer.logger.critical("Exception occurred during unpacking the messsage: {}".format(e))
 
         def create_request_handler(self, func_to_be_handled,
-                                   log_call=False) -> RpcMethodHandler:
+                                   log_call=False, obj_to_bind=None) -> RpcMethodHandler:
             """
             Function to create rpc request from function or member
             :param func_to_be_handled: The function to be handled
             :param obj_to_bind_during_handling: Object to which the function can be bounded
             """
 
-            request_function = self._grpc_unary_unary_call(func_to_be_handled)
+            request_function = self._grpc_unary_unary_call(func_to_be_handled, obj_to_bind)
             if log_call:
                 request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
 
@@ -401,14 +364,14 @@ class SumoRPCServer:
                 response_serializer=self._pack)
 
         def create_client_streaming_handler(self, func_to_be_handled,
-                                            log_call=False) -> RpcMethodHandler:
+                                            log_call=False, obj_to_bind=None) -> RpcMethodHandler:
             """
             Function to create rpc request from function or member
             :param func_to_be_handled: The function to be handled
             :param obj_to_bind_during_handling: Object to which the function can be bounded
             """
 
-            request_function = self._grpc_stream_unary_call(func_to_be_handled)
+            request_function = self._grpc_stream_unary_call(func_to_be_handled, obj_to_bind)
             if log_call:
                 request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
 
@@ -418,14 +381,14 @@ class SumoRPCServer:
                 response_serializer=self._pack)
 
         def create_server_streaming_handler(self, func_to_be_handled,
-                                            log_call=False) -> RpcMethodHandler:
+                                            log_call=False, obj_to_bind=None) -> RpcMethodHandler:
             """
             Function to create rpc request from function or member
             :param func_to_be_handled: The function to be handled
             :param obj_to_bind_during_handling: Object to which the function can be bounded
             """
 
-            request_function = self._grpc_unary_stream_call(func_to_be_handled)
+            request_function = self._grpc_unary_stream_call(func_to_be_handled, obj_to_bind)
             if log_call:
                 request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
 
@@ -433,6 +396,7 @@ class SumoRPCServer:
                 request_function,
                 request_deserializer=self._unpack,
                 response_serializer=self._pack)
+
 
 def get_args():
     """Parse program arguments"""
@@ -462,6 +426,7 @@ if __name__ == '__main__':
         else:
             raise ValueError(f"Unknown log level: {level_str}")
         return level
+
 
     args = get_args()
     log_level = string_to_log_level(args.log_level)
