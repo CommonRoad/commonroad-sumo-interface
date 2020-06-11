@@ -99,7 +99,7 @@ The docker image uses the [develop branch](https://gitlab.lrz.de/cps/commonroad-
 ## Build the Docker image
 ~~~
 SSH_PRIVATE_KEY=`cat <path_to_the_private_key>`
-docker build --build-arg SSH_PRIVATE_KEY="${SSH_PRIVATE_KEY}" -t gitlab.lrz.de:5005/cps/commonroad-sumo-manager/sumo-interface:ver0.6.0 .
+docker build --build-arg SSH_PRIVATE_KEY="${SSH_PRIVATE_KEY}" -t gitlab.lrz.de:5005/cps/commonroad-sumo-manager:<version> .
 ~~~
 
 [1] Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility
