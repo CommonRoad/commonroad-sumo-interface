@@ -96,10 +96,20 @@ The docker image uses the [develop branch](https://gitlab.lrz.de/cps/commonroad-
 1.  [Create an ssh key](https://gitlab.lrz.de/help/ssh/README#ed25519-ssh-keys)
 2.  [Add SSH key to your or to the organization's account](https://gitlab.lrz.de/help/ssh/README#adding-an-ssh-key-to-your-gitlab-account)
 
+## Create new SSL certificate
+The Docker image uses secure gRPC communication, which requires SSL certificate. If you are up to release a new version of the docker image, you should create a new SSL certificate. To do it, run the following command 
+```bash
+openssl req -newkey rsa:2048 -nodes -keyout ./sumo2cr/rpc/server.key -x509 -out ./sumo2cr/rpc/server.crt
+```
+**Important note:** If you release a new version with a new SSL key, don't forget to update the SSL certificate in the [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository
+
 ## Build the Docker image
-~~~
+~~~bash
 SSH_PRIVATE_KEY=`cat <path_to_the_private_key>`
 docker build --build-arg SSH_PRIVATE_KEY="${SSH_PRIVATE_KEY}" -t gitlab.lrz.de:5005/cps/commonroad-sumo-manager:<version> .
 ~~~
+
+## Use the Docker image
+Please refer to the [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository
 
 [1] Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility
