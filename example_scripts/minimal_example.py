@@ -7,6 +7,7 @@ from typing import List
 
 from commonroad.scenario.trajectory import State
 from commonroad.common.file_reader import CommonRoadFileReader
+from commonroad.common.file_writer import CommonRoadFileWriter
 
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
@@ -23,14 +24,18 @@ __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
 config = Conf()
-cr_file = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'scenarios',
-                       config.scenario_name, config.scenario_name + '.cr.xml'))
+cr_file = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), '..', 'scenarios',
+                 config.scenario_name, config.scenario_name + '.cr.xml'))
 print(cr_file)
-scenario, _ = CommonRoadFileReader(cr_file)
-scenario = ScenarioWrapper(scenario.lanelet_network,
-                           config).convert_to_net_file()
+scenario, _ = CommonRoadFileReader(cr_file).open()
+
+wrapper = ScenarioWrapper(scenario.lanelet_network, config)
+if not wrapper.convert_to_net_file(os.path.dirname(cr_file)):
+    print("error converting CR Scenario")
+
 sumo_sim = SumoSimulation()
-sumo_sim.initialize(config)
+sumo_sim.initialize(config, wrapper)
 
 # output_folder = "/path/to/output_folder"
 output_folder = os.path.dirname(__file__)
@@ -54,5 +59,19 @@ for t in range(config.simulation_steps):
     sumo_sim.simulate_step()
 
 sumo_sim.stop()
+
+simulated_scenario = sumo_sim.commonroad_scenarios_all_time_steps()
+
+CommonRoadFileWriter(simulated_scenario,
+                     None,
+                     author=scenario.author,
+                     affiliation=scenario.affiliation,
+                     source=scenario.source,
+                     tags=scenario.tags,
+                     location=scenario.location).write_scenario_to_file(
+                         os.path.join(
+                             output_folder,
+                             config.scenario_name + ".simulated.cr.xml"),
+                         overwrite_existing_file=True)
 
 create_video(sumo_sim, config.video_start, config.video_end, output_folder)

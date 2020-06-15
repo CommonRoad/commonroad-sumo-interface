@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on Fri May  8 12:54:09 2020 by Eclipse SUMO Version v1_0_1+1110-90054a62a5
+<!-- generated on Mon Jun 15 19:04:08 2020 by Eclipse SUMO Version 1.6.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
-        <net-file value="/root/sumo-interface/sumo2cr/maps/../../scenarios/a9/a9.net.xml"/>
-        <route-files value="/root/sumo-interface/sumo2cr/maps/../../scenarios/a9/a9.rou.xml"/>
+        <net-file value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/a9/a9.net.xml"/>
+        <route-files value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/a9/a9.rou.xml"/>
+        <additional-files value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/a9/a9.add.xml"/>
     </input>
 
     <output>
-        <lanechange-output value="/root/sumo-interface/sumo2cr/maps/../../scenarios/a9/output_lanechange.txt"/>
+        <lanechange-output value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/a9/output_lanechange.txt"/>
     </output>
 
     <time>
@@ -18,9 +19,10 @@
     </time>
 
     <processing>
+        <lateral-resolution value="0"/>
+        <ignore-route-errors value="true"/>
         <time-to-teleport value="-1"/>
-        <lanechange.duration value="20"/>
-        <lanechange.smooth-change value="true"/>
+        <lanechange.duration value="15"/>
     </processing>
 
     <report>
@@ -29,7 +31,7 @@
     </report>
 
     <traci_server>
-        <remote-port value="55661"/>
+        <remote-port value="53677"/>
     </traci_server>
 
     <gui_only>
@@ -40,7 +42,9 @@
 -->
 
 <lanechanges>
-    <change id="10" type="DEFAULT_VEHTYPE" time="8.10" from="135586672_1" to="135586672_2" dir="1" speed="16.20" pos="38.69" reason="" leaderGap="107.65" leaderSecureGap="0.00" followerGap="7.37" followerSecureGap="0.00" origLeaderGap="19.22" origLeaderSecureGap="15.80"/>
-    <change id="9" type="DEFAULT_VEHTYPE" time="8.90" from="135586672_0" to="135586672_1" dir="1" speed="12.66" pos="40.08" reason="" leaderGap="2.74" leaderSecureGap="0.00" followerGap="18.24" followerSecureGap="0.00" origLeaderGap="11.23" origLeaderSecureGap="7.74"/>
-    <change id="15" type="DEFAULT_VEHTYPE" time="11.60" from="135586672_0" to="135586672_1" dir="1" speed="15.50" pos="41.50" reason="" leaderGap="32.91" leaderSecureGap="7.52" followerGap="3.33" followerSecureGap="0.00" origLeaderGap="12.40" origLeaderSecureGap="7.91"/>
+    <change id="50" type="passenger@50" time="15.90" from="103_1" to="103_2" dir="1" speed="12.34" pos="69.36" reason="speedGain" leaderGap="2.72" leaderSecureGap="0.00" leaderSpeed="13.30" followerGap="None" followerSecureGap="None" followerSpeed="None" origLeaderGap="5.03" origLeaderSecureGap="1.11" origLeaderSpeed="5.72"/>
+    <change id="39" type="passenger@39" time="19.30" from="103_2" to="103_3" dir="1" speed="32.41" pos="325.52" reason="speedGain" leaderGap="58.72" leaderSecureGap="0.00" leaderSpeed="26.95" followerGap="13.55" followerSecureGap="10.76" followerSpeed="14.79" origLeaderGap="27.88" origLeaderSecureGap="11.87" origLeaderSpeed="23.68"/>
+    <change id="56" type="passenger@56" time="19.50" from="103_1" to="103_2" dir="1" speed="15.51" pos="72.99" reason="speedGain" leaderGap="18.19" leaderSecureGap="0.00" leaderSpeed="8.53" followerGap="None" followerSecureGap="None" followerSpeed="None" origLeaderGap="3.81" origLeaderSecureGap="0.00" origLeaderSpeed="6.33"/>
+    <change id="25" type="passenger@25" time="20.20" from="103_0" to="103_1" dir="1" speed="27.59" pos="369.71" reason="speedGain" leaderGap="10.84" leaderSecureGap="7.49" leaderSpeed="25.44" followerGap="27.04" followerSecureGap="22.78" followerSpeed="21.91" origLeaderGap="30.02" origLeaderSecureGap="13.16" origLeaderSpeed="24.00"/>
+    <change id="51" type="passenger@51" time="22.90" from="103_2" to="103_1" dir="-1" speed="23.34" pos="267.38" reason="speedGain" leaderGap="35.58" leaderSecureGap="0.00" leaderSpeed="23.71" followerGap="35.82" followerSecureGap="14.92" followerSpeed="12.63" origLeaderGap="18.65" origLeaderSecureGap="15.44" origLeaderSpeed="16.32"/>
 </lanechanges>

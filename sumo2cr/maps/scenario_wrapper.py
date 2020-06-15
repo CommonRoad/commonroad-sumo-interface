@@ -30,15 +30,10 @@ __status__ = "Released"
 
 
 class AbstractScenarioWrapper(metaclass=ABCMeta):
-    @property
-    @abstractmethod
-    def sumo_cfg_file(self) -> str:
-        pass
+    # these two attributes are abstract and need to be defined by the inheriting subclass
+    sumo_cfg_file = ""
 
-    @property
-    @abstractmethod
-    def lanelet_network(self) -> LaneletNetwork:
-        pass
+    lanelet_network = None
 
     @abstractmethod
     def init_from_scenario(self,
@@ -72,7 +67,7 @@ class AbstractScenarioWrapper(metaclass=ABCMeta):
         pass
 
 
-class ScenarioWrapper(AbstractScenarioWrapper, CR2SumoMapConverter):
+class ScenarioWrapper(CR2SumoMapConverter, AbstractScenarioWrapper):
     pass
 
 

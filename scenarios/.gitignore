@@ -1,0 +1,9 @@
+
+**/*.add.xml
+**/*.net.xml
+**/*.rou.alt.xml
+**/*.rou.xml
+**/*.sumo.cfg
+**/*.trips.xml
+output_lanechange.xml
+
