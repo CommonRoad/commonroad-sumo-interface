@@ -11,9 +11,9 @@ from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
 
-from scenarios.Madrid.sumo_config import SumoConf   # adapt to corresponding configuration file
+from scenarios.Madrid.scenario_config import Conf # adapt to corresponding configuration file
 
-conf = SumoConf()
+conf = Conf()
 conf.scenario_name = 'Madrid'
 scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
 

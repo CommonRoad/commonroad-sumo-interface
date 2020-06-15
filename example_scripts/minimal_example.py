@@ -15,6 +15,8 @@ from sumo2cr.visualization.video import create_video
 
 from scenarios.Madrid.scenario_config import Conf
 
+from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
+
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
@@ -27,17 +29,20 @@ config = Conf()
 cr_file = os.path.abspath(
     os.path.join(os.path.dirname(__file__), '..', 'scenarios',
                  config.scenario_name, config.scenario_name + '.cr.xml'))
-print(cr_file)
-scenario, _ = CommonRoadFileReader(cr_file).open()
-
-wrapper = ScenarioWrapper(scenario.lanelet_network, config)
-wrapper.convert_to_net_file(os.path.dirname(cr_file))
-
-sumo_sim = SumoSimulation()
-sumo_sim.initialize(config, wrapper)
 
 # Change this as you see fit
 output_folder = os.path.dirname(cr_file)
+print("Reading file:", cr_file, " Outputing to folder:", output_folder)
+
+scenario, _ = CommonRoadFileReader(cr_file).open()
+wrapper = CR2SumoMapConverter(scenario.lanelet_network, config)
+wrapper.convert_to_net_file(os.path.dirname(cr_file))
+
+##
+## SIMULATION
+##
+sumo_sim = SumoSimulation()
+sumo_sim.initialize(config, wrapper)
 
 for t in range(config.simulation_steps):
     ego_vehicles = sumo_sim.ego_vehicles
@@ -59,8 +64,10 @@ for t in range(config.simulation_steps):
 
 sumo_sim.stop()
 
+##
+## WRITE TO FILE
+##
 simulated_scenario = sumo_sim.commonroad_scenarios_all_time_steps()
-
 CommonRoadFileWriter(simulated_scenario,
                      None,
                      author=scenario.author,
