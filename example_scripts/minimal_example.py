@@ -13,7 +13,7 @@ from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
 from sumo2cr.visualization.video import create_video
 
-from scenarios.a9.scenario_config import Conf
+from scenarios.tri_junction.scenario_config import Conf
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -31,14 +31,13 @@ print(cr_file)
 scenario, _ = CommonRoadFileReader(cr_file).open()
 
 wrapper = ScenarioWrapper(scenario.lanelet_network, config)
-if not wrapper.convert_to_net_file(os.path.dirname(cr_file)):
-    print("error converting CR Scenario")
+wrapper.convert_to_net_file(os.path.dirname(cr_file))
 
 sumo_sim = SumoSimulation()
 sumo_sim.initialize(config, wrapper)
 
-# output_folder = "/path/to/output_folder"
-output_folder = os.path.dirname(__file__)
+# Change this as you see fit
+output_folder = os.path.dirname(cr_file)
 
 for t in range(config.simulation_steps):
     ego_vehicles = sumo_sim.ego_vehicles
