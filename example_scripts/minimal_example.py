@@ -13,7 +13,7 @@ from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
 from sumo2cr.visualization.video import create_video
 
-from scenarios.tri_junction.scenario_config import Conf
+from scenarios.Madrid.scenario_config import Conf
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"

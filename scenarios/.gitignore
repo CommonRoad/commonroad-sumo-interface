@@ -5,5 +5,5 @@
 *.rou.xml
 *.sumo.cfg
 *.trips.xml
-output_lanechange.xml
+output_lanechange.txt
 
