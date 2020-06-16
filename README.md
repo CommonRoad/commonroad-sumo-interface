@@ -107,7 +107,7 @@ openssl req -newkey rsa:2048 -nodes -keyout ./sumo2cr/rpc/server.key -x509 -out 
 
 ## Build the Docker image
 ~~~bash
-SSH_PRIVATE_KEY=`cat <path_to_the_private_key>`
+SSH_PRIVATE_KEY=$(cat <path_to_the_private_key>)
 docker build --build-arg SSH_PRIVATE_KEY="${SSH_PRIVATE_KEY}" -t gitlab.lrz.de:5005/cps/commonroad-sumo-manager:<version> .
 ~~~
 

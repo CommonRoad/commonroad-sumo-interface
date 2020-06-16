@@ -9,6 +9,9 @@ LABEL Description="Intermediate layer of Dockerised Simulation of Urban MObility
 # Turn off interactive install
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Enable colored output
+ENV TERM xterm-256color
+
 # Update system
 RUN apt-get update
 
@@ -74,7 +77,8 @@ WORKDIR /
 
 ## Install commonroad_cc
 RUN apt-get -qq install \
-    python3-dev
+    python3-dev \
+    ssh
 
 ARG SSH_PRIVATE_KEY
 RUN mkdir /root/.ssh/
