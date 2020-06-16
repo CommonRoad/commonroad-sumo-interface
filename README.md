@@ -101,7 +101,9 @@ The Docker image uses secure gRPC communication, which requires SSL certificate.
 ```bash
 openssl req -newkey rsa:2048 -nodes -keyout ./sumo2cr/rpc/server.key -x509 -out ./sumo2cr/rpc/server.crt
 ```
-**Important note:** If you release a new version with a new SSL key, don't forget to update the SSL certificate in the [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository
+**Important notes:** 
+* During the generation set the **CommonName** of the certificate to **localhost**
+* If you release a new version with a new SSL key, don't forget to update the SSL certificate in the [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository
 
 ## Build the Docker image
 ~~~bash
