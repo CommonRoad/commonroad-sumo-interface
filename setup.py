@@ -22,7 +22,7 @@ setup(
     author='Cyber-Physical Systems Group, Technical University of Munich',
     author_email='commonroad-i06@in.tum.de',
     license="GNU General Public License v3.0",
-    packages=find_packages(exclude=['example_scripts', 'scenarios','tests', 'docs']),
+    packages=find_packages(exclude=['crmapconverter','example_scripts', 'scenarios','tests', 'docs']),
     install_requires=[
         'numpy>=1.13',
         'Shapely>=1.6.4',
