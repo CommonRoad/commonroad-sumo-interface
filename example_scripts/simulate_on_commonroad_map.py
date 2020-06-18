@@ -11,13 +11,14 @@ from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 from sumo2cr.visualization.video import create_video
 
-from scenarios.Madrid.scenario_config import Conf # adapt to corresponding configuration file
+from scenarios.Madrid.scenario_config import Conf  # adapt to corresponding configuration file
 
 conf = Conf()
 conf.scenario_name = 'Madrid'
-scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
+scenario_folder = os.path.join(os.path.dirname(__file__), '../scenarios')
 
-cr_file = os.path.join(scenario_folder, conf.scenario_name, conf.scenario_name + '.xml')  # path to cr_map_file
+cr_file = os.path.join(scenario_folder, conf.scenario_name,
+                       conf.scenario_name + '.xml')  # path to cr_map_file
 
 # convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
 scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_file, conf)
@@ -26,11 +27,12 @@ scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_file, conf)
 sumo_sim = SumoSimulation()
 sumo_sim.initialize(conf, scenario_wrapper=scenario_wrapper)
 
-output_folder = scenario_folder #"/path/to/output_folder"
+output_folder = scenario_folder  #"/path/to/output_folder"
 
 for t in range(conf.simulation_steps):
     ego_vehicles = sumo_sim.ego_vehicles
-    commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step)
+    commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(
+        sumo_sim.current_time_step)
 
     # # plan trajectories for all ego vehicles
     # for id, ego_vehicle in ego_vehicles.items():
@@ -43,6 +45,6 @@ for t in range(conf.simulation_steps):
 sumo_sim.stop()
 
 print('create video')
-create_video(sumo_sim, conf.video_start, 50, output_folder)
+create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
 
 print('Finished!')

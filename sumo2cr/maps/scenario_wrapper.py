@@ -41,8 +41,10 @@ class AbstractScenarioWrapper(metaclass=ABCMeta):
 
 try:
     from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crmapconverter.sumo_map.config import SumoConfig
     from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
 except ImportError as e:
+    print(e)
     raise ImportError(
         f'crmapconverter can be installed from https://gitlab.lrz.de/cps/commonroad-map-tool. {str(e)}'
     )
@@ -155,7 +157,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         # convert from cr to net
         cr2sumo_converter = CR2SumoMapConverter.from_file(
             cr_file,
-            CR2SumoNetConfig.from_dict({
+            SumoConfig.from_dict({
                 attr_name: getattr(conf, attr_name)
                 for attr_name in dir(conf) if not attr_name.startswith('_')
             }))

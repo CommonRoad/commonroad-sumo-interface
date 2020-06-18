@@ -1,9 +1,10 @@
-
-*.add.xml
-*.net.xml
+##  Output SUMO Scenario
+# *.add.xml
+# *.net.xml
+# *.rou.xml
+# *.sumo.cfg
+## Additional files
 *.rou.alt.xml
-*.rou.xml
-*.sumo.cfg
 *.trips.xml
 output_lanechange.txt
 

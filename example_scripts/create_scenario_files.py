@@ -22,10 +22,10 @@ __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
-scenario_folder = os.path.join(os.path.dirname(__file__),'../scenarios')
+scenario_folder = os.path.join(os.path.dirname(__file__), '../scenarios')
 
-net_file = os.path.join(scenario_folder, 'a9/a9.net.xml')
-sumo_cfg_file = os.path.join(scenario_folder, 'a9/a9.sumo.cfg')
+net_file = os.path.join(scenario_folder, 'a9', 'a9.net.xml')
+sumo_cfg_file = os.path.join(scenario_folder, 'a9', 'a9.sumo.cfg')
 
 # parameters
 convert_map = True
@@ -43,6 +43,6 @@ draw_object(scenario.lanelet_network)
 
 plt.autoscale()
 plt.axis('equal')
-plt.xlim([290,380])
-plt.ylim([195,250])
+plt.xlim([290, 380])
+plt.ylim([195, 250])
 plt.show()

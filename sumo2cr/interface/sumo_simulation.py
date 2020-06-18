@@ -84,8 +84,8 @@ class SumoSimulation:
 
         self.logger = self._init_logging()
 
-        assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
-            f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
+        # assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
+        #     f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
         self.scenarios = scenario_wrapper
 
         self.dt = self.conf.dt
