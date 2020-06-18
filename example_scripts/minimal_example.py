@@ -9,9 +9,8 @@ from commonroad.scenario.trajectory import State
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.common.file_writer import CommonRoadFileWriter
 
-from sumo2cr.interface.sumo_simulation import SumoSimulation
-from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
-from sumo2cr.visualization.video import create_video
+from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.visualization.video import create_video
 
 from scenarios.Madrid.scenario_config import Conf
 

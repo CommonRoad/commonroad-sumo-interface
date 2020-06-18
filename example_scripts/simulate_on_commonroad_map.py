@@ -7,9 +7,9 @@ Tutorial script, which
 
 import os
 
-from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
-from sumo2cr.interface.sumo_simulation import SumoSimulation
-from sumo2cr.visualization.video import create_video
+from sumocr.maps.sumo_scenario import ScenarioWrapper
+from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.visualization.video import create_video
 
 from scenarios.Madrid.scenario_config import Conf  # adapt to corresponding configuration file
 
@@ -18,7 +18,7 @@ conf.scenario_name = 'Madrid'
 scenario_folder = os.path.join(os.path.dirname(__file__), '../scenarios')
 
 cr_file = os.path.join(scenario_folder, conf.scenario_name,
-                       conf.scenario_name + '.xml')  # path to cr_map_file
+                       conf.scenario_name + '.cr.xml')  # path to cr_map_file
 
 # convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
 scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_file, conf)

@@ -1,6 +1,7 @@
-from sumo2cr.sumo_config import DefaultConfig
+from sumocr.sumo_config import DefaultConfig
 from commonroad.common.util import Interval
 from typing import List
+import os
 
 
 class Conf(DefaultConfig):
@@ -14,6 +15,7 @@ class Conf(DefaultConfig):
     simulation_steps = 180
 
     scenario_name = 'Madrid'
+    scenarios_path = os.path.dirname(__file__)
 
     # ego vehicle
     ego_id = 4444

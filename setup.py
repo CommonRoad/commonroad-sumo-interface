@@ -8,7 +8,7 @@ with open(path.join(this_directory, 'README.md'), 'r', encoding='utf-8') as f:
     readme = f.read()
 
 setup(
-    name='sumo2cr',
+    name='sumocr',
     version='2020.2',
     description='Python tool to interface with the SUMO traffic simulator',
     keywords='autonomous automated vehicles driving motion planning',

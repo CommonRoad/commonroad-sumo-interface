@@ -1,5 +1,6 @@
-from sumo2cr.sumo_config import DefaultConfig
+from sumocr.sumo_config import DefaultConfig
 from typing import List
+import os
 
 
 class Conf(DefaultConfig):
@@ -12,6 +13,7 @@ class Conf(DefaultConfig):
     video_start = 1
     video_end = simulation_steps
     scenario_name = 'tri_junction'
+    scenarios_path = os.path.dirname(__file__)
     center_ego_vehicle = False
 
     # ego vehicle

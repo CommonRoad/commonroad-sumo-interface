@@ -10,7 +10,7 @@ from commonroad.visualization.draw_dispatch_cr import draw_object
 from commonroad.common.util import Interval
 from commonroad.scenario.trajectory import State
 
-from sumo2cr.maps.scenario_wrapper import ScenarioWrapper
+from sumocr.maps.sumo_scenario import ScenarioWrapper
 
 from scenarios.a9.scenario_config import Conf as conf
 

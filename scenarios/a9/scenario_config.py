@@ -1,6 +1,7 @@
-from sumo2cr.sumo_config import DefaultConfig
+from sumocr.sumo_config import DefaultConfig
 from commonroad.common.util import Interval
 from typing import List
+import os 
 
 
 class Conf(DefaultConfig):
@@ -14,6 +15,7 @@ class Conf(DefaultConfig):
     with_sumo_gui = False
 
     scenario_name = 'a9'
+    scenarios_path = os.path.dirname(__file__)
 
     # ego vehicle
     ego_veh_width = 2.0

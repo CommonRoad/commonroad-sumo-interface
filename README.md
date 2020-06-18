@@ -47,8 +47,8 @@ pip install .
 Then imported with:
 
 ```python
-import sumo2cr # OR
-from sumo2cr.interface.sumo_simulation import SumoSimulation
+import sumocr # OR
+from sumocr.interface.sumo_simulation import SumoSimulation
 ```
 
 ## Configure SUMO and local environment

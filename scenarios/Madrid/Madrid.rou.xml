@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on Thu Jun 18 14:56:57 2020 by Eclipse SUMO duarouter Version 1.6.0
+<!-- generated on Thu Jun 18 16:47:05 2020 by Eclipse SUMO duarouter Version 1.6.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
 
     <input>
@@ -28,11 +28,17 @@
 -->
 
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
-    <vehicle id="1" depart="0.16" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+    <vehicle id="0" depart="0.00" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="2" depart="0.32" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
     </vehicle>
     <vehicle id="3" depart="0.47" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
+    </vehicle>
+    <vehicle id="4" depart="0.63" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
     </vehicle>
     <vehicle id="7" depart="1.10" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
@@ -41,195 +47,201 @@
         <route edges="8"/>
     </vehicle>
     <vehicle id="10" depart="1.58" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="14" depart="2.21" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="15" depart="2.37" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="16" depart="2.53" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="17" depart="2.68" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="18" depart="2.84" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="19" depart="3.00" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="21" depart="3.31" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="22" depart="3.47" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="23" depart="3.63" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="28" depart="4.42" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="24" depart="3.79" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="27" depart="4.26" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="30" depart="4.74" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="31" depart="4.89" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
     <vehicle id="32" depart="5.05" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="34" depart="5.37" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="36" depart="5.68" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+    <vehicle id="35" depart="5.52" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
     </vehicle>
-    <vehicle id="37" depart="5.84" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="41" depart="6.47" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="42" depart="6.63" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="46" depart="7.26" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="43" depart="6.79" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
+    </vehicle>
+    <vehicle id="44" depart="6.95" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="45" depart="7.10" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="46" depart="7.26" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
     </vehicle>
     <vehicle id="47" depart="7.42" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
     <vehicle id="48" depart="7.58" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="49" depart="7.73" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="52" depart="8.21" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
+        <route edges="5"/>
     </vehicle>
     <vehicle id="53" depart="8.37" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="54" depart="8.52" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
-    </vehicle>
-    <vehicle id="55" depart="8.68" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
     </vehicle>
     <vehicle id="57" depart="9.00" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="60" depart="9.47" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
     </vehicle>
     <vehicle id="61" depart="9.63" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
+        <route edges="5"/>
     </vehicle>
     <vehicle id="62" depart="9.79" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="64" depart="10.10" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
+        <route edges="5"/>
     </vehicle>
     <vehicle id="65" depart="10.26" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="66" depart="10.42" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="69" depart="10.89" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="75" depart="11.84" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="70" depart="11.05" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="71" depart="11.21" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="73" depart="11.52" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="74" depart="11.68" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="77" depart="12.15" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
     <vehicle id="78" depart="12.31" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="81" depart="12.79" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="83" depart="13.10" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="80" depart="12.63" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="85" depart="13.42" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="82" depart="12.94" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="86" depart="13.58" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="88" depart="13.89" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="91" depart="14.36" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="89" depart="14.05" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="90" depart="14.21" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="92" depart="14.52" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
     <vehicle id="93" depart="14.68" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="94" depart="14.84" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="95" depart="15.00" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="98" depart="15.47" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
+    <vehicle id="99" depart="15.63" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="100" depart="15.79" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
     <vehicle id="102" depart="16.10" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
+        <route edges="5"/>
     </vehicle>
     <vehicle id="103" depart="16.26" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="112" depart="17.68" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+    <vehicle id="105" depart="16.57" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="107" depart="16.89" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
     </vehicle>
     <vehicle id="113" depart="17.84" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="114" depart="18.00" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="116" depart="18.31" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
     <vehicle id="117" depart="18.47" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="118" depart="18.63" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="119" depart="18.78" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="120" depart="18.94" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
+        <route edges="5"/>
     </vehicle>
     <vehicle id="122" depart="19.26" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="123" depart="19.42" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="124" depart="19.57" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
+    </vehicle>
+    <vehicle id="125" depart="19.73" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
     </vehicle>
     <vehicle id="126" depart="19.89" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="127" depart="20.05" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
+    </vehicle>
+    <vehicle id="128" depart="20.21" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
     </vehicle>
     <vehicle id="130" depart="20.52" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="131" depart="20.68" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
     <vehicle id="132" depart="20.84" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="137" depart="21.63" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="139" depart="21.94" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="140" depart="22.10" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="141" depart="22.26" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
+    <vehicle id="142" depart="22.42" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
     <vehicle id="144" depart="22.73" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="145" depart="22.89" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="146" depart="23.05" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
     <vehicle id="147" depart="23.20" departLane="best" departPos="base" departSpeed="max">
@@ -238,58 +250,76 @@
     <vehicle id="149" depart="23.52" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="151" depart="23.84" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
     <vehicle id="152" depart="23.99" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
+    </vehicle>
+    <vehicle id="154" depart="24.31" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="155" depart="24.47" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
     </vehicle>
     <vehicle id="156" depart="24.63" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
-    <vehicle id="160" depart="25.26" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="157" depart="24.78" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="158" depart="24.94" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="159" depart="25.10" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="161" depart="25.41" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
     <vehicle id="163" depart="25.73" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
-    </vehicle>
-    <vehicle id="164" depart="25.89" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="165" depart="26.05" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="169" depart="26.68" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
-    </vehicle>
-    <vehicle id="167" depart="26.36" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
     </vehicle>
     <vehicle id="170" depart="26.84" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="175" depart="27.62" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="172" depart="27.15" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
+    </vehicle>
+    <vehicle id="173" depart="27.31" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
+    </vehicle>
+    <vehicle id="174" depart="27.47" departLane="best" departPos="base" departSpeed="max">
+        <route edges="5"/>
     </vehicle>
     <vehicle id="176" depart="27.78" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
     <vehicle id="177" depart="27.94" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
     <vehicle id="178" depart="28.10" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
-    </vehicle>
-    <vehicle id="180" depart="28.41" departLane="best" departPos="base" departSpeed="max">
-        <route edges="8"/>
+        <route edges="5"/>
     </vehicle>
     <vehicle id="181" depart="28.57" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
-    <vehicle id="183" depart="28.89" departLane="best" departPos="base" departSpeed="max">
+    <vehicle id="182" depart="28.73" departLane="best" departPos="base" departSpeed="max">
         <route edges="5"/>
     </vehicle>
     <vehicle id="185" depart="29.20" departLane="best" departPos="base" departSpeed="max">
         <route edges="8"/>
     </vehicle>
+    <vehicle id="187" depart="29.52" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="188" depart="29.68" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
+    <vehicle id="189" depart="29.83" departLane="best" departPos="base" departSpeed="max">
+        <route edges="8"/>
+    </vehicle>
     <vehicle id="190" depart="29.99" departLane="best" departPos="base" departSpeed="max">
-        <route edges="5"/>
+        <route edges="8"/>
     </vehicle>
 </routes>
