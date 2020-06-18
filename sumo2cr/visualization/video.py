@@ -1,10 +1,12 @@
-from commonroad.visualization.draw_dispatch_cr import draw_object
-from matplotlib import pyplot as plt, animation as manimation
-from sumo_config.plot_params import draw_params_obstacle, draw_params_ego
 import warnings
 import os
 import time
 from copy import deepcopy
+
+from commonroad.visualization.draw_dispatch_cr import draw_object
+from matplotlib import pyplot as plt, animation as manimation
+
+from sumo2cr.sumo_config import draw_params_obstacle, draw_params_ego
 from sumo2cr.interface.sumo_simulation import SumoSimulation
 
 __author__ = "Moritz Klischat"

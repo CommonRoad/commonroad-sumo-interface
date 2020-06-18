@@ -5,31 +5,19 @@ from commonroad.visualization.draw_dispatch_cr import draw_object
 from typing import List, Type
 import pathlib
 import xml.etree.ElementTree as et
-
 from xml.dom import minidom
-from sumo2cr.interface.util import NetError
-from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file, add_params_in_rou_file
-from pathConfig import DEFAULT_CFG_FILE
+import numpy as np
+
+from abc import ABCMeta, abstractmethod
+
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.util import Interval
 from commonroad.common.file_reader import CommonRoadFileReader
-import numpy as np
 
-from sumo_config.default import SumoCommonRoadConfig
-
-from crmapconverter.sumo_map.config import CR2SumoNetConfig
-
-try:
-    from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
-    # from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
-except ImportError as e:
-    raise ImportError(f'crmapconverter can be installed from https://gitlab.lrz.de/cps/commonroad-map-tool. {str(e)}')
-
-if 'SUMO_HOME' in os.environ:
-    tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
-    sys.path.append(tools)
-else:
-    sys.exit("please declare environment variable 'SUMO_HOME'")
+from sumo2cr.interface.util import NetError
+from sumo2cr.pathConfig import DEFAULT_CFG_FILE
+from sumo2cr.sumo_config import DefaultConfig
+from sumo2cr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file, add_params_in_rou_file
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -40,7 +28,29 @@ __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
 
-class ScenarioWrapper:
+class AbstractScenarioWrapper(metaclass=ABCMeta):
+    # these two attributes are abstract and need to be defined by the inheriting subclass
+    sumo_cfg_file = ""
+
+    lanelet_network = None
+
+
+##
+## DEPRECATED USE CONVERSION IN commonroad-map-tool
+##
+
+try:
+    from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crmapconverter.sumo_map.config import SumoConfig
+    from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
+except ImportError as e:
+    print(e)
+    raise ImportError(
+        f'crmapconverter can be installed from https://gitlab.lrz.de/cps/commonroad-map-tool. {str(e)}'
+    )
+
+
+class ScenarioWrapper(AbstractScenarioWrapper):
     def __init__(self):
         self.scenario_name: str = ''
         self.net_file: str = ''
@@ -51,7 +61,11 @@ class ScenarioWrapper:
         self.lanelet_network: LaneletNetwork = None
         self._route_planner = None
 
-    def initialize(self, scenario_name:str, sumo_cfg_file:str, cr_map_file:str, ego_start_time: int = None) -> None:
+    def initialize(self,
+                   scenario_name: str,
+                   sumo_cfg_file: str,
+                   cr_map_file: str,
+                   ego_start_time: int = None) -> None:
         """
         Initializes the ScenarioWrapper.
 
@@ -66,10 +80,14 @@ class ScenarioWrapper:
         self.net_file = self._get_net_file(self.sumo_cfg_file)
         self.cr_map_file = cr_map_file
         self.ego_start_time = ego_start_time
-        self.lanelet_network = CommonRoadFileReader(self.cr_map_file).open_lanelet_network()
+        self.lanelet_network = CommonRoadFileReader(
+            self.cr_map_file).open_lanelet_network()
 
     @classmethod
-    def init_from_scenario(cls, config: SumoCommonRoadConfig, ego_start_time:int=None, cr_map_file=None) -> 'ScenarioWrapper':
+    def init_from_scenario(cls,
+                           config: DefaultConfig,
+                           ego_start_time: int = None,
+                           cr_map_file=None) -> 'ScenarioWrapper':
         """
         Initializes the ScenarioWrapper according to the given scenario_name/ego_start_time and returns the ScenarioWrapper.
         :param config: config file for the initialization, contain scenario_name.
@@ -77,19 +95,29 @@ class ScenarioWrapper:
         :param cr_map_file: path to commonroad map, if not in scenario folder
 
         """
-        assert isinstance(config, SumoCommonRoadConfig), f'Expected type SumoCommonRoadConfig, got {type(config)}'
+        assert isinstance(
+            config,
+            DefaultConfig), f'Expected type DefaultConfig, got {type(config)}'
 
         obj = cls()
-        sumo_cfg_file = os.path.join(config.scenarios_path, config.scenario_name, config.scenario_name + '.sumo.cfg')
+        sumo_cfg_file = os.path.join(config.scenarios_path,
+                                     config.scenario_name,
+                                     config.scenario_name + '.sumo.cfg')
         if cr_map_file is None:
-            cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/',
-                                       config.scenario_name, config.scenario_name + '.cr.xml')
+            cr_map_file = os.path.join(os.path.dirname(__file__),
+                                       '../../scenarios/',
+                                       config.scenario_name,
+                                       config.scenario_name + '.cr.xml')
 
-        obj.initialize(config.scenario_name, sumo_cfg_file, cr_map_file, ego_start_time)
+        obj.initialize(config.scenario_name, sumo_cfg_file, cr_map_file,
+                       ego_start_time)
         return obj
 
     @classmethod
-    def recreate_route_file(cls, sumo_cfg_file, conf:SumoCommonRoadConfig=SumoCommonRoadConfig) -> 'ScenarioWrapper':
+    def recreate_route_file(
+            cls,
+            sumo_cfg_file,
+            conf: DefaultConfig = DefaultConfig) -> 'ScenarioWrapper':
         """
         Creates new .rou.xml file and returns ScenarioWrapper. Assumes .cr.xml, .net.xml and .sumo.cfg file have already been created in scenario folder.
 
@@ -103,13 +131,18 @@ class ScenarioWrapper:
         scenario_name = get_scenario_name_from_netfile(net_file)
         generate_rou_file(net_file, out_folder, conf)
 
-        cr_map_file = os.path.join(os.path.dirname(__file__), '../../scenarios/', scenario_name, scenario_name + '.cr.xml')
+        cr_map_file = os.path.join(os.path.dirname(__file__),
+                                   '../../scenarios/', scenario_name,
+                                   scenario_name + '.cr.xml')
 
-        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_file, conf.ego_start_time)
+        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_file,
+                                 conf.ego_start_time)
         return sumo_scenario
 
     @classmethod
-    def init_from_cr_file(cls, cr_file, conf:SumoCommonRoadConfig=SumoCommonRoadConfig()) -> 'ScenarioWrapper':
+    def init_from_cr_file(
+        cls, cr_file,
+        conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
         """
         Convert CommonRoad xml to sumo net file and return Scenario Wrapper.
         :param cr_file: path to the cr map file
@@ -122,8 +155,12 @@ class ScenarioWrapper:
         net_file = os.path.join(out_folder, scenario_name + '.net.xml')
 
         # convert from cr to net
-        cr2sumo_converter = CR2SumoMapConverter.from_file(cr_file, CR2SumoNetConfig.from_dict(
-            {attr_name: getattr(conf, attr_name) for attr_name in dir(conf) if not attr_name.startswith('_')}))
+        cr2sumo_converter = CR2SumoMapConverter.from_file(
+            cr_file,
+            SumoConfig.from_dict({
+                attr_name: getattr(conf, attr_name)
+                for attr_name in dir(conf) if not attr_name.startswith('_')
+            }))
         # Write final net file
         logging.info('write map to path', net_file)
         conversion_possible = cr2sumo_converter.convert_to_net_file(net_file)
@@ -138,16 +175,25 @@ class ScenarioWrapper:
         sumo_scenario = cls()
 
         # create files
-        add_file = sumo_scenario.generate_add_file(scenario_name, out_folder, conf.veh_distribution, conf.veh_params, conf.driving_params)
+        add_file = sumo_scenario.generate_add_file(scenario_name, out_folder,
+                                                   conf.veh_distribution,
+                                                   conf.veh_params,
+                                                   conf.driving_params)
         rou_file = generate_rou_file(net_file, out_folder, conf)
-        sumo_cfg_file = sumo_scenario.generate_cfg_file(scenario_name, out_folder)
+        sumo_cfg_file = sumo_scenario.generate_cfg_file(
+            scenario_name, out_folder)
 
-        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_file, conf.ego_start_time)
+        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_file,
+                                 conf.ego_start_time)
         return sumo_scenario
 
     @classmethod
-    def init_from_net_file(cls, net_file: str, cr_map_path:str=None,
-                           conf:SumoCommonRoadConfig=SumoCommonRoadConfig()) -> 'ScenarioWrapper':
+    def init_from_net_file(
+        cls,
+        net_file: str,
+        cr_map_path: str = None,
+        conf: DefaultConfig = DefaultConfig()
+    ) -> 'ScenarioWrapper':
         """
         Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.
 
@@ -169,15 +215,22 @@ class ScenarioWrapper:
         if cr_map_path is None:
             cr_map_path = convert_net_to_cr(net_file, out_folder)
 
-        add_file = sumo_scenario.generate_add_file(scenario_name, out_folder, conf.veh_distribution, conf.veh_params, conf.driving_params)
+        add_file = sumo_scenario.generate_add_file(scenario_name, out_folder,
+                                                   conf.veh_distribution,
+                                                   conf.veh_params,
+                                                   conf.driving_params)
         rou_file = generate_rou_file(net_file, out_folder, conf)
-        sumo_cfg_file = sumo_scenario.generate_cfg_file(scenario_name, out_folder)
+        sumo_cfg_file = sumo_scenario.generate_cfg_file(
+            scenario_name, out_folder)
 
-        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_path, conf.ego_start_time)
+        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_path,
+                                 conf.ego_start_time)
         return sumo_scenario
 
     @staticmethod
-    def generate_add_file(scenario_name:str, output_folder:str, veh_distribution:dict, veh_params:dict, driving_params:dict) -> str:
+    def generate_add_file(scenario_name: str, output_folder: str,
+                          veh_distribution: dict, veh_params: dict,
+                          driving_params: dict) -> str:
         """
         Generate additional file for sumo scenario to define attributes of different vehicle types.
         :param scenario_name: name of the scenario used for the cfg file generation.
@@ -207,28 +260,32 @@ class ScenarioWrapper:
                 for att_name, setting in veh_params.items():
                     att_value = setting[veh_type]
                     if type(att_value) is Interval:
-                        att_value = np.random.uniform(att_value.start, att_value.end, 1)[0]
+                        att_value = np.random.uniform(att_value.start,
+                                                      att_value.end, 1)[0]
                         att_value = str("{0:.2f}".format(att_value))
                     else:
                         att_value = str(att_value)
                     vType_node.setAttribute(att_name, att_value)
                 for att_name, value_interval in driving_params.items():
-                    att_value = np.random.uniform(value_interval.start, value_interval.end, 1)[0]
-                    vType_node.setAttribute(att_name, str("{0:.2f}".format(att_value)))
+                    att_value = np.random.uniform(value_interval.start,
+                                                  value_interval.end, 1)[0]
+                    vType_node.setAttribute(att_name,
+                                            str("{0:.2f}".format(att_value)))
                 vType_dist_node.appendChild(vType_node)
             #     print("The probability of the vehicle type %s is %s." % (veh_type, probability))
             # else:
             #     print("The probability of the vehicle type %s is 0." % veh_type)
         fileHandle = open(add_file, "w")
-        domTree.documentElement.writexml(
-            fileHandle, addindent="    ", newl="\n")
+        domTree.documentElement.writexml(fileHandle,
+                                         addindent="    ",
+                                         newl="\n")
         fileHandle.close()
         print("Additional file written to %s" % add_file)
 
         return add_file
 
     @staticmethod
-    def generate_cfg_file(scenario_name:str, output_folder:str) -> str:
+    def generate_cfg_file(scenario_name: str, output_folder: str) -> str:
         """
         Generates the configuration file according to the scenario name to the specified output folder.
 
@@ -238,13 +295,19 @@ class ScenarioWrapper:
         :return: the path of the generated cfg file.
         """
 
-        sumo_cfg_file = os.path.join(output_folder, scenario_name + '.sumo.cfg')
-        tree = et.parse(os.path.join(os.path.dirname(__file__), '../../',DEFAULT_CFG_FILE),)
-        tree.findall('*/net-file')[0].attrib['value'] = scenario_name + '.net.xml'
-        tree.findall('*/route-files')[0].attrib['value'] = scenario_name + '.rou.xml'
+        sumo_cfg_file = os.path.join(output_folder,
+                                     scenario_name + '.sumo.cfg')
+        tree = et.parse(
+            os.path.join(os.path.dirname(__file__), '../../',
+                         DEFAULT_CFG_FILE), )
+        tree.findall(
+            '*/net-file')[0].attrib['value'] = scenario_name + '.net.xml'
+        tree.findall(
+            '*/route-files')[0].attrib['value'] = scenario_name + '.rou.xml'
         add_file = os.path.join(output_folder, scenario_name + '.add.xml')
         if os.path.exists(add_file):
-            tree.findall('*/additional-files')[0].attrib['value'] = scenario_name + '.add.xml'
+            tree.findall('*/additional-files'
+                         )[0].attrib['value'] = scenario_name + '.add.xml'
         for elem in tree.iter():
             if (elem.text):
                 elem.text = elem.text.strip()
@@ -252,7 +315,7 @@ class ScenarioWrapper:
                 elem.tail = elem.tail.strip()
         rough_string = et.tostring(tree.getroot(), encoding='utf-8')
         reparsed = minidom.parseString(rough_string)
-        text = reparsed.toprettyxml(indent="\t",newl="\n")
+        text = reparsed.toprettyxml(indent="\t", newl="\n")
         file = open(sumo_cfg_file, "w")
         file.write(text)
 
@@ -267,7 +330,9 @@ class ScenarioWrapper:
         :return: net-file specified in the config file
         """
         if not os.path.isfile(sumo_cfg_file):
-            raise ValueError("File not found: {}. Maybe scenario name is incorrect.".format(sumo_cfg_file))
+            raise ValueError(
+                "File not found: {}. Maybe scenario name is incorrect.".format(
+                    sumo_cfg_file))
         tree = et.parse(sumo_cfg_file)
         file_directory = os.path.dirname(sumo_cfg_file)
         # find net-file
@@ -276,7 +341,11 @@ class ScenarioWrapper:
             raise NetError(len(all_net_files))
         return os.path.join(file_directory, all_net_files[0].attrib['value'])
 
-    def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False) -> None:
+    def print_lanelet_net(self,
+                          with_lane_id=True,
+                          with_succ_pred=False,
+                          with_adj=False,
+                          with_speed=False) -> None:
         """
         Prints the lanelet net.
 
@@ -298,17 +367,30 @@ class ScenarioWrapper:
             info = ''
             if with_lane_id:
                 id = 'id: ' + str(l.lanelet_id)
-                plt.text(l.center_vertices[0,0], l.center_vertices[0,1], id, zorder=100, size=8,
+                plt.text(l.center_vertices[0, 0],
+                         l.center_vertices[0, 1],
+                         id,
+                         zorder=100,
+                         size=8,
                          color='r',
                          verticalalignment='top')
             if with_succ_pred:
-                info = info + '\nsucc: ' + str(l.successor) + ' pred: ' + str(l.predecessor)
+                info = info + '\nsucc: ' + str(l.successor) + ' pred: ' + str(
+                    l.predecessor)
             if with_adj:
-                info = info + ' \nadj_l: ' + str(l.adj_left) + '; adj_l_same_dir: ' + str(l.adj_left_same_direction)
-                info = info + ' \nadj_r: ' + str(l.adj_right) + '; adj_r_same_dir: ' + str(l.adj_right_same_direction)
+                info = info + ' \nadj_l: ' + str(
+                    l.adj_left) + '; adj_l_same_dir: ' + str(
+                        l.adj_left_same_direction)
+                info = info + ' \nadj_r: ' + str(
+                    l.adj_right) + '; adj_r_same_dir: ' + str(
+                        l.adj_right_same_direction)
             if with_speed:
                 info = info + '\nspeed limit: ' + str(l.speed_limit)
             plt.plot(l.center_vertices[0, 0], l.center_vertices[0, 1], 'x')
-            plt.text(l.center_vertices[0, 0], l.center_vertices[0, 1], info, zorder=100, size=8,
+            plt.text(l.center_vertices[0, 0],
+                     l.center_vertices[0, 1],
+                     info,
+                     zorder=100,
+                     size=8,
                      verticalalignment='top')
         plt.show()

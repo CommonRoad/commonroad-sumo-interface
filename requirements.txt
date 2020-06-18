@@ -1,2 +1,8 @@
-commonroad-io>=2019.2
+numpy>=1.13
+Shapely>=1.6.4
+matplotlib>=3.0.0
+lxml>=4.2.2
+networkx>=2.2
+Pillow>=7.0.0
+commonroad-io>=2020.2
 opendrive2lanelet>=1.1.0
