@@ -32,6 +32,7 @@ setup(
         'Pillow>=7.0.0'
         'commonroad-io>=2019.2',
         'opendrive2lanelet>=1.1.0',
+        'grpcio==1.27.2',
     ],
     extras_require={
         'doc': [

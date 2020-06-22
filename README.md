@@ -91,7 +91,6 @@ Further options for the interface can be found in the sumo-interface config file
 
 The file `example_scripts/minimal_example.py` gives an example how the interface can be integrated into an existing trajectory planner.
 
-[1] _Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility_
 
 # Build and use docker image
 The [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository provides user interface for the simulation of CommonRoad scenarios using SUMO. It uses the docker image of this repository. To build the docker image, folow the following steps
@@ -119,4 +118,4 @@ docker build --build-arg SSH_PRIVATE_KEY="${SSH_PRIVATE_KEY}" -t gitlab.lrz.de:5
 ## Use the Docker image
 Please refer to the [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository
 
-[1] Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility
+[1] _Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility_
