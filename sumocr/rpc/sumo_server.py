@@ -14,9 +14,9 @@ from functools import wraps
 from functools import partial
 import inspect
 
-from sumo2cr.interface.sumo_simulation import SumoSimulation
-from sumo2cr.maps.sumo_scenario import ScenarioWrapper
-from sumo2cr.rpc.messaging import *
+from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.maps.sumo_scenario import ScenarioWrapper
+from sumocr.rpc.messaging import *
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -69,7 +69,7 @@ class SumoRPCServer:
     """
     Class for interfacing between the SumoSimulator class and CommonRoad over RPC.
     """
-    __rpc_module = 'cr2sumo_interface.sumo_interface'
+    __rpc_module = 'crsumo_interface.sumo_interface'
 
     logger = logging.getLogger(__rpc_module)
 

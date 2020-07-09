@@ -148,7 +148,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
             }))
         # Write final net file
         logging.info('write map to path', net_file)
-        conversion_possible = cr2sumo_converter.convert_to_net_file(net_file)
+        conversion_possible = cr2sumo_converter.convert_to_net_file(out_folder)
         assert conversion_possible, "Conversion from cr file to net file failed!"
 
         # generate add file + rou file + cfg file in sumo

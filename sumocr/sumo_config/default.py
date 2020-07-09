@@ -5,6 +5,7 @@ from typing import List
 from abc import ABCMeta, abstractmethod
 from commonroad.common.util import Interval
 from commonroad.scenario.obstacle import ObstacleType
+from commonroad.scenario.scenario import Tag
 
 EGO_ID_START = 'egoVehicle'
 
@@ -25,6 +26,12 @@ TYPE_MAPPING = {
 class DefaultConfig(metaclass=ABCMeta):
     # logging level for logging module
     logging_level = 'INFO'  # select DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+    # default path under which the scenario folder with name SumoCommonRoadConfig.scenario_name are located
+    scenarios_path = os.path.join(os.path.dirname(__file__), '../../scenarios/')
+
+    # scenario name and also folder name under which all scenario files are stored
+    scenario_name = '<scenario_name>'
 
     ##
     ## simulation
