@@ -38,7 +38,7 @@ class SumoSimulationSession(SumoSimulation):
         """
         cr_file = os.path.join(self.conf.scenarios_path, scenario_name,
                                scenario_name + '.cr.xml')  # path to cr_map_file
-        self.scenarios = ScenarioWrapper.init_from_cr_file(cr_file)
+        self.scenarios = ScenarioWrapper.init_from_cr_file(cr_file, self.conf)
 
     def upload_scenario(self, content_iterator: Iterator[str]):
         """
