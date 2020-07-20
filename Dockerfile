@@ -1,7 +1,7 @@
 
-# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 # xxxxxxxxxxxx Intermediate layer xxxxxxxxxxxxx
-# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 FROM ubuntu:18.04 as intermediate
 LABEL Description="Intermediate layer of Dockerised Simulation of Urban MObility(SUMO) with Smooth-Lane-Change Option for CommonRoad"
@@ -15,9 +15,9 @@ ENV TERM xterm-256color
 # Update system
 RUN apt-get update
 
-# --------------------------------------------- 
+# ---------------------------------------------
 # ------ Pull and build dependencies  ---------
-# --------------------------------------------- 
+# ---------------------------------------------
 
 # ------------ SUMO dependencies --------------
 RUN apt-get -qq install \
@@ -33,7 +33,7 @@ RUN apt-get -qq install \
     libsqlite3-dev \
     libgdal-dev \
     libproj-dev \
-    libgl2ps-dev 
+    libgl2ps-dev
 
 # Checkout SUMO
 RUN git clone --recursive https://github.com/octavdragoi/sumo
@@ -103,12 +103,13 @@ WORKDIR /
 # ----------- Commonroad-map-tool -------------
 RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
 WORKDIR /commonroad-map-tool
-RUN git checkout develop
+# update commit SHA, currently on last state before practical course SS20
+RUN git checkout 87245ab878a41b9e3c812cf124bfb11e1e346d12
 WORKDIR /
 
-# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 # xxxxxxxxxxxxxxxx Final layer xxxxxxxxxxxxxxxx
-# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 FROM ubuntu:18.04
 LABEL Description="Dockerised Simulation of Urban MObility(SUMO) with Smooth-Lane-Change Option for CommonRoad"
@@ -119,9 +120,9 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Update system
 RUN apt-get update
 
-# --------------------------------------------- 
+# ---------------------------------------------
 # ----------- Setup dependencies  -------------
-# --------------------------------------------- 
+# ---------------------------------------------
 
 # ------- CommonRoad Collision Checker --------
 
@@ -167,7 +168,7 @@ RUN apt-get -qq install \
     libsqlite3-dev \
     libgdal-dev \
     libproj-dev \
-    libgl2ps-dev 
+    libgl2ps-dev
 
 # Copy the required sources
 RUN mkdir -p /home/sumo
@@ -195,12 +196,12 @@ ADD sumo_config             /home/sumo_config
 ADD sumolib_net             /home/sumolib_net
 ADD pathConfig_docker.py    /home/pathConfig.py
 
-# --------------------------------------------- 
+# ---------------------------------------------
 # ------------ Startup settings  --------------
-# --------------------------------------------- 
+# ---------------------------------------------
 EXPOSE 50051
 ENV rpc_server_log_level=info
-ENV PYTHONPATH=/home  
+ENV PYTHONPATH=/home
 ENTRYPOINT python3 -u /home/sumo2cr/rpc/sumo_server.py --log_level $rpc_server_log_level
 
 # # Clean the image
