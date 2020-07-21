@@ -36,9 +36,9 @@ RUN apt-get -qq install \
     libgl2ps-dev
 
 # Checkout SUMO
-RUN git clone --recursive https://github.com/octavdragoi/sumo
+RUN git clone --recursive https://github.com/mo-kli/sumo
 WORKDIR /sumo
-RUN git checkout smooth-lane-change
+RUN git checkout smooth_lane_change_merge
 
 # Build SUMO
 RUN mkdir /sumo/build/cmake-build
