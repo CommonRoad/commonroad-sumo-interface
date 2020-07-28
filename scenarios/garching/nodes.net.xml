@@ -1,0 +1,67 @@
+<!-- generated on 2020-07-28 12:38:56.541996 by minimal_example.py UNKNOWN
+-->
+<nodes>
+	<node id="81" type="priority" x="123.645595" y="3.99575935"/>
+	<node id="82" type="priority" x="37.104489" y="6.0711028"/>
+	<node id="83" type="priority" x="16.79960105" y="-2.4392237699999995"/>
+	<node id="84" type="priority" x="123.26294999999999" y="0.51676975"/>
+	<node id="85" type="priority" x="-10.75071" y="-33.5148955"/>
+	<node id="86" type="priority" x="-10.7629647" y="-33.782431"/>
+	<node id="87" type="priority" x="-7.2664576" y="-33.9170405"/>
+	<node id="88" type="priority" x="-7.25446725" y="-33.6769685"/>
+	<node id="89" type="priority" x="0.820888625" y="3.6766043500000003"/>
+	<node id="90" type="priority" x="-7.64941119125" y="1.30972536625"/>
+	<node id="91" type="priority" x="0.999702165" y="0.18117510000000003"/>
+	<node id="92" type="priority" x="-17.1016495" y="2.61440442"/>
+	<node id="93" type="priority" x="-16.905968" y="-0.87960858"/>
+	<node id="94" type="priority" x="-9.5466726" y="-8.571927500000001"/>
+	<node id="95" type="priority" x="-6.052262300000001" y="-8.76964905"/>
+	<node id="96" type="priority" x="5.62178645" y="-12.0666665"/>
+	<node id="97" type="priority" x="-1.84710783" y="131.32879"/>
+	<node id="98" type="priority" x="-8.0278822" y="18.013576"/>
+	<node id="99" type="priority" x="-4.53401095" y="17.806612"/>
+	<node id="100" type="priority" x="1.64437912" y="131.084865"/>
+	<node id="101" type="priority" x="-24.1011935" y="2.43058113"/>
+	<node id="102" type="priority" x="-110.53944999999999" y="0.5035755000000001"/>
+	<node id="103" type="priority" x="-110.41333" y="-2.99415115"/>
+	<node id="104" type="priority" x="-24.054289500000003" y="-1.06900652"/>
+	<node id="105" type="priority" x="-5.21199975" y="-32.539057"/>
+	<node id="106" type="priority" x="1.93155382" y="-16.853175"/>
+	<node id="107" type="priority" x="5.3581237999999995" y="3.90801505"/>
+	<node id="108" type="priority" x="5.116427399999999" y="3.8957753"/>
+	<node id="109" type="priority" x="5.294245" y="0.4002952500000001"/>
+	<node id="110" type="priority" x="-9.956579600000001" y="-15.7272705"/>
+	<node id="111" type="priority" x="-10.380188799999999" y="-25.1208035"/>
+	<node id="112" type="priority" x="-6.88346065" y="-25.2720205"/>
+	<node id="113" type="priority" x="-6.46112985" y="-15.905045999999999"/>
+	<node id="114" type="priority" x="-8.4280198" y="11.206019000000001"/>
+	<node id="115" type="priority" x="-4.9337497" y="11.005848"/>
+	<node id="116" type="priority" x="-18.541884500000002" y="-8.9443790625"/>
+	<node id="117" type="priority" x="0.7804401816666666" y="-10.463105716666666"/>
+	<node id="118" type="priority" x="-8.0622692" y="13.423230499999999"/>
+	<node id="119" type="priority" x="-10.076058499999998" y="13.485113"/>
+	<node id="120" type="priority" x="4.201481812499999" y="12.702522625"/>
+	<node id="121" type="priority" x="-4.7713517" y="13.354579999999999"/>
+	<node id="122" type="priority" x="4.3201937" y="29.0122485"/>
+	<node id="123" type="priority" x="5.57652895" y="134.04377"/>
+	<node id="124" type="priority" x="5.95616055" y="-16.565123"/>
+	<node id="125" type="priority" x="0.68928963" y="-78.939799"/>
+	<node id="126" type="priority" x="4.2809008" y="25.7479375"/>
+	<node id="127" type="priority" x="-110.306915" y="-5.3150482"/>
+	<node id="128" type="priority" x="136.3829" y="5.9823564000000005"/>
+	<node id="129" type="priority" x="-19.003158499999998" y="4.848116583333334"/>
+	<node id="130" type="priority" x="-63.0884825" y="5.64491825"/>
+	<node id="131" type="priority" x="-13.088728" y="11.6180045"/>
+	<node id="132" type="priority" x="122.567925" y="-5.3817651"/>
+	<node id="133" type="priority" x="-17.4731415" y="-23.312503"/>
+	<node id="134" type="priority" x="-18.7772615" y="-102.209915"/>
+	<node id="135" type="priority" x="-17.584148499999998" y="-20.0426925"/>
+	<node id="136" type="priority" x="-6.7071288" y="132.31091500000002"/>
+	<node id="137" type="priority" x="-12.2206775" y="16.0645075"/>
+	<node id="138" type="priority" x="-19.0024225" y="-0.769390905"/>
+	<node id="139" type="priority" x="-18.9604735" y="2.7577035"/>
+	<node id="140" tl="328" type="traffic_light" x="0.47954934" y="5.4098563"/>
+	<node id="141" tl="319" type="traffic_light" x="-16.548774" y="-2.6091709"/>
+	<node id="142" tl="325" type="traffic_light" x="-4.2920406" y="-8.6219561"/>
+	<node id="143" tl="322" type="traffic_light" x="-10.18903" y="11.051191"/>
+</nodes>

@@ -1,0 +1,88 @@
+<!-- generated on 2020-07-28 12:38:56.551106 by minimal_example.py UNKNOWN
+-->
+<tlLogics>
+	<tlLogic id="328" offset="0" programID="cr_converted" type="static">
+		
+    
+		<phase duration="38" state="G"/>
+		
+    
+		<phase duration="7" state="y"/>
+		
+    
+		<phase duration="38" state="r"/>
+		
+    
+		<phase duration="7" state="r"/>
+		
+  
+	</tlLogic>
+	
+
+	<connection from="225" fromLane="0" linkIndex="0" tl="328" to="207" toLane="0"/>
+	<connection from="225" fromLane="0" linkIndex="0" tl="328" to="222" toLane="0"/>
+	<connection from="225" fromLane="0" linkIndex="0" tl="328" to="211" toLane="0"/>
+	<tlLogic id="319" offset="0" programID="cr_converted" type="static">
+		
+    
+		<phase duration="38" state="G"/>
+		
+    
+		<phase duration="7" state="y"/>
+		
+    
+		<phase duration="38" state="r"/>
+		
+    
+		<phase duration="7" state="r"/>
+		
+  
+	</tlLogic>
+	
+
+	<connection from="208" fromLane="0" linkIndex="0" tl="319" to="226" toLane="0"/>
+	<connection from="208" fromLane="0" linkIndex="0" tl="319" to="222" toLane="0"/>
+	<connection from="208" fromLane="0" linkIndex="0" tl="319" to="211" toLane="0"/>
+	<tlLogic id="325" offset="0" programID="cr_converted" type="static">
+		
+    
+		<phase duration="38" state="r"/>
+		
+    
+		<phase duration="7" state="r"/>
+		
+    
+		<phase duration="38" state="G"/>
+		
+    
+		<phase duration="7" state="y"/>
+		
+  
+	</tlLogic>
+	
+
+	<connection from="223" fromLane="0" linkIndex="0" tl="325" to="226" toLane="0"/>
+	<connection from="223" fromLane="0" linkIndex="0" tl="325" to="207" toLane="0"/>
+	<connection from="223" fromLane="0" linkIndex="0" tl="325" to="211" toLane="0"/>
+	<tlLogic id="322" offset="0" programID="cr_converted" type="static">
+		
+    
+		<phase duration="38" state="r"/>
+		
+    
+		<phase duration="7" state="r"/>
+		
+    
+		<phase duration="38" state="G"/>
+		
+    
+		<phase duration="7" state="y"/>
+		
+  
+	</tlLogic>
+	
+
+	<connection from="210" fromLane="0" linkIndex="0" tl="322" to="226" toLane="0"/>
+	<connection from="210" fromLane="0" linkIndex="0" tl="322" to="207" toLane="0"/>
+	<connection from="210" fromLane="0" linkIndex="0" tl="322" to="222" toLane="0"/>
+</tlLogics>

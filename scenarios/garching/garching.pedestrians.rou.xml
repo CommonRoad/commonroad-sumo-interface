@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Tue Jul 28 12:38:56 2020 by Eclipse SUMO duarouter Version 1.6.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/garching/garching.net.xml"/>
+        <route-files value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/garching/garching.pedestrian.trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/garching/garching.pedestrians.rou.xml"/>
+        <alternatives-output value="/home/max/projects/src/gitlab.lrz.de/cps/sumo-interface/scenarios/garching/garching.pedestrians.rou.alt.xml"/>
+    </output>
+
+    <time>
+        <begin value="0.0"/>
+        <end value="30.0"/>
+    </time>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <person id="0" depart="0.00" departPos="base">
+        <walk edges="293 155 149 143 167"/>
+    </person>
+    <person id="1" depart="1.00" departPos="base">
+        <walk edges="143 149 163 287"/>
+    </person>
+    <person id="2" depart="2.00" departPos="base">
+        <walk edges="288 276 181 277 179 173"/>
+    </person>
+    <person id="3" depart="3.00" departPos="base">
+        <walk edges="179 145 278 147"/>
+    </person>
+    <person id="4" depart="4.00" departPos="base">
+        <walk edges="276 169 153"/>
+    </person>
+    <person id="5" depart="5.00" departPos="base">
+        <walk edges="143 151 179 277 181 276"/>
+    </person>
+    <person id="6" depart="6.00" departPos="base">
+        <walk edges="163 175"/>
+    </person>
+    <person id="7" depart="7.00" departPos="base">
+        <walk edges="175 149"/>
+    </person>
+    <person id="8" depart="8.00" departPos="base">
+        <walk edges="151 145 278 147"/>
+    </person>
+    <person id="9" depart="9.00" departPos="base">
+        <walk edges="143 149 155 293 153 169"/>
+    </person>
+    <person id="10" depart="10.00" departPos="base">
+        <walk edges="293 153 169 276 181 277 179 145"/>
+    </person>
+    <person id="11" depart="11.00" departPos="base">
+        <walk edges="171 169"/>
+    </person>
+    <person id="12" depart="12.00" departPos="base">
+        <walk edges="175 149 151 145 278 147"/>
+    </person>
+    <person id="13" depart="13.00" departPos="base">
+        <walk edges="173 179 277 181 276 169 153 293 155"/>
+    </person>
+    <person id="14" depart="14.00" departPos="base">
+        <walk edges="173 151 143 177"/>
+    </person>
+    <person id="15" depart="15.00" departPos="base">
+        <walk edges="169 153 293 155 163"/>
+    </person>
+    <person id="16" depart="16.00" departPos="base">
+        <walk edges="153 169 288"/>
+    </person>
+    <person id="17" depart="17.00" departPos="base">
+        <walk edges="167 143 149 155 293 153 171"/>
+    </person>
+    <person id="18" depart="18.00" departPos="base">
+        <walk edges="143 149 155 293 153 171"/>
+    </person>
+    <person id="19" depart="19.00" departPos="base">
+        <walk edges="143 149"/>
+    </person>
+    <person id="20" depart="20.00" departPos="base">
+        <walk edges="169 153 293 155 163 287 165"/>
+    </person>
+    <person id="21" depart="21.00" departPos="base">
+        <walk edges="145 151 149 175"/>
+    </person>
+    <person id="22" depart="22.00" departPos="base">
+        <walk edges="149 151 173"/>
+    </person>
+    <person id="23" depart="23.00" departPos="base">
+        <walk edges="149 155 293 153 169 288"/>
+    </person>
+    <person id="24" depart="24.00" departPos="base">
+        <walk edges="276 288"/>
+    </person>
+    <person id="25" depart="25.00" departPos="base">
+        <walk edges="149 155 293 153 169 288 159"/>
+    </person>
+    <person id="26" depart="26.00" departPos="base">
+        <walk edges="143 149 155"/>
+    </person>
+    <person id="27" depart="27.00" departPos="base">
+        <walk edges="277 179 151"/>
+    </person>
+    <person id="28" depart="28.00" departPos="base">
+        <walk edges="149 155 293 153 169 288"/>
+    </person>
+    <person id="29" depart="29.00" departPos="base">
+        <walk edges="149 151 145 278"/>
+    </person>
+</routes>
