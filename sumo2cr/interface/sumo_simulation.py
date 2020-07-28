@@ -258,6 +258,16 @@ class SumoSimulation:
         else:
             self._ego_vehicles = ego_vehicles
 
+    def send_ego_vehicles(self, ego_vehicles) -> bool:
+        """Method only required for commonroad-sumo-manager"""
+        for ego_id, ego_vehicle in ego_vehicles.items():
+            if ego_id not in self._ego_vehicles:
+                raise ValueError('Ego vehicle with {} not contained in scenario.'
+                                 'Use init_ego_vehicles_from_planning_problem to add new ego vehicles.'.format(ego_id))
+
+        self._ego_vehicles = ego_vehicles
+        return True
+
     @property
     def current_time_step(self) -> int:
         """
@@ -349,6 +359,7 @@ class SumoSimulation:
         self._silent = True
         for i in range(presimulation_steps * self.delta_steps):
             traci.simulationStep()
+            print('simulate', i)
 
         self._fetch_sumo_vehicles()
         self._silent = False
