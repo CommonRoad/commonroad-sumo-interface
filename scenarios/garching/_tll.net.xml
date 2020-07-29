@@ -1,19 +1,19 @@
-<!-- generated on 2020-07-28 12:38:56.551106 by minimal_example.py UNKNOWN
+<!-- generated on 2020-07-30 00:53:01.469812 by minimal_example.py UNKNOWN
 -->
 <tlLogics>
 	<tlLogic id="328" offset="0" programID="cr_converted" type="static">
 		
     
-		<phase duration="38" state="G"/>
+		<phase duration="3.8000000000000003" state="G"/>
 		
     
-		<phase duration="7" state="y"/>
+		<phase duration="0.7000000000000001" state="y"/>
 		
     
-		<phase duration="38" state="r"/>
+		<phase duration="3.8000000000000003" state="r"/>
 		
     
-		<phase duration="7" state="r"/>
+		<phase duration="0.7000000000000001" state="r"/>
 		
   
 	</tlLogic>
@@ -25,16 +25,16 @@
 	<tlLogic id="319" offset="0" programID="cr_converted" type="static">
 		
     
-		<phase duration="38" state="G"/>
+		<phase duration="3.8000000000000003" state="G"/>
 		
     
-		<phase duration="7" state="y"/>
+		<phase duration="0.7000000000000001" state="y"/>
 		
     
-		<phase duration="38" state="r"/>
+		<phase duration="3.8000000000000003" state="r"/>
 		
     
-		<phase duration="7" state="r"/>
+		<phase duration="0.7000000000000001" state="r"/>
 		
   
 	</tlLogic>
@@ -46,16 +46,16 @@
 	<tlLogic id="325" offset="0" programID="cr_converted" type="static">
 		
     
-		<phase duration="38" state="r"/>
+		<phase duration="3.8000000000000003" state="r"/>
 		
     
-		<phase duration="7" state="r"/>
+		<phase duration="0.7000000000000001" state="r"/>
 		
     
-		<phase duration="38" state="G"/>
+		<phase duration="3.8000000000000003" state="G"/>
 		
     
-		<phase duration="7" state="y"/>
+		<phase duration="0.7000000000000001" state="y"/>
 		
   
 	</tlLogic>
@@ -67,16 +67,16 @@
 	<tlLogic id="322" offset="0" programID="cr_converted" type="static">
 		
     
-		<phase duration="38" state="r"/>
+		<phase duration="3.8000000000000003" state="r"/>
 		
     
-		<phase duration="7" state="r"/>
+		<phase duration="0.7000000000000001" state="r"/>
 		
     
-		<phase duration="38" state="G"/>
+		<phase duration="3.8000000000000003" state="G"/>
 		
     
-		<phase duration="7" state="y"/>
+		<phase duration="0.7000000000000001" state="y"/>
 		
   
 	</tlLogic>

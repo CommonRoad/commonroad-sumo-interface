@@ -1,4 +1,4 @@
-<!-- generated on 2020-07-28 12:38:56.541996 by minimal_example.py UNKNOWN
+<!-- generated on 2020-07-30 00:53:01.450621 by minimal_example.py UNKNOWN
 -->
 <nodes>
 	<node id="81" type="priority" x="123.645595" y="3.99575935"/>
@@ -36,11 +36,11 @@
 	<node id="113" type="priority" x="-6.46112985" y="-15.905045999999999"/>
 	<node id="114" type="priority" x="-8.4280198" y="11.206019000000001"/>
 	<node id="115" type="priority" x="-4.9337497" y="11.005848"/>
-	<node id="116" type="priority" x="-18.541884500000002" y="-8.9443790625"/>
+	<node id="116" type="priority" x="-18.541884500000002" y="-8.944379062500001"/>
 	<node id="117" type="priority" x="0.7804401816666666" y="-10.463105716666666"/>
 	<node id="118" type="priority" x="-8.0622692" y="13.423230499999999"/>
 	<node id="119" type="priority" x="-10.076058499999998" y="13.485113"/>
-	<node id="120" type="priority" x="4.201481812499999" y="12.702522625"/>
+	<node id="120" type="priority" x="4.2014818125" y="12.702522625"/>
 	<node id="121" type="priority" x="-4.7713517" y="13.354579999999999"/>
 	<node id="122" type="priority" x="4.3201937" y="29.0122485"/>
 	<node id="123" type="priority" x="5.57652895" y="134.04377"/>
@@ -49,7 +49,7 @@
 	<node id="126" type="priority" x="4.2809008" y="25.7479375"/>
 	<node id="127" type="priority" x="-110.306915" y="-5.3150482"/>
 	<node id="128" type="priority" x="136.3829" y="5.9823564000000005"/>
-	<node id="129" type="priority" x="-19.003158499999998" y="4.848116583333334"/>
+	<node id="129" type="priority" x="-19.0031585" y="4.848116583333334"/>
 	<node id="130" type="priority" x="-63.0884825" y="5.64491825"/>
 	<node id="131" type="priority" x="-13.088728" y="11.6180045"/>
 	<node id="132" type="priority" x="122.567925" y="-5.3817651"/>

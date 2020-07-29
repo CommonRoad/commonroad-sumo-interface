@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on Tue Jul 28 12:38:56 2020 by Eclipse SUMO netconvert Version 1.6.0
+<!-- generated on Thu Jul 30 00:53:01 2020 by Eclipse SUMO netconvert Version 1.6.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
 
     <input>
@@ -410,24 +410,24 @@
     </edge>
 
     <tlLogic id="319" type="static" programID="cr_converted" offset="0">
-        <phase duration="38" state="G"/>
-        <phase duration="7"  state="y"/>
-        <phase duration="45" state="r"/>
+        <phase duration="3.80"  state="G"/>
+        <phase duration="0.70"  state="y"/>
+        <phase duration="4.50"  state="r"/>
     </tlLogic>
     <tlLogic id="322" type="static" programID="cr_converted" offset="0">
-        <phase duration="45" state="r"/>
-        <phase duration="38" state="G"/>
-        <phase duration="7"  state="y"/>
+        <phase duration="4.50"  state="r"/>
+        <phase duration="3.80"  state="G"/>
+        <phase duration="0.70"  state="y"/>
     </tlLogic>
     <tlLogic id="325" type="static" programID="cr_converted" offset="0">
-        <phase duration="45" state="r"/>
-        <phase duration="38" state="G"/>
-        <phase duration="7"  state="y"/>
+        <phase duration="4.50"  state="r"/>
+        <phase duration="3.80"  state="G"/>
+        <phase duration="0.70"  state="y"/>
     </tlLogic>
     <tlLogic id="328" type="static" programID="cr_converted" offset="0">
-        <phase duration="38" state="G"/>
-        <phase duration="7"  state="y"/>
-        <phase duration="45" state="r"/>
+        <phase duration="3.80"  state="G"/>
+        <phase duration="0.70"  state="y"/>
+        <phase duration="4.50"  state="r"/>
     </tlLogic>
 
     <junction id="100" type="dead_end" x="1.64" y="131.08" incLanes="214_0" intLanes="" shape="3.39,130.96 -0.10,131.21"/>

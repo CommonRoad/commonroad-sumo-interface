@@ -5,6 +5,7 @@ import warnings
 
 from sumocr.sumo_config import plot_params, ID_DICT
 from typing import List, Tuple, Set
+from sumocr.sumo_config.default import SUMO_PEDESTRIAN_PREFIX, SUMO_VEHICLE_PREFIX
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -51,13 +52,15 @@ def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     for k in id_convention:
         sumo2cr[k] = {}
         cr2sumo[k] = {}
-    sumo2cr['all_ids'] = {}
-    cr2sumo['all_ids'] = {}
+    sumo2cr[SUMO_PEDESTRIAN_PREFIX] = {}
+    sumo2cr[SUMO_VEHICLE_PREFIX] = {}
+    cr2sumo[SUMO_PEDESTRIAN_PREFIX] = {}
+    cr2sumo[SUMO_VEHICLE_PREFIX] = {}
     return sumo2cr, cr2sumo
 
 
-def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
-                   lanelet_ids: Set[int]) -> int:
+def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str,
+                   ids_sumo2cr: dict, cr_ids: Set[int]) -> int:
     """ 
     Generates a new commonroad ID without adding it to any ID dictionary.
     
@@ -75,7 +78,7 @@ def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
             'For this sumo_id there is already a commonroad id. No cr ID is generated'
         )
         return ids_sumo2cr[type][sumo_id]
-    elif sumo_id in ids_sumo2cr['all_ids']:
+    elif sumo_id in ids_sumo2cr[sumo_prefix]:
         raise ValueError(
             'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'
             .format(sumo_id))
@@ -87,7 +90,7 @@ def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
 
     # prevent ids that taken for lanelets
     cr_id = int(str(ID_DICT[type]) + str(counter))
-    while cr_id in lanelet_ids:
+    while cr_id in cr_ids:
         counter += 1
         cr_id = int(str(ID_DICT[type]) + str(counter))
 
@@ -96,22 +99,26 @@ def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
 
 def cr2sumo(cr_id: int, ids_cr2sumo: dict) -> int:
     """ 
-    Gets CommonRoad ID and returns corresponding SUMO ID.
+    Takes CommonRoad ID and returns corresponding SUMO ID.
     
     :param ids_cr2sumo: dictionary of ids in cr2sumo
     
     """
 
     if type(cr_id) == list:
-        print("id: " + str(cr_id) + ": " + str(ids_cr2sumo['all_ids']))
+        print("id: " + str(cr_id) + ": " +
+              str(ids_cr2sumo[SUMO_PEDESTRIAN_PREFIX] + ' ' +
+                  str(ids_cr2sumo[SUMO_VEHICLE_PREFIX])))
         print("\n")
 
     if cr_id is None:
         return None
-    elif cr_id in ids_cr2sumo['all_ids']:
-        return ids_cr2sumo['all_ids'][cr_id]
-    else:
-        raise ValueError('Commonroad id {0} does not exist.'.format(cr_id))
+    elif cr_id in ids_cr2sumo[SUMO_VEHICLE_PREFIX]:
+        return ids_cr2sumo[SUMO_VEHICLE_PREFIX][cr_id]
+    elif cr_id in ids_cr2sumo[SUMO_PEDESTRIAN_PREFIX]:
+        return ids_cr2sumo[SUMO_PEDESTRIAN_PREFIX][cr_id]
+    return None
+    # raise ValueError('Commonroad id {0} does not exist.'.format(cr_id))
 
 
 def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
@@ -124,14 +131,16 @@ def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
     """
     if sumo_id is None:
         return None
-    elif sumo_id in ids_sumo2cr['all_ids']:
-        return ids_sumo2cr['all_ids'][sumo_id]
-    else:
-        if sumo_id == "":
-            warnings.warn('Tried to convert id <empty string>. \
-                Check if your net file is complete (e. g. having internal-links,...)'
-                          )
-        raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
+    elif sumo_id in ids_sumo2cr[SUMO_VEHICLE_PREFIX]:
+        return ids_sumo2cr[SUMO_VEHICLE_PREFIX][sumo_id]
+    elif sumo_id in ids_sumo2cr[SUMO_PEDESTRIAN_PREFIX]:
+        return ids_sumo2cr[SUMO_PEDESTRIAN_PREFIX][sumo_id]
+    elif sumo_id == "":
+        warnings.warn('Tried to convert id <empty string>. \
+            Check if your net file is complete (e. g. having internal-links,...)'
+                      )
+    return None
+    # raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
 
 
 class NetError(Exception):

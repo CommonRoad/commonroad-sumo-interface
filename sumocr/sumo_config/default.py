@@ -7,9 +7,11 @@ from commonroad.common.util import Interval
 from commonroad.scenario.obstacle import ObstacleType
 
 EGO_ID_START = 'egoVehicle'
+SUMO_VEHICLE_PREFIX = 'vehicle'
+SUMO_PEDESTRIAN_PREFIX = 'pedestrian'
 
 # CommonRoad ID prefixes
-ID_DICT = {'obstacleVehicle': 3, 'egoVehicle': 4}
+ID_DICT = {'obstacleVehicle': 3, 'egoVehicle': 4, 'obstaclePedestrian': 5}
 
 # sumo type to CommonRoad obstacle type
 TYPE_MAPPING = {
@@ -40,7 +42,7 @@ class DefaultConfig(metaclass=ABCMeta):
     # Avoids lateral "sliding" at lane changes at computational costs
     compute_orientation = True
 
-    ## 
+    ##
     ## Plotting
     ##
     video_start = 1
@@ -70,7 +72,6 @@ class DefaultConfig(metaclass=ABCMeta):
     wait_pos_internal_junctions = -4.0
     # [m/s] default speed limit when no speed_limit is given
     unrestricted_speed_limit_default = 130 / 3.6
-
 
     ##
     ## ego vehicle sync parameters

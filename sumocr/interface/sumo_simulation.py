@@ -20,7 +20,7 @@ import traci
 from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.interface.util import *
-from sumocr.sumo_config import DefaultConfig, EGO_ID_START, ID_DICT, TYPE_MAPPING
+from sumocr.sumo_config import DefaultConfig, EGO_ID_START, ID_DICT, TYPE_MAPPING, SUMO_VEHICLE_PREFIX, SUMO_PEDESTRIAN_PREFIX
 from sumocr.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
 
 __author__ = "Moritz Klischat, Mostafa Eissa"
@@ -217,10 +217,10 @@ class SumoSimulation:
                 self.vehicledomain.add(sumo_id, generic_route_id)
                 self.ids_sumo2cr[
                     sumo_config.default.EGO_ID_START][sumo_id] = cr_id
-                self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
+                self.ids_sumo2cr['vehicle'][sumo_id] = cr_id
                 self.ids_cr2sumo[
                     sumo_config.default.EGO_ID_START][cr_id] = sumo_id
-                self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
+                self.ids_cr2sumo['vehicle'][cr_id] = sumo_id
                 self._add_ego_vehicle(
                     EgoVehicle(cr_id, planning_problem.initial_state,
                                self.conf.delta_steps, width, length,
@@ -398,12 +398,13 @@ class SumoSimulation:
         if vehicle_ids:
             for veh_id in vehicle_ids:
                 state = self._get_current_state_from_sumo(
-                    self.vehicledomain, str(veh_id))
-                if veh_id not in self.ids_sumo2cr['all_ids']:
+                    self.vehicledomain, str(veh_id), SUMO_VEHICLE_PREFIX)
+                if veh_id not in self.ids_sumo2cr[SUMO_VEHICLE_PREFIX]:
                     # initializes new vehicle
                     if veh_id.startswith(EGO_ID_START) and not self._silent:
                         # new ego vehicle
-                        cr_id = self._create_cr_id(EGO_ID_START, veh_id)
+                        cr_id = self._create_cr_id(EGO_ID_START, veh_id,
+                                                   SUMO_VEHICLE_PREFIX)
                         if self._dummy_ego_simulation:
                             state.time_step = step - 1
                         else:
@@ -414,7 +415,8 @@ class SumoSimulation:
                                        self.conf.ego_veh_length))
                     elif not self._silent:
                         # new obstacle vehicle
-                        cr_id = self._create_cr_id('obstacleVehicle', veh_id)
+                        cr_id = self._create_cr_id('obstacleVehicle', veh_id,
+                                                   SUMO_VEHICLE_PREFIX)
                         # read vehicle classes in sumo
                         vehicle_class = self.vehicledomain.getVehicleClass(
                             str(veh_id))
@@ -438,6 +440,9 @@ class SumoSimulation:
                             2 * self.conf.vehicle_width_interval, rand_w)
 
                         if cr_id == 39:
+                            vehicle_ids = self.vehicledomain.getIDList()
+                            person_ids = self.persondomain.getIDList()
+                            pos = self.vehicledomain.getPosition(str(veh_id))
                             print('error', vehicle_class)
 
                         # set the sampled dimensions via traci
@@ -477,56 +482,41 @@ class SumoSimulation:
         
         """
         step = self.current_time_step
-        vehicle_ids = self.persondomain.getIDList()
+        person_ids = self.persondomain.getIDList()
 
-        if not vehicle_ids:
+        if not person_ids:
             return
 
-        for veh_id in vehicle_ids:
+        for ped_id in person_ids:
             state = self._get_current_state_from_sumo(self.persondomain,
-                                                      str(veh_id))
-            if veh_id not in self.ids_sumo2cr['all_ids']:
+                                                      str(ped_id),
+                                                      SUMO_PEDESTRIAN_PREFIX)
+            if ped_id not in self.ids_sumo2cr[SUMO_PEDESTRIAN_PREFIX]:
                 # initializes new vehicle
                 # new obstacle vehicle
-                cr_id = self._create_cr_id('obstacleVehicle', veh_id)
+                cr_id = self._create_cr_id('obstaclePedestrian', ped_id,
+                                           SUMO_PEDESTRIAN_PREFIX)
                 # read vehicle classes in sumo
                 vehicle_class = 'pedestrian'
+
                 self.obstacle_types[cr_id] = vehicle_class
                 width = vehicle_width_max = self.conf.veh_params['width'][
                     vehicle_class]
                 length = vehicle_width_max = self.conf.veh_params['length'][
                     vehicle_class]
-                self.persondomain.setWidth(str(veh_id), width)
-                self.persondomain.setLength(str(veh_id), length)
+                self.persondomain.setWidth(str(ped_id), width)
+                self.persondomain.setLength(str(ped_id), length)
 
                 self.obstacle_shapes[cr_id] = Rectangle(width, length)
-                self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle']
-                                           [veh_id]] = state
-            elif veh_id in self.ids_sumo2cr['obstacleVehicle']:
+                self.obstacle_states[step][
+                    self.ids_sumo2cr['obstaclePedestrian'][ped_id]] = state
+            elif ped_id in self.ids_sumo2cr['obstaclePedestrian']:
                 # get obstacle vehicle state
-                self.obstacle_states[step][self.ids_sumo2cr['obstacleVehicle']
-                                           [veh_id]] = state
-            elif not self._silent and not veh_id in self.ids_sumo2cr[
-                    'egoVehicle']:
-                raise NotImplemented
-            # """For testing with _dummy_ego_simulation"""
-            # if not self._silent and self._dummy_ego_simulation and veh_id in self.ids_sumo2cr[
-            #         'egoVehicle']:
-            #     ego_veh = self.ego_vehicles[self.ids_sumo2cr['egoVehicle']
-            #                                 [veh_id]]
-            #     ori = state.orientation
-            #     state_list = []
-            #     for t in range(0, self.conf.delta_steps):
-            #         state_tmp = copy.deepcopy(state)
-            #         state_tmp.position = state.position + (
-            #             t + 1) * state.velocity * self.dt * np.array(
-            #                 [np.cos(ori), np.sin(ori)])
-            #         state_tmp.time_step = t + 1
-            #         state_list.append(state_tmp)
+                self.obstacle_states[step][
+                    self.ids_sumo2cr['obstaclePedestrian'][ped_id]] = state
 
-            #     ego_veh.set_planned_trajectory(state_list)
-
-    def _get_current_state_from_sumo(self, domain, veh_id: str) -> State:
+    def _get_current_state_from_sumo(self, domain, veh_id: str,
+                                     sumo_prefix: str) -> State:
         """
         Gets the current state from sumo.
 
@@ -534,21 +524,25 @@ class SumoSimulation:
 
         :return: the state of the given vehicle 
         """
+        veh_id = str(veh_id)
+        unique_id = sumo_prefix + veh_id
         position = np.array(domain.getPosition(veh_id))
         velocity = domain.getSpeed(veh_id)
-        if veh_id in self.obstacle_shapes:
-            length = self.obstacle_shapes[veh_id].length
+
+        cr_id = sumo2cr(veh_id, self.ids_sumo2cr)
+        if cr_id and cr_id in self.obstacle_shapes:
+            length = self.obstacle_shapes[cr_id].length
         else:
-            length = domain.getLength(str(veh_id))
+            length = domain.getLength(veh_id)
 
         if self.conf.compute_orientation and self.current_time_step > 1 and velocity > 0.5\
-                and veh_id in self.cached_position:
-            delta_pos = position - self.cached_position[veh_id]
+                and unique_id in self.cached_position:
+            delta_pos = position - self.cached_position[unique_id]
             orientation = math.atan2(delta_pos[1], delta_pos[0])
         else:
             orientation = math.radians(-domain.getAngle(veh_id) + 90)
 
-        self.cached_position[veh_id] = position
+        self.cached_position[unique_id] = position
         len_half = 0.5 * length
         position[0] = position[0] - len_half * math.cos(orientation)
         position[1] = position[1] - len_half * math.sin(orientation)
@@ -733,22 +727,23 @@ class SumoSimulation:
                 id += 1
                 i += 1
 
-    def _create_cr_id(self, type: str, sumo_id) -> int:
+    def _create_cr_id(self, type: str, sumo_id: str, sumo_prefix: str) -> int:
         """
         Generates a new cr ID and adds it to ID dictionaries
 
         :param type: one of the keys in params.id_convention; the type defines the first digit of the cr_id
         :param sumo_id: id in sumo simulation
+        :param sumo_prefix: str giving what set of sumo ids to use
 
         :return: cr_id as int
         """
 
-        cr_id = generate_cr_id(type, sumo_id, self.ids_sumo2cr,
+        cr_id = generate_cr_id(type, sumo_id, sumo_prefix, self.ids_sumo2cr,
                                self._get_all_cr_ids())
         self.ids_sumo2cr[type][sumo_id] = cr_id
-        self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
+        self.ids_sumo2cr[sumo_prefix][sumo_id] = cr_id
         self.ids_cr2sumo[type][cr_id] = sumo_id
-        self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
+        self.ids_cr2sumo[sumo_prefix][cr_id] = sumo_id
 
         return cr_id
 
