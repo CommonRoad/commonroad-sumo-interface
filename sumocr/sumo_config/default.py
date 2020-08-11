@@ -39,6 +39,7 @@ class DefaultConfig(metaclass=ABCMeta):
     # re-compute orientation when fetching vehicles from SUMO.
     # Avoids lateral "sliding" at lane changes at computational costs
     compute_orientation = True
+    add_lanelets_to_dyn_obstacles = True
 
     ## 
     ## Plotting

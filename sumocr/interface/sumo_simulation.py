@@ -517,12 +517,23 @@ class SumoSimulation:
             else:
                 state.time_step = time_step
 
+            center_lanelets = None
+            shape_lanelets = None
+            if self.conf.add_lanelets_to_dyn_obstacles:
+                center_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position([state.position])
+                center_lanelets = set(center_lanelets[0]) if len(center_lanelets) > 0 else None
+                shape_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
+                    [state.position + point for point in self.obstacle_shapes[veh_id].vertices])
+                shape_lanelets = set(l_id for sublist in shape_lanelets for l_id in sublist)
+
             obstacle_type = TYPE_MAPPING[self.obstacle_types[veh_id]]
             dynamic_obstacle = DynamicObstacle(
                 obstacle_id=veh_id,
                 obstacle_type=obstacle_type,
                 initial_state=state,
-                obstacle_shape=self.obstacle_shapes[veh_id])
+                obstacle_shape=self.obstacle_shapes[veh_id],
+                initial_center_lanelet_ids=center_lanelets,
+                initial_shape_lanelet_ids=shape_lanelets)
             obstacles.append(dynamic_obstacle)
 
         if add_ego:
@@ -566,12 +577,23 @@ class SumoSimulation:
                                                  state_list[1:])
                 obstacle_prediction = TrajectoryPrediction(
                     obstacle_trajectory, obstacle_shape)
+
+                center_lanelets = None
+                shape_lanelets = None
+                if self.conf.add_lanelets_to_dyn_obstacles:
+                    center_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position([initial_state.position])
+                    center_lanelets = set(center_lanelets[0]) if len(center_lanelets) > 0 else None
+                    shape_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
+                        [initial_state.position + point for point in self.obstacle_shapes[veh_id].vertices])
+                    shape_lanelets = set(l_id for sublist in shape_lanelets for l_id in sublist)
                 dynamic_obstacle = DynamicObstacle(
                     obstacle_id=veh_id,
                     obstacle_type=obstacle_type,
                     initial_state=initial_state,
                     obstacle_shape=obstacle_shape,
-                    prediction=obstacle_prediction)  # add a trajectory element
+                    prediction=obstacle_prediction,
+                    initial_center_lanelet_ids=center_lanelets,
+                    initial_shape_lanelet_ids=shape_lanelets)  # add a trajectory element
                 obstacles.append(dynamic_obstacle)
             else:
                 self.logger.debug(
