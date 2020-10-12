@@ -1,5 +1,6 @@
 import sys, os
 from functools import lru_cache
+import random
 from turtle import position
 from typing import Dict, List, Union, Type, Tuple
 from collections import defaultdict
@@ -114,6 +115,10 @@ class SumoSimulation:
 
         if self.conf.lateral_resolution > 0.0:
             cmd.extend(['--lanechange.duration', '0'])
+
+        if self.conf.random_seed is not None:
+            np.random.seed(self.conf.random_seed)
+            cmd.extend(['--seed', str(self.conf.random_seed)])
 
         traci.start(cmd)
         # simulate until ego_time_start
