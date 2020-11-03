@@ -1,7 +1,11 @@
-pathConfig.py
 
-## sumo should be downloaded through docker
-sumo/*
+build/
+dist/
+
+.vscode
+
+## Video files
+*.mp4
 
 ## Core latex/pdflatex auxiliary files:
 *.aux
