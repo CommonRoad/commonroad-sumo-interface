@@ -9,6 +9,7 @@ import math
 import numpy as np
 import copy
 
+import sumocr
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.trajectory import State, Trajectory
@@ -216,14 +217,14 @@ class SumoSimulation:
         if planning_problem_set is not None:
             for planning_problem in planning_problem_set.planning_problem_dict.values(
             ):
-                cr_id = self.cr_scenario.generate_object_id()
-                sumo_id = self._create_sumo_id()
+                cr_id = 0 #self.cr_scenario.generate_object_id()
+                sumo_id = str(self._create_sumo_id())
                 self.vehicledomain.add(sumo_id, generic_route_id)
                 self.ids_sumo2cr[
-                    sumo_config.default.EGO_ID_START][sumo_id] = cr_id
+                    sumocr.sumo_config.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
                 self.ids_cr2sumo[
-                    sumo_config.default.EGO_ID_START][cr_id] = sumo_id
+                    sumocr.sumo_config.EGO_ID_START][cr_id] = sumo_id
                 self.ids_cr2sumo['all_ids'][cr_id] = sumo_id
                 self._add_ego_vehicle(
                     EgoVehicle(cr_id, planning_problem.initial_state,
@@ -372,14 +373,14 @@ class SumoSimulation:
         self._silent = False
 
         # when ego vehicles has not entered simulation: continue simulation
-        j = 0
-        while len(
-                self.ego_vehicles
-        ) == 0 and j <= self.conf.simulation_steps * self.conf.delta_steps:
-            j += 1
-            traci.simulationStep()
-
-            self._fetch_sumo_vehicles()
+        # j = 0
+        # while len(
+        #         self.ego_vehicles
+        # ) == 0 and j <= self.conf.simulation_steps * self.conf.delta_steps:
+        #     j += 1
+        #     traci.simulationStep()
+        #
+        #     self._fetch_sumo_vehicles()
 
         if len(self.ego_vehicles) == 0:
             self.logger.warning('No ego vehicles entered simulation.')
@@ -449,20 +450,20 @@ class SumoSimulation:
                     self.obstacle_states[step][
                         self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
                 elif not self._silent and not veh_id in self.ids_sumo2cr[
-                        'egoVehicle']:
+                    'egoVehicle']:
                     raise NotImplemented
                 """For testing with _dummy_ego_simulation"""
                 if not self._silent and self._dummy_ego_simulation and veh_id in self.ids_sumo2cr[
-                        'egoVehicle']:
+                    'egoVehicle']:
                     ego_veh = self.ego_vehicles[self.ids_sumo2cr['egoVehicle']
-                                                [veh_id]]
+                    [veh_id]]
                     ori = state.orientation
                     state_list = []
                     for t in range(0, self.conf.delta_steps):
                         state_tmp = copy.deepcopy(state)
                         state_tmp.position = state.position + (
-                            t + 1) * state.velocity * self.dt * np.array(
-                                [np.cos(ori), np.sin(ori)])
+                                t + 1) * state.velocity * self.dt * np.array(
+                            [np.cos(ori), np.sin(ori)])
                         state_tmp.time_step = t + 1
                         state_list.append(state_tmp)
 
@@ -483,7 +484,7 @@ class SumoSimulation:
         else:
             length = self.vehicledomain.getLength(str(veh_id))
 
-        if self.conf.compute_orientation and self.current_time_step > 1 and velocity > 0.5\
+        if self.conf.compute_orientation and self.current_time_step > 1 and velocity > 0.5 \
                 and veh_id in self.cached_position:
             delta_pos = position - self.cached_position[veh_id]
             orientation = math.atan2(delta_pos[1], delta_pos[0])
@@ -578,8 +579,8 @@ class SumoSimulation:
                 "Simulation start time and end time are the same. Please set simulation interval."
 
             if len(state_list) > 4:
-                obstacle_trajectory = Trajectory(state_list[1].time_step,
-                                                 state_list[1:])
+                obstacle_trajectory = Trajectory(state_list[0].time_step,
+                                                 state_list[0:])
                 obstacle_prediction = TrajectoryPrediction(
                     obstacle_trajectory, obstacle_shape)
 
@@ -679,7 +680,7 @@ class SumoSimulation:
         id = int(len(id_list))
         i = 0
         while i < 1000:
-            if id not in id_list:
+            if str(id) not in id_list:
                 return id
             else:
                 id += 1
@@ -786,10 +787,10 @@ class SumoSimulation:
         if lc_future_status == 'NO_LC' or not id in self.lateral_position_buffer:
             lc_status = 'NO_LC'
         elif lc_future_status == 'RIGHT_LC' and self.lateral_position_buffer[
-                id] > self.conf.lane_change_tol + lateral_position:
+            id] > self.conf.lane_change_tol + lateral_position:
             lc_status = 'RIGHT_LC_STARTED'
         elif lc_future_status == 'LEFT_LC' and self.lateral_position_buffer[
-                id] < -self.conf.lane_change_tol + lateral_position:
+            id] < -self.conf.lane_change_tol + lateral_position:
             lc_status = 'LEFT_LC_STARTED'
         else:
             lc_status = 'NO_LC'
