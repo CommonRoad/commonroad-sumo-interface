@@ -46,6 +46,7 @@ class DefaultConfig(metaclass=ABCMeta):
     # re-compute orientation when fetching vehicles from SUMO.
     # Avoids lateral "sliding" at lane changes at computational costs
     compute_orientation = True
+    add_lanelets_to_dyn_obstacles = True
 
     ## 
     ## Plotting
@@ -107,6 +108,8 @@ class DefaultConfig(metaclass=ABCMeta):
     n_vehicles_max: int = 30
     # max. number of vehicles per km
     max_veh_per_km: int = 70
+    # random seed for deterministic sumo traffic generation (applies if not set to None)
+    random_seed: int = 1234
 
     # other vehicles size bound (values are sampled from normal distribution within bounds)
     vehicle_length_interval = 0.4
