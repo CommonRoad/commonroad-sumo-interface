@@ -1,14 +1,28 @@
-<!-- generated on 2020-02-21 12:27:24.140884 by 
+<!-- generated on 2020-11-03 15:47:10.139293 by simulate_on_commonroad_map.py v1_2_0+5214-53edc58fcd
 -->
 <connections>
-	<connection from="48951" to="48971"/>
-	<connection from="48955" to="48973"/>
-	<connection from="48955" to="48973"/>
-	<connection from="48955" to="48977"/>
-	<connection from="48959" to="48979"/>
-	<connection from="48961" to="48981"/>
-	<connection from="48961" to="48983"/>
-	<connection from="48965" to="48985"/>
-	<connection from="48965" to="48985"/>
-	<connection from="48969" to="48985"/>
+	<connection contPos="-4.0" from="102" fromLane="1" keepClear="true" to="103" toLane="1"/>
+	<connection contPos="-4.0" from="102" fromLane="0" keepClear="true" to="103" toLane="0"/>
+	<connection contPos="-4.0" from="107" fromLane="1" keepClear="true" to="108" toLane="1"/>
+	<connection contPos="-4.0" from="107" fromLane="0" keepClear="true" to="108" toLane="0"/>
+	<connection contPos="-4.0" from="109" fromLane="0" keepClear="true" to="112" toLane="0"/>
+	<connection contPos="-4.0" from="109" fromLane="0" keepClear="true" to="111" toLane="0"/>
+	<connection contPos="-4.0" from="109" fromLane="0" keepClear="true" to="110" toLane="0"/>
+	<connection contPos="-4.0" from="103" fromLane="1" keepClear="true" to="113" toLane="0"/>
+	<connection contPos="-4.0" from="116" fromLane="1" keepClear="true" to="115" toLane="0"/>
+	<connection contPos="-4.0" from="116" fromLane="0" keepClear="true" to="117" toLane="0"/>
+	<connection contPos="-4.0" from="108" fromLane="1" keepClear="true" to="103" toLane="1"/>
+	<connection contPos="-4.0" from="108" fromLane="0" keepClear="true" to="103" toLane="0"/>
+	<connection contPos="-4.0" from="110" fromLane="0" keepClear="true" to="125" toLane="0"/>
+	<connection contPos="-4.0" from="110" fromLane="0" keepClear="true" to="123" toLane="0"/>
+	<connection contPos="-4.0" from="112" fromLane="0" keepClear="true" to="116" toLane="0"/>
+	<connection contPos="-4.0" from="111" fromLane="0" keepClear="true" to="116" toLane="1"/>
+	<connection contPos="-4.0" from="113" fromLane="0" keepClear="true" to="119" toLane="0"/>
+	<connection contPos="-4.0" from="113" fromLane="0" keepClear="true" to="121" toLane="0"/>
+	<connection contPos="-4.0" from="123" fromLane="0" keepClear="true" to="124" toLane="1"/>
+	<connection contPos="-4.0" from="125" fromLane="0" keepClear="true" to="124" toLane="0"/>
+	<connection contPos="-4.0" from="117" fromLane="0" keepClear="true" to="120" toLane="0"/>
+	<connection contPos="-4.0" from="115" fromLane="0" keepClear="true" to="118" toLane="0"/>
+	<connection contPos="-4.0" from="121" fromLane="0" keepClear="true" to="120" toLane="0"/>
+	<connection contPos="-4.0" from="119" fromLane="0" keepClear="true" to="118" toLane="0"/>
 </connections>

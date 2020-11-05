@@ -21,7 +21,7 @@ from sumocr.rpc.messaging import *
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Integration"
@@ -240,7 +240,7 @@ class SumoRPCServer:
         server.add_generic_rpc_handlers((generic_handler,))
 
     def ping(self):
-        """Simple ping to test the connection"""
+        """Simple ping to tests the connection"""
         pass
 
     def stop_server(self):

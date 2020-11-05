@@ -48,6 +48,9 @@ class DefaultConfig(metaclass=ABCMeta):
     compute_orientation = True
     add_lanelets_to_dyn_obstacles = True
 
+    # ego vehicle
+    ego_start_time: int = 0
+
     ## 
     ## Plotting
     ##

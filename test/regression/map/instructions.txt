@@ -1,7 +1,0 @@
-Step 1: Prepare the environment
-	
-	E.g. if you use Anaconda, activate your environment (commonroad-py37)
-
-Step 2: Run the test
-
-	Call 'bash ./test_map_sumo_sim.sh'

@@ -1,8 +1,8 @@
 """
 Minimal example, plugging in of trajectory planner required.
 """
-from sumocr.interface import SumoSimulation
-from sumocr.visualization import create_video
+from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.visualization.video import create_video
 from scenarios.a9.scenario_config import Conf as conf
 from copy import deepcopy
 import os

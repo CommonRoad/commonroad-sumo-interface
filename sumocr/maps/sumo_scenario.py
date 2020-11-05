@@ -136,7 +136,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         """
         scenario_name = get_scenario_name_from_crfile(cr_file)
         out_folder = os.path.join(conf.scenarios_path, scenario_name)
-        pathlib.Path(out_folder).mkdir(parents=False, exist_ok=True)
+        pathlib.Path(out_folder).mkdir(parents=True, exist_ok=True)
         net_file = os.path.join(out_folder, scenario_name + '.net.xml')
 
         # convert from cr to net

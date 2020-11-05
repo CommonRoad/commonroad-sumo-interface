@@ -4,7 +4,7 @@ This package implements the interface between the framework for motion planning 
 
 # Prerequisites
 
-The package is written in Python 3.6 and tested on Linux.
+The package is written in Python 3.7 and tested on Linux.
 Install required packages:
 
 ```bash

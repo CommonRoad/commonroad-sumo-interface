@@ -1,2 +1,3 @@
-# Requirements can be found in setup.py under install_requires=[ ... ]
-.
+commonroad-io==2020.2
+opendrive2lanelet==1.1.0
+grpcio==1.27.2

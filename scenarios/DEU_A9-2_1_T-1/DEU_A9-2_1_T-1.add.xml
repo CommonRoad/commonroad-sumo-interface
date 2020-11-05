@@ -1,0 +1,8 @@
+<additional>
+    <vTypeDistribution id="DEFAULT_VEHTYPE">
+        <vType accel="2.36" decel="4.35" guiShape="passenger" id="passenger" impatience="0.32" lcCooperative="2.57" lcImpatience="0.32" lcSpeedGain="6.81" lcStrategic="12.32" length="5.0" maxSpeed="50.0" minGap="2.5" probability="4" sigma="0.57" speedDev="0.10" speedFactor="1.00" vClass="passenger" width="2.0"/>
+        <vType accel="1.13" decel="3.20" guiShape="truck" id="truck" impatience="0.00" lcCooperative="2.58" lcImpatience="0.18" lcSpeedGain="19.39" lcStrategic="12.08" length="7.5" maxSpeed="36.11111111111111" minGap="2.5" probability="0.8" sigma="0.65" speedDev="0.15" speedFactor="0.95" vClass="truck" width="2.6"/>
+        <vType accel="1.28" decel="4.12" guiShape="bus" id="bus" impatience="0.47" lcCooperative="1.14" lcImpatience="0.17" lcSpeedGain="8.27" lcStrategic="36.49" length="12.4" maxSpeed="23.61111111111111" minGap="2.5" probability="0.3" sigma="0.61" speedDev="0.20" speedFactor="0.90" vClass="bus" width="2.7"/>
+        <vType accel="1.35" decel="3.44" guiShape="bicycle" id="bicycle" impatience="0.06" lcCooperative="1.06" lcImpatience="0.28" lcSpeedGain="8.76" lcStrategic="37.85" length="2.0" maxSpeed="6.944444444444445" minGap="1.0" probability="0.2" sigma="0.58" speedDev="0.19" speedFactor="0.98" vClass="bicycle" width="0.68"/>
+    </vTypeDistribution>
+</additional>

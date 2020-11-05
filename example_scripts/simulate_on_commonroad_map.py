@@ -4,47 +4,79 @@ Tutorial script, which
 -creates rou files and an additional configuration file for sumo simulation,
 -uses net file and rou file to start a sumo simulation with an ego vehicle.
 """
-
+import argparse
 import os
+import sys
+
+from commonroad.common.file_reader import CommonRoadFileReader
 
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.maps.util import get_scenario_name_from_crfile
+from sumocr.sumo_config import DefaultConfig
 from sumocr.visualization.video import create_video
 
-from scenarios.Madrid.scenario_config import Conf  # adapt to corresponding configuration file
 
-conf = Conf()
-conf.scenario_name = 'Madrid'
-scenario_folder = os.path.join(os.path.dirname(__file__), '../scenarios')
+__author__ = "Peter Kocsis"
+__copyright__ = "TUM Cyber-Physical System Group"
+__credits__ = []
+__version__ = "0.1"
+__maintainer__ = "Moritz Klischat"
+__email__ = "moritz.klischat@tum.de"
+__status__ = "Integration"
 
-cr_file = os.path.join(scenario_folder, conf.scenario_name,
-                       conf.scenario_name + '.cr.xml')  # path to cr_map_file
 
-# convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
-scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_file, conf)
+def simulate_map_argsparser() -> argparse.ArgumentParser:
+    """Returns a parser for the script's arguments"""
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-i", "--input_scenario", type=str,
+        default="./scenarios/DEU_A9-1_1_T-1/DEU_A9-1_1_T-1.cr.xml",
+        help="Path to the CommonRoad scenario"
+    )
+    parser.add_argument(
+        "-o", "--output", type=str, default=None, help="Output folder path",
+    )
+    parser.add_argument(
+        "-v", "--video", action="store_true", default=False, help="Create video",
+    )
+    return parser
 
-# start sumo simulation with ego vehicles
-sumo_sim = SumoSimulation()
-sumo_sim.initialize(conf, scenario_wrapper=scenario_wrapper)
 
-output_folder = scenario_folder  #"/path/to/output_folder"
+def simulate_map(cr_scenario_file: str, output_folder_path: str = None, creating_video: bool = False):
 
-for t in range(conf.simulation_steps):
-    ego_vehicles = sumo_sim.ego_vehicles
-    commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(
-        sumo_sim.current_time_step)
+    assert not creating_video or output_folder_path is not None, \
+        "The output folder path was not defined for video creation"
 
-    # # plan trajectories for all ego vehicles
-    # for id, ego_vehicle in ego_vehicles.items():
-    #     current_state = ego_vehicle.current_state
-    #     ego_trajectory = # plug in a trajectory planner here
-    #     ego_vehicle.set_planned_trajectory(ego_trajectory)
+    if output_folder_path is None:
+        output_folder_path = os.path.dirname(cr_scenario_file)
 
-    sumo_sim.simulate_step()
+    conf = DefaultConfig()
+    conf.scenario_name = get_scenario_name_from_crfile(cr_scenario_file)
+    conf.n_ego_vehicles = 0
+    conf.ego_ids = []
+    conf.scenarios_path = output_folder_path
 
-sumo_sim.stop()
+    # convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
+    scenario_wrapper = ScenarioWrapper.init_from_cr_file(cr_scenario_file, conf)
 
-print('create video')
-create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
+    # start sumo simulation with ego vehicles
+    sumo_sim = SumoSimulation()
+    sumo_sim.initialize(conf, scenario_wrapper=scenario_wrapper)
 
-print('Finished!')
+    for t in range(conf.simulation_steps):
+        sumo_sim.simulate_step()
+
+    sumo_sim.stop()
+
+    if creating_video:
+        print(f"Creating video {cr_scenario_file}")
+        create_video(sumo_sim, conf.video_start, conf.video_end, output_folder_path)
+        print(f"Video {cr_scenario_file} created")
+
+
+if __name__ == '__main__':
+    arguments = simulate_map_argsparser().parse_args(sys.argv[1:])
+    simulate_map(cr_scenario_file=arguments.input_scenario,
+                 output_folder_path=arguments.output,
+                 creating_video=arguments.video)

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.interface.ego_vehicle import EgoVehicle
-from sumo_config.default import SumoCommonRoadConfig as conf
+from sumocr.sumo_config.default import DefaultConfig as conf
 from commonroad.scenario.trajectory import State
 from commonroad.scenario.scenario import Scenario, LaneletNetwork
 
@@ -59,7 +59,7 @@ class TestSumoSimulation(unittest.TestCase):
             self.assertEqual(expected_obstacle.obstacle_type, generated_obstacle.obstacle_type)
             self.assertEqual(expected_obstacle.obstacle_shape, generated_obstacle.obstacle_shape)
 
-            # only test one obstalce
+            # only tests one obstalce
             break
 
 
@@ -97,7 +97,7 @@ class TestSumoSimulation(unittest.TestCase):
             self.assertEqual(expected_obstacle.prediction.trajectory.state_list,
                              generated_obstacle.prediction.trajectory.state_list)
 
-            # test only one obstacle
+            # tests only one obstacle
             break
 
 
@@ -118,7 +118,7 @@ class TestSumoSimulation(unittest.TestCase):
                                  length=conf.ego_veh_length)
         self.sumo_sim._add_ego_vehicle(ego_current)
         expected_pos = np.array([np.cos(0.2)* conf.dt * 5, np.sin(0.2)* conf.dt * 5])
-        ego_trajectory =  # plug in a trajectory planner here
+        ego_trajectory = None # plug in a trajectory planner here
         ego_current.set_planned_trajectory(ego_trajectory)
 
         # simulated ego position
