@@ -103,7 +103,7 @@ The docker image uses the [develop branch](https://gitlab.lrz.de/cps/commonroad-
 ## Create new SSL certificate
 The Docker image uses secure gRPC communication, which requires SSL certificate. If you are up to release a new version of the docker image, you should create a new SSL certificate. To do it, run the following command 
 ```bash
-openssl req -newkey rsa:2048 -nodes -days 3650 -keyout ./sumo2cr/rpc/server.key -x509 -out ./sumo2cr/rpc/server.crt
+openssl req -newkey rsa:2048 -nodes -days 3650 -keyout ./sumo_manager_server/server.key -x509 -out ./sumo_manager_server/server.crt
 ```
 **Important notes:** 
 * During the generation set the **CommonName** of the certificate to **localhost**

@@ -50,6 +50,8 @@ class DefaultConfig(metaclass=ABCMeta):
 
     # ego vehicle
     ego_start_time: int = 0
+    ego_veh_width = 1.6
+    ego_veh_length = 4.3
 
     ## 
     ## Plotting

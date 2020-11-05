@@ -8,15 +8,15 @@ import grpc
 from grpc import RpcMethodHandler
 from typing import Iterator
 import os
-import errno
 from grpc import ServerCredentials
 from functools import wraps
 from functools import partial
 import inspect
 
+from sumocr.rpc.messaging import save_chunks_to_file, zip_directory, zip_file, \
+    get_data_chunks
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.sumo_scenario import ScenarioWrapper
-from sumocr.rpc.messaging import *
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -38,7 +38,11 @@ class SumoSimulationSession(SumoSimulation):
         """
         cr_file = os.path.join(self.conf.scenarios_path, scenario_name,
                                scenario_name + '.cr.xml')  # path to cr_map_file
-        self.scenarios = ScenarioWrapper.init_from_cr_file(cr_file, self.conf)
+        self.conf.scenario_name = scenario_name
+        self.conf.n_ego_vehicles = 0
+        self.conf.ego_ids = []
+        self.conf.scenarios_path = os.path.join(os.path.dirname(__file__), '../scenarios/')
+        return ScenarioWrapper.init_from_cr_file(cr_file, self.conf)
 
     def upload_scenario(self, content_iterator: Iterator[str]):
         """
@@ -69,7 +73,7 @@ class SumoRPCServer:
     """
     Class for interfacing between the SumoSimulator class and CommonRoad over RPC.
     """
-    __rpc_module = 'crsumo_interface.sumo_interface'
+    __rpc_module = 'sumo_manager_server.sumo_interface'
 
     logger = logging.getLogger(__rpc_module)
 
@@ -201,13 +205,23 @@ class SumoRPCServer:
 
             return get_attribute_wrap
 
+        def set_attribute(attribute_name):
+            def set_attribute_wrap(obj, value):
+                return setattr(obj, attribute_name, value)
+
+            return set_attribute_wrap
+
         sumo_interface_properties = inspect.getmembers(SumoSimulation, lambda a: not (inspect.isroutine(a)))
         sumo_interface_public_properties = [tup for tup in sumo_interface_properties if not tup[0].startswith('_')]
         for sumo_interface_public_variable in sumo_interface_public_properties:
             rpc_method_handlers.update(
-                {sumo_interface_public_variable[0]:
+                {f"{sumo_interface_public_variable[0]}_get":
                     self._request_handler.create_request_handler(
                         get_attribute(sumo_interface_public_variable[0]), log_call=False,
+                        obj_to_bind=self._request_handler.session),
+                f"{sumo_interface_public_variable[0]}_set":
+                    self._request_handler.create_request_handler(
+                        set_attribute(sumo_interface_public_variable[0]), log_call=False,
                         obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(
@@ -227,12 +241,22 @@ class SumoRPCServer:
 
             return get_attribute_wrap
 
+        def set_attribute(attribute_name):
+            def set_attribute_wrap(obj, value):
+                return setattr(obj, attribute_name, value)
+
+            return set_attribute_wrap
+
         sumo_interface_public_variables = [attr for attr in vars(SumoSimulation()) if not attr.startswith("_")]
         for sumo_interface_public_variable in sumo_interface_public_variables:
             rpc_method_handlers.update(
-                {sumo_interface_public_variable:
+                {f"{sumo_interface_public_variable}_get":
                     self._request_handler.create_request_handler(
                         get_attribute(sumo_interface_public_variable), log_call=False,
+                        obj_to_bind=self._request_handler.session),
+                f"{sumo_interface_public_variable}_set":
+                    self._request_handler.create_request_handler(
+                        set_attribute(sumo_interface_public_variable), log_call=False,
                         obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(

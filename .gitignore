@@ -225,3 +225,5 @@ tools/Python/commonroad/doc/build/*
 
 # PyCharm
 *.idea/
+
+tests/outputs/
