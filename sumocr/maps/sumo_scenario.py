@@ -306,6 +306,18 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
         return sumo_cfg_file
 
+    def rebase_paths(self, scenario_root_folder: str):
+        """
+        Rebases all the member paths to the given root folder
+        """
+        self.net_file = os.path.join(scenario_root_folder,
+                                                 os.path.split(self.net_file)[1])
+        self.sumo_cfg_file = os.path.join(scenario_root_folder,
+                                                      os.path.split(self.sumo_cfg_file)[
+                                                          1])
+        self.cr_map_file = os.path.join(scenario_root_folder,
+                                                    os.path.split(self.cr_map_file)[1])
+
     def _get_net_file(self, sumo_cfg_file: str) -> str:
         """
         Gets the net file configured in the cfg file.

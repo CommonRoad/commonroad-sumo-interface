@@ -38,6 +38,7 @@ class SumoSimulation:
     """
     Class for interfacing between the SUMO simulation and CommonRoad.
     """
+
     def __init__(self):
         """Init empty object"""
         self.dt = None
@@ -62,7 +63,7 @@ class SumoSimulation:
         self.conf = DefaultConfig()
         self._silent = False
         # enables dummy synchronization of ego vehicles without planner for testing
-        self._dummy_ego_simulation = False
+        self.dummy_ego_simulation = False
         # ego sync parameters
         self._lc_duration_max = 10
         self._lc_counter = 0  # Count how many steps are counter for the lane change
@@ -136,7 +137,8 @@ class SumoSimulation:
                     'file and planning problem. Is that intended?')
             self.init_ego_vehicles_from_planning_problem(
                 self.planning_problem_set)
-
+        else:
+            self.dummy_ego_simulation = True
 
     def _init_logging(self):
         # Create a custom logger
@@ -208,9 +210,11 @@ class SumoSimulation:
         """
         Initializes the ego vehicles according to planning problem set.
 
-        :param planning_problem_set: The planning problem set which defines the ego vehicles. 
+        :param planning_problem_set: The planning problem set which defines the ego vehicles.
         """
         assert self.initialized, 'Initialize the SumoSimulation first!'
+
+        self.dummy_ego_simulation = False
 
         # retrieve arbitrary route id for initialization (will not be used by interface)
         generic_route_id = self.routedomain.getIDList()[0]
@@ -300,7 +304,7 @@ class SumoSimulation:
                           with_succ_pred=False,
                           with_adj=False,
                           with_speed=False):
-        """ 
+        """
         Plots commonroad road network without vehicles or obstacles.
 
         :param with_lane_id: if set to true, the lane id will also be printed.
@@ -317,14 +321,14 @@ class SumoSimulation:
                                          time_step: int,
                                          add_ego=False,
                                          start_0=True) -> Scenario:
-        """ 
+        """
         Creates and returns a commonroad scenario at the given time_step. Initial time_step=0 for all obstacles.
-        
+
         :param time_step: the scenario will be created according this time step.
         :param add_ego: whether to add ego vehicles to the scenario.
         :param start_0: if set to true, initial time step of vehicles is 0, otherwise, the current time step
 
-        
+
         """
         self.cr_scenario = Scenario(self.dt, self.conf.scenario_name)
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
@@ -346,15 +350,15 @@ class SumoSimulation:
         return self.cr_scenario
 
     def simulate_step(self) -> None:
-        """ 
+        """
         Executes next simulation step (consisting of delta_steps sub-steps with dt_sumo=dt/delta_steps) in SUMO
-        
+
         """
 
         # simulate sumo scenario for delta_steps time steps
         for i in range(self.delta_steps):
             # send ego vehicles to SUMO
-            if not self._dummy_ego_simulation and len(self.ego_vehicles) > 0:
+            if not self.dummy_ego_simulation and len(self.ego_vehicles) > 0:
                 self._send_ego_vehicles(self.ego_vehicles, i)
 
             # execute SUMO simulation step
@@ -369,9 +373,9 @@ class SumoSimulation:
     def __presimulation_silent(self, presimulation_steps: int):
         """
         Simulate SUMO without synchronization of interface. Used before starting interface simulation.
-        
+
         :param presimulation_steps: the steps of simulation which are executed before checking the existence of ego vehicles and configured simulation step.
-        
+
         """
         assert self.current_time_step == 0
         assert presimulation_steps >= 0, \
@@ -407,7 +411,7 @@ class SumoSimulation:
     def _fetch_sumo_vehicles(self):
         """
         Gets and stores all vehicle states from SUMO. Initializes ego vehicles when they enter simulation.
-        
+
         """
         step = self.current_time_step
         vehicle_ids = self.vehicledomain.getIDList()
@@ -420,7 +424,7 @@ class SumoSimulation:
                     if veh_id.startswith(EGO_ID_START) and not self._silent:
                         # new ego vehicle
                         cr_id = self._create_cr_id(EGO_ID_START, veh_id)
-                        if self._dummy_ego_simulation:
+                        if self.dummy_ego_simulation:
                             state.time_step = step - 1
                         else:
                             state.time_step = step
@@ -440,14 +444,16 @@ class SumoSimulation:
                             vehicle_class]
                         vehicle_width_max = self.conf.veh_params['width'][
                             vehicle_class]
-                        rand_l = vehicle_length_max - self.conf.vehicle_length_interval + np.random.randn(
-                            1)[0] * 0.5
+                        rand_l = vehicle_length_max - self.conf.vehicle_length_interval + \
+                                 np.random.randn(
+                                     1)[0] * 0.5
                         rand_l = min(vehicle_length_max, rand_l)
                         rand_l = max(
                             vehicle_length_max -
                             2 * self.conf.vehicle_length_interval, rand_l)
-                        rand_w = vehicle_width_max - self.conf.vehicle_width_interval + np.random.randn(
-                            1)[0] * 0.1
+                        rand_w = vehicle_width_max - self.conf.vehicle_width_interval + \
+                                 np.random.randn(
+                                     1)[0] * 0.1
                         rand_w = min(vehicle_width_max, rand_w)
                         rand_w = max(
                             vehicle_width_max -
@@ -467,8 +473,8 @@ class SumoSimulation:
                 elif not self._silent and not veh_id in self.ids_sumo2cr[
                     'egoVehicle']:
                     raise NotImplemented
-                """For testing with _dummy_ego_simulation"""
-                if not self._silent and self._dummy_ego_simulation and veh_id in self.ids_sumo2cr[
+                """For testing with dummy_ego_simulation"""
+                if not self._silent and self.dummy_ego_simulation and veh_id in self.ids_sumo2cr[
                     'egoVehicle']:
                     ego_veh = self.ego_vehicles[self.ids_sumo2cr['egoVehicle']
                     [veh_id]]
@@ -490,7 +496,7 @@ class SumoSimulation:
 
         :param veh_id: the id of the vehicle, whose state will be returned from SUMO.
 
-        :return: the state of the given vehicle 
+        :return: the state of the given vehicle
         """
         position = np.array(self.vehicledomain.getPosition(veh_id))
         velocity = self.vehicledomain.getSpeed(veh_id)
@@ -541,7 +547,8 @@ class SumoSimulation:
             center_lanelets = None
             shape_lanelets = None
             if self.conf.add_lanelets_to_dyn_obstacles:
-                center_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position([state.position])
+                center_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
+                    [state.position])
                 center_lanelets = set(center_lanelets[0]) if len(center_lanelets) > 0 else None
                 shape_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
                     [state.position + point for point in self.obstacle_shapes[veh_id].vertices])
@@ -602,10 +609,12 @@ class SumoSimulation:
                 center_lanelets = None
                 shape_lanelets = None
                 if self.conf.add_lanelets_to_dyn_obstacles:
-                    center_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position([initial_state.position])
+                    center_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
+                        [initial_state.position])
                     center_lanelets = set(center_lanelets[0]) if len(center_lanelets) > 0 else None
                     shape_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
-                        [initial_state.position + point for point in self.obstacle_shapes[veh_id].vertices])
+                        [initial_state.position + point for point in
+                         self.obstacle_shapes[veh_id].vertices])
                     shape_lanelets = set(l_id for sublist in shape_lanelets for l_id in sublist)
                 dynamic_obstacle = DynamicObstacle(
                     obstacle_id=veh_id,
@@ -792,7 +801,7 @@ class SumoSimulation:
         the new lane. So we check the future lanelet change to avoid these issues.
 
         :param ego_id: id of the ego vehicle
-        :param lc_future_status: status of the future lanelet changes 
+        :param lc_future_status: status of the future lanelet changes
 
         :return: lc_status: the status whether the ego vehicle starts a lane change or no
         """
@@ -855,7 +864,7 @@ class SumoSimulation:
         :param lc_status: status of the lanelet change in the next time_window
         :param ego_id: id of the ego vehicle (string)
         :param current_state: the current state read from the commonroad motion planner
-        
+
         :return: retval: the sync mechanism that should be followed while communicating from the interface to sumo
         """
         if self.conf.lane_change_sync == True:
@@ -893,7 +902,7 @@ class SumoSimulation:
                            lc_duration: int, ego_id: int):
         """
         Forwards the information to sumo (either initiate moveToXY or changeLane) according to the sync mechanism.
-        
+
         :param planned_state: the planned state from commonroad motion planner
         :param sync_mechanism: the sync mechanism that should be followed while communicating from the interface to sumo
         :param lc_duration: lane change duration, expressed in number of time steps
