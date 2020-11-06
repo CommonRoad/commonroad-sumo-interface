@@ -43,7 +43,7 @@ def simulate_map_argsparser() -> argparse.ArgumentParser:
     return parser
 
 
-def simulate_map(cr_scenario_file: str, output_folder_path: str = None, creating_video: bool = False):
+def simulate_cr_map(cr_scenario_file: str, output_folder_path: str = None, creating_video: bool = False):
 
     assert not creating_video or output_folder_path is not None, \
         "The output folder path was not defined for video creation"
@@ -77,6 +77,6 @@ def simulate_map(cr_scenario_file: str, output_folder_path: str = None, creating
 
 if __name__ == '__main__':
     arguments = simulate_map_argsparser().parse_args(sys.argv[1:])
-    simulate_map(cr_scenario_file=arguments.input_scenario,
-                 output_folder_path=arguments.output,
-                 creating_video=arguments.video)
+    simulate_cr_map(cr_scenario_file=arguments.input_scenario,
+                    output_folder_path=arguments.output,
+                    creating_video=arguments.video)

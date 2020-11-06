@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on Tue Nov  3 15:57:51 2020 by Eclipse SUMO netconvert Version v1_2_0+5214-53edc58fcd
+<!-- generated on Thu Nov  5 17:19:14 2020 by Eclipse SUMO netconvert Version v1_2_0+5214-53edc58fcd
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
 
     <input>
-        <node-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumocr/sumo_config/../../scenarios/DEU_A9-2_1_T-1/nodes.net.xml"/>
-        <edge-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumocr/sumo_config/../../scenarios/DEU_A9-2_1_T-1/edges.net.xml"/>
-        <connection-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumocr/sumo_config/../../scenarios/DEU_A9-2_1_T-1/_connections.net.xml"/>
-        <tllogic-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumocr/sumo_config/../../scenarios/DEU_A9-2_1_T-1/_tll.net.xml"/>
+        <node-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/DEU_A9-2_1_T-1/nodes.net.xml"/>
+        <edge-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/DEU_A9-2_1_T-1/edges.net.xml"/>
+        <connection-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/DEU_A9-2_1_T-1/_connections.net.xml"/>
+        <tllogic-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/DEU_A9-2_1_T-1/_tll.net.xml"/>
     </input>
 
     <output>
-        <output-file value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumocr/sumo_config/../../scenarios/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.net.xml"/>
+        <output-file value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.net.xml"/>
     </output>
 
     <processing>

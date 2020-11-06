@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Thu Nov  5 16:38:19 2020 by Eclipse SUMO duarouter Version v1_2_0+5214-53edc58fcd
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/a9/a9.net.xml"/>
+        <route-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/a9/a9.pedestrian.trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/a9/a9.pedestrians.rou.xml"/>
+        <alternatives-output value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/sumo_manager_server/../scenarios/a9/a9.pedestrians.rou.alt.xml"/>
+    </output>
+
+    <time>
+        <begin value="0.0"/>
+        <end value="30.0"/>
+    </time>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vehicle id="0_0" depart="triggered" departPos="0.00">
+        <route edges="103"/>
+    </vehicle>
+    <person id="0" depart="0.00" departPos="base">
+        <ride from="103" to="103" lines="0_0"/>
+    </person>
+    <vehicle id="1_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="1" depart="1.00" departPos="base">
+        <ride from="103" to="103" lines="1_0"/>
+    </person>
+    <vehicle id="2_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="2" depart="2.00" departPos="base">
+        <ride from="103" to="103" lines="2_0"/>
+    </person>
+    <vehicle id="3_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="3" depart="3.00" departPos="base">
+        <ride from="103" to="103" lines="3_0"/>
+    </person>
+    <vehicle id="4_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="4" depart="4.00" departPos="base">
+        <ride from="103" to="103" lines="4_0"/>
+    </person>
+    <vehicle id="5_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="5" depart="5.00" departPos="base">
+        <ride from="103" to="103" lines="5_0"/>
+    </person>
+    <vehicle id="6_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="6" depart="6.00" departPos="base">
+        <ride from="103" to="103" lines="6_0"/>
+    </person>
+    <vehicle id="7_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="7" depart="7.00" departPos="base">
+        <ride from="103" to="103" lines="7_0"/>
+    </person>
+    <vehicle id="8_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="8" depart="8.00" departPos="base">
+        <ride from="103" to="103" lines="8_0"/>
+    </person>
+    <vehicle id="9_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="9" depart="9.00" departPos="base">
+        <ride from="103" to="103" lines="9_0"/>
+    </person>
+    <vehicle id="10_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="10" depart="10.00" departPos="base">
+        <ride from="103" to="103" lines="10_0"/>
+    </person>
+    <vehicle id="11_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="11" depart="11.00" departPos="base">
+        <ride from="103" to="103" lines="11_0"/>
+    </person>
+    <vehicle id="12_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="12" depart="12.00" departPos="base">
+        <ride from="103" to="103" lines="12_0"/>
+    </person>
+    <vehicle id="13_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="13" depart="13.00" departPos="base">
+        <ride from="103" to="103" lines="13_0"/>
+    </person>
+    <vehicle id="14_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="14" depart="14.00" departPos="base">
+        <ride from="103" to="103" lines="14_0"/>
+    </person>
+    <vehicle id="15_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="15" depart="15.00" departPos="base">
+        <ride from="103" to="103" lines="15_0"/>
+    </person>
+    <vehicle id="16_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="16" depart="16.00" departPos="base">
+        <ride from="103" to="103" lines="16_0"/>
+    </person>
+    <vehicle id="17_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="17" depart="17.00" departPos="base">
+        <ride from="103" to="103" lines="17_0"/>
+    </person>
+    <vehicle id="18_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="18" depart="18.00" departPos="base">
+        <ride from="103" to="103" lines="18_0"/>
+    </person>
+    <vehicle id="19_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="19" depart="19.00" departPos="base">
+        <ride from="103" to="103" lines="19_0"/>
+    </person>
+    <vehicle id="20_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="20" depart="20.00" departPos="base">
+        <ride from="103" to="103" lines="20_0"/>
+    </person>
+    <vehicle id="21_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="21" depart="21.00" departPos="base">
+        <ride from="103" to="103" lines="21_0"/>
+    </person>
+    <vehicle id="22_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="22" depart="22.00" departPos="base">
+        <ride from="103" to="103" lines="22_0"/>
+    </person>
+    <vehicle id="23_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="23" depart="23.00" departPos="base">
+        <ride from="103" to="103" lines="23_0"/>
+    </person>
+    <vehicle id="24_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="24" depart="24.00" departPos="base">
+        <ride from="103" to="103" lines="24_0"/>
+    </person>
+    <vehicle id="25_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="25" depart="25.00" departPos="base">
+        <ride from="103" to="103" lines="25_0"/>
+    </person>
+    <vehicle id="26_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="26" depart="26.00" departPos="base">
+        <ride from="103" to="103" lines="26_0"/>
+    </person>
+    <vehicle id="27_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="27" depart="27.00" departPos="base">
+        <ride from="103" to="103" lines="27_0"/>
+    </person>
+    <vehicle id="28_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="28" depart="28.00" departPos="base">
+        <ride from="103" to="103" lines="28_0"/>
+    </person>
+    <vehicle id="29_0" depart="triggered">
+        <route edges="103"/>
+    </vehicle>
+    <person id="29" depart="29.00" departPos="base">
+        <ride from="103" to="103" lines="29_0"/>
+    </person>
+</routes>

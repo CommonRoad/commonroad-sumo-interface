@@ -70,6 +70,7 @@ class SumoSimulation:
         self.lateral_position_buffer = dict(
         )  # stores lateral position [ego_vehicle_id,float]
         self.logger: logging.Logger = None
+        self.initialized = False
 
     def initialize(self, conf: DefaultConfig,
                    scenario_wrapper: AbstractScenarioWrapper) -> None:
@@ -125,6 +126,8 @@ class SumoSimulation:
         # simulate until ego_time_start
         self.__presimulation_silent(self.conf.presimulation_steps)
 
+        self.initialized = True
+
         # initializes vehicle positions (and ego vehicles, if defined in .rou file)
         if self.planning_problem_set is not None:
             if len(self.ego_vehicles) > 0:
@@ -133,6 +136,7 @@ class SumoSimulation:
                     'file and planning problem. Is that intended?')
             self.init_ego_vehicles_from_planning_problem(
                 self.planning_problem_set)
+
 
     def _init_logging(self):
         # Create a custom logger
@@ -206,6 +210,7 @@ class SumoSimulation:
 
         :param planning_problem_set: The planning problem set which defines the ego vehicles. 
         """
+        assert self.initialized, 'Initialize the SumoSimulation first!'
 
         # retrieve arbitrary route id for initialization (will not be used by interface)
         generic_route_id = self.routedomain.getIDList()[0]
@@ -217,9 +222,24 @@ class SumoSimulation:
         if planning_problem_set is not None:
             for planning_problem in planning_problem_set.planning_problem_dict.values(
             ):
-                cr_id = 0 #self.cr_scenario.generate_object_id()
-                sumo_id = str(self._create_sumo_id())
-                self.vehicledomain.add(sumo_id, generic_route_id)
+                sumo_id = EGO_ID_START + self._create_sumo_id()
+                cr_id = self._create_cr_id(type='egoVehicle', sumo_id=sumo_id)
+                self.vehicledomain.add(sumo_id, generic_route_id, typeID="DEFAULT_VEHTYPE",
+                                       depart=None,
+                                       departLane='first', departPos="base",
+                                       departSpeed=planning_problem.initial_state.velocity,
+                                       arrivalLane="current", arrivalPos="max",
+                                       arrivalSpeed="current",
+                                       fromTaz="", toTaz="", line="", personCapacity=0,
+                                       personNumber=0)
+                sumo_angle = 90.0 - math.degrees(planning_problem.initial_state.orientation)
+
+                self.vehicledomain.moveToXY(vehID=sumo_id, edgeID='dummy', lane=-1,
+                                            x=planning_problem.initial_state.position[0],
+                                            y=planning_problem.initial_state.position[1],
+                                            angle=sumo_angle, keepRoute=2)
+                self.__presimulation_silent(1)
+
                 self.ids_sumo2cr[
                     sumocr.sumo_config.EGO_ID_START][sumo_id] = cr_id
                 self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
@@ -257,14 +277,9 @@ class SumoSimulation:
         """
         Sets the ego vehicles of the current simulation.
 
-        :param ego_behicles: ego vehicles used to set up the current simulation.
+        :param ego_vehicles: ego vehicles used to set up the current simulation.
         """
-        if hasattr(self, '_ego_vehicles'):
-            self.logger.error(
-                'Cannot add ego_vehicles manually, use init_ego_vehicles_from_planning_problem()',
-                exc_info=True)
-        else:
-            self._ego_vehicles = ego_vehicles
+        self._ego_vehicles = ego_vehicles
 
     @property
     def current_time_step(self) -> int:
@@ -311,7 +326,7 @@ class SumoSimulation:
 
         
         """
-        self.cr_scenario = Scenario(self.dt, '1')
+        self.cr_scenario = Scenario(self.dt, self.conf.scenario_name)
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
         self.cr_scenario.add_objects(
             self._get_cr_obstacles(time_step, add_ego=add_ego,
@@ -324,7 +339,7 @@ class SumoSimulation:
         :param lanelet_network:
         :return: list of cr scenarios, list of cr scenarios with ego, list of planning problem sets)
         """
-        self.cr_scenario = Scenario(self.dt, '1')
+        self.cr_scenario = Scenario(self.dt, self.conf.scenario_name)
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
 
         self.cr_scenario.add_objects(self._get_all_cr_obstacles())
@@ -671,7 +686,7 @@ class SumoSimulation:
         """
         return self.ids_cr2sumo[EGO_ID_START]
 
-    def _create_sumo_id(self) -> int:
+    def _create_sumo_id(self) -> str:
         """
         Generates a new unused id for SUMO
         :return:
@@ -681,7 +696,7 @@ class SumoSimulation:
         i = 0
         while i < 1000:
             if str(id) not in id_list:
-                return id
+                return str(id)
             else:
                 id += 1
                 i += 1
