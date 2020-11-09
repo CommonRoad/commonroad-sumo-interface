@@ -18,6 +18,7 @@ TYPE_MAPPING = {
     'truck': ObstacleType.TRUCK,
     'bus': ObstacleType.BUS,
     'bicycle': ObstacleType.BICYCLE,
+    'motorcycle': ObstacleType.MOTORCYCLE,
     'pedestrian': ObstacleType.PEDESTRIAN
 }
 
