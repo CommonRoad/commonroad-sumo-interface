@@ -13,5 +13,5 @@ class AbstractScenarioWrapper(metaclass=ABCMeta):
     # these two attributes are abstract and need to be defined by the inheriting subclass
     sumo_cfg_file = ""
 
-    lanelet_network = None
+    lanelet_network: LaneletNetwork = None
 

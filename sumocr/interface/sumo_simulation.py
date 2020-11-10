@@ -58,7 +58,7 @@ class SumoSimulation:
         self.obstacle_types: Dict[int, str] = {}
         self.cached_position = {
         }  # caches position for orientation computation
-        self.scenarios = None
+        self.scenarios: AbstractScenarioWrapper = None
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = DefaultConfig()
         self._silent = False
@@ -632,16 +632,23 @@ class SumoSimulation:
         return obstacles
 
     @lru_cache()
-    def _get_ids_of_all_lanelets(self) -> Set[int]:
+    def _get_ids_of_map(self) -> Set[int]:
         """
         Get a list of ids of all the lanelets from the cr map which is converted from a osm map.
         :return: list of lanelets' ids
         """
-        lanelets_ids = set()
+        ids = set()
         for lanelet in self.scenarios.lanelet_network.lanelets:
-            lanelets_ids.add(lanelet.lanelet_id)
-
-        return lanelets_ids
+            ids.add(lanelet.lanelet_id)
+        for ts in self.scenarios.lanelet_network.traffic_signs:
+            ids.add(ts.traffic_sign_id)
+        for ts in self.scenarios.lanelet_network.traffic_lights:
+            ids.add(ts.traffic_light_id)
+        for ts in self.scenarios.lanelet_network.intersections:
+            ids.add(ts.intersection_id)
+            for inc in ts.incomings:
+                ids.add(inc.incoming_id)
+        return ids
 
     def get_ego_obstacles(self,
                           time_step: Union[int, None] = None
@@ -720,7 +727,7 @@ class SumoSimulation:
         :return: cr_id as int
         """
         cr_id = generate_cr_id(type, sumo_id, self.ids_sumo2cr,
-                               self._get_ids_of_all_lanelets())
+                               self._get_ids_of_map())
         self.ids_sumo2cr[type][sumo_id] = cr_id
         self.ids_sumo2cr['all_ids'][sumo_id] = cr_id
         self.ids_cr2sumo[type][cr_id] = sumo_id
