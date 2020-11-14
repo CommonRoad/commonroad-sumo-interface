@@ -42,7 +42,6 @@ class SumoSimulationSession(SumoSimulation):
         self.conf.scenario_name = scenario_name
         self.conf.n_ego_vehicles = 0
         self.conf.ego_ids = []
-        self.conf.scenarios_path = os.path.join(os.path.dirname(__file__), '../scenarios/')
         return ScenarioWrapper.init_from_cr_file(cr_file, self.conf)
 
     def upload_scenario(self, content_iterator: Iterator[str]):
@@ -53,6 +52,8 @@ class SumoSimulationSession(SumoSimulation):
         """
         relative_file_path = next(content_iterator)
         absolute_file_path = os.path.join(self.conf.scenarios_path, relative_file_path)
+
+        SumoRPCServer.logger.debug(f"Uploading from {relative_file_path} to {absolute_file_path}")
 
         save_chunks_to_file(content_iterator, absolute_file_path)
 
@@ -290,6 +291,8 @@ class SumoRPCServer:
 
         def __init__(self):
             self.session = SumoSimulationSession()
+            self.session.conf.scenarios_path = os.path.normpath(
+                os.path.join(os.path.dirname(__file__), '../scenarios/'))
 
         def _grpc_unary_unary_call(self, func, obj_to_bind=None):
             """
@@ -438,7 +441,7 @@ class SumoRPCServer:
                 response_serializer=self._pack)
 
 
-def get_args():
+def sumo_server_args_parser():
     """Parse program arguments"""
     parser = argparse.ArgumentParser(
         description='RPC Server providing SUMO simulation functionalities for CommonRoad scenarios')
@@ -446,8 +449,7 @@ def get_args():
                         choices=['debug', 'info', 'warning', 'error', 'critical'],
                         default="info")
 
-    args = parser.parse_args()
-    return args
+    return parser
 
 
 if __name__ == '__main__':
@@ -468,7 +470,7 @@ if __name__ == '__main__':
         return level
 
 
-    args = get_args()
-    log_level = string_to_log_level(args.log_level)
+    arguments = sumo_server_args_parser().parse_args()
+    log_level = string_to_log_level(arguments.log_level)
     sumo_interface = SumoRPCServer(log_level)
     sumo_interface.serve()

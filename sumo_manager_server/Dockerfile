@@ -50,6 +50,7 @@ RUN ssh-keyscan gitlab.lrz.de >> /root/.ssh/known_hosts
 # ---------------------------------------------
 
 # ------------ SUMO dependencies --------------
+
 RUN apt-get -qq install \
     git \
     python${PYTHON_VERSION} \
@@ -77,7 +78,6 @@ RUN cmake ../..
 RUN make -j $(nproc)
 WORKDIR /
 
-
 # ------- CommonRoad-IO --------
 
 RUN git clone git@gitlab.lrz.de:cps/commonroad-io.git
@@ -103,7 +103,7 @@ WORKDIR /
 
 RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
 WORKDIR commonroad-map-tool
-RUN git checkout ab5cab2cc8782de54ee17ebdaef5e8d9a5f35634
+RUN git checkout 7fed77ca41c4a420480598ff35791829d865e198
 WORKDIR /
 
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -147,8 +147,10 @@ RUN apt-get -qq install \
     python${PYTHON_VERSION}-dev \
     python${PYTHON_VERSION}-tk
 
-RUN python${PYTHON_VERSION} -m pip install pip
-RUN python${PYTHON_VERSION} -m pip install --upgrade pip
+RUN update-alternatives --install /usr/bin/python python /usr/bin/python${PYTHON_VERSION} 100
+
+RUN python -m pip install pip
+RUN python -m pip install --upgrade pip
 
 # ------------ SUMO dependencies --------------
 
@@ -173,7 +175,7 @@ ENV PATH=$PATH:/sumo/bin
 
 COPY --from=intermediate /commonroad-io  /temp/commonroad-io
 WORKDIR /temp/commonroad-io
-RUN python${PYTHON_VERSION} -m pip install .
+RUN python -m pip install .
 WORKDIR /
 
 # ------- CommonRoad Drivability Checker --------
@@ -184,7 +186,7 @@ RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer 
 # WORKAROUND The place of the pycrcc library has been changed with the new crcc version, but thic change is not followed by pycrccosy
 RUN cp ./commonroad_dc/pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so ./pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so
 RUN cp ./commonroad_dc/libcrcc.a ./libcrcc.a
-RUN python${PYTHON_VERSION} -m pip install .
+RUN python -m pip install .
 WORKDIR /
 
 # -- CommonRoad Curvilinear Coordinate System --
@@ -196,7 +198,7 @@ RUN apt-get -qq install \
     libgmp-dev \
     libglu1-mesa-dev
 
-RUN python${PYTHON_VERSION} -m pip install pyclipper
+RUN python -m pip install pyclipper
 RUN mkdir -p build
 WORKDIR build
 RUN cmake \
@@ -209,35 +211,35 @@ RUN cmake \
     ..
 RUN make -j 7
 WORKDIR ..
-RUN python${PYTHON_VERSION} -m pip install .
+RUN python -m pip install .
 WORKDIR /
 
 # ----------- Commonroad-map-tool -------------
 
 COPY --from=intermediate /commonroad-map-tool     /temp/commonroad-map-tool
 WORKDIR /temp/commonroad-map-tool
-RUN python${PYTHON_VERSION} -m pip install .
+RUN python -m pip install .
 WORKDIR /
 
 # ---------- CommonRoad Interface ------------
 
 ADD .       /temp/sumo-interface
 WORKDIR /temp/sumo-interface
-RUN python${PYTHON_VERSION} -m pip install .
+RUN python -m pip install .
 WORKDIR /
 
 ADD sumo_manager_server       /sumo_manager_server
 WORKDIR /sumo_manager_server
-RUN python${PYTHON_VERSION} -m pip install --requirement requirements.txt
+RUN python -m pip install --requirement requirements.txt
 WORKDIR /
 
 # ---------------------------------------------
 # ------------ Startup settings  --------------
 # ---------------------------------------------
 EXPOSE 50051
-ENV rpc_server_log_level=info
+ARG rpc_server_log_level=info
 ENV PYTHONPATH=/sumo/tools
-ENTRYPOINT python${PYTHON_VERSION} -u /sumo_manager_server/sumo_server.py --log_level ${rpc_server_log_level}
+ENTRYPOINT python -u /sumo_manager_server/sumo_server.py --log_level ${rpc_server_log_level}
 
 # # Clean the image
 RUN apt-get -qq remove --purge \

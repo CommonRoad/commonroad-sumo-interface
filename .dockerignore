@@ -5,6 +5,7 @@
 !/sumocr/**
 !/sumo_manager_server/**
 !/setup.py
+!/MANIFEST.in
 !/LICENSE.txt
 !/README.md
 
