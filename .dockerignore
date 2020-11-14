@@ -2,11 +2,11 @@
 **
 
 # Allow files and directories
-!/sumo2cr/**
-!/sumo_config/**
-!/sumolib_net/**
-!/pathConfig_docker.py
-!/requirements.txt
+!/sumocr/**
+!/sumo_manager_server/**
+!/setup.py
+!/LICENSE.txt
+!/README.md
 
 # Ignore unnecessary files inside allowed directories
 # This should go after the allowed directories

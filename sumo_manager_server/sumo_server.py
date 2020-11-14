@@ -1,22 +1,23 @@
-from concurrent import futures
-import threading
-import logging
 import argparse
-import signal
+import inspect
+import logging
+import os
 import pickle
+import signal
+import threading
+from concurrent import futures
+from functools import partial
+from functools import wraps
+from typing import Iterator
+
 import grpc
 from grpc import RpcMethodHandler
-from typing import Iterator
-import os
 from grpc import ServerCredentials
-from functools import wraps
-from functools import partial
-import inspect
 
-from sumocr.rpc.messaging import save_chunks_to_file, zip_directory, zip_file, \
-    get_data_chunks
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.sumo_scenario import ScenarioWrapper
+from sumocr.rpc.messaging import save_chunks_to_file, zip_directory, zip_file, \
+    get_data_chunks
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -134,9 +135,11 @@ class SumoRPCServer:
     def create_credentials() -> ServerCredentials:
         """Create gRPC credentials"""
         # read in key and certificate
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server.key'), 'rb') as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server.key'),
+                  'rb') as f:
             private_key = f.read()
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server.crt'), 'rb') as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server.crt'),
+                  'rb') as f:
             certificate_chain = f.read()
 
         return grpc.ssl_server_credentials(((private_key, certificate_chain,),))
@@ -158,13 +161,16 @@ class SumoRPCServer:
         """
         rpc_method_handlers = {
             'ping': self._request_handler.create_request_handler(self.ping, log_call=True),
-            'stop_server': self._request_handler.create_request_handler(self.stop_server, log_call=True),
+            'stop_server': self._request_handler.create_request_handler(self.stop_server,
+                                                                        log_call=True),
             'upload_scenario':
                 self._request_handler.create_client_streaming_handler(
-                    SumoSimulationSession.upload_scenario, log_call=True, obj_to_bind=self._request_handler.session),
+                    SumoSimulationSession.upload_scenario, log_call=True,
+                    obj_to_bind=self._request_handler.session),
             'download_scenario':
                 self._request_handler.create_server_streaming_handler(
-                    SumoSimulationSession.download_scenario, log_call=True, obj_to_bind=self._request_handler.session),
+                    SumoSimulationSession.download_scenario, log_call=True,
+                    obj_to_bind=self._request_handler.session),
             'generate_maps_from_cr_file': self._request_handler.create_request_handler(
                 SumoSimulationSession.generate_maps_from_cr_file, log_call=True,
                 obj_to_bind=self._request_handler.session)}
@@ -181,12 +187,14 @@ class SumoRPCServer:
         rpc_method_handlers = {}
 
         sumo_interface_methods = inspect.getmembers(SumoSimulation, inspect.isfunction)
-        sumo_interface_public_methods = [tup for tup in sumo_interface_methods if not tup[0].startswith('_')]
+        sumo_interface_public_methods = [tup for tup in sumo_interface_methods if
+                                         not tup[0].startswith('_')]
         for sumo_interface_public_method in sumo_interface_public_methods:
             rpc_method_handlers.update(
                 {sumo_interface_public_method[0]:
                     self._request_handler.create_request_handler(
-                        sumo_interface_public_method[1], log_call=True, obj_to_bind=self._request_handler.session)})
+                        sumo_interface_public_method[1], log_call=True,
+                        obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -211,18 +219,20 @@ class SumoRPCServer:
 
             return set_attribute_wrap
 
-        sumo_interface_properties = inspect.getmembers(SumoSimulation, lambda a: not (inspect.isroutine(a)))
-        sumo_interface_public_properties = [tup for tup in sumo_interface_properties if not tup[0].startswith('_')]
+        sumo_interface_properties = inspect.getmembers(SumoSimulation,
+                                                       lambda a: not (inspect.isroutine(a)))
+        sumo_interface_public_properties = [tup for tup in sumo_interface_properties if
+                                            not tup[0].startswith('_')]
         for sumo_interface_public_variable in sumo_interface_public_properties:
             rpc_method_handlers.update(
                 {f"{sumo_interface_public_variable[0]}_get":
                     self._request_handler.create_request_handler(
                         get_attribute(sumo_interface_public_variable[0]), log_call=False,
                         obj_to_bind=self._request_handler.session),
-                f"{sumo_interface_public_variable[0]}_set":
-                    self._request_handler.create_request_handler(
-                        set_attribute(sumo_interface_public_variable[0]), log_call=False,
-                        obj_to_bind=self._request_handler.session)})
+                    f"{sumo_interface_public_variable[0]}_set":
+                        self._request_handler.create_request_handler(
+                            set_attribute(sumo_interface_public_variable[0]), log_call=False,
+                            obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -247,17 +257,18 @@ class SumoRPCServer:
 
             return set_attribute_wrap
 
-        sumo_interface_public_variables = [attr for attr in vars(SumoSimulation()) if not attr.startswith("_")]
+        sumo_interface_public_variables = [attr for attr in vars(SumoSimulation()) if
+                                           not attr.startswith("_")]
         for sumo_interface_public_variable in sumo_interface_public_variables:
             rpc_method_handlers.update(
                 {f"{sumo_interface_public_variable}_get":
                     self._request_handler.create_request_handler(
                         get_attribute(sumo_interface_public_variable), log_call=False,
                         obj_to_bind=self._request_handler.session),
-                f"{sumo_interface_public_variable}_set":
-                    self._request_handler.create_request_handler(
-                        set_attribute(sumo_interface_public_variable), log_call=False,
-                        obj_to_bind=self._request_handler.session)})
+                    f"{sumo_interface_public_variable}_set":
+                        self._request_handler.create_request_handler(
+                            set_attribute(sumo_interface_public_variable), log_call=False,
+                            obj_to_bind=self._request_handler.session)})
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -357,7 +368,8 @@ class SumoRPCServer:
             try:
                 return pickle.dumps(obj)
             except Exception as e:
-                SumoRPCServer.logger.critical("Exception occurred during packing the object: {}".format(e))
+                SumoRPCServer.logger.critical(
+                    "Exception occurred during packing the object: {}".format(e))
 
         @staticmethod
         def _unpack(msg: bytes) -> object:
@@ -368,7 +380,8 @@ class SumoRPCServer:
             try:
                 return pickle.loads(msg)
             except Exception as e:
-                SumoRPCServer.logger.critical("Exception occurred during unpacking the messsage: {}".format(e))
+                SumoRPCServer.logger.critical(
+                    "Exception occurred during unpacking the messsage: {}".format(e))
 
         def create_request_handler(self, func_to_be_handled,
                                    log_call=False, obj_to_bind=None) -> RpcMethodHandler:
@@ -380,7 +393,8 @@ class SumoRPCServer:
 
             request_function = self._grpc_unary_unary_call(func_to_be_handled, obj_to_bind)
             if log_call:
-                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
+                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(
+                    request_function)
 
             return grpc.unary_unary_rpc_method_handler(
                 request_function,
@@ -397,7 +411,8 @@ class SumoRPCServer:
 
             request_function = self._grpc_stream_unary_call(func_to_be_handled, obj_to_bind)
             if log_call:
-                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
+                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(
+                    request_function)
 
             return grpc.stream_unary_rpc_method_handler(
                 request_function,
@@ -414,7 +429,8 @@ class SumoRPCServer:
 
             request_function = self._grpc_unary_stream_call(func_to_be_handled, obj_to_bind)
             if log_call:
-                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(request_function)
+                request_function = SumoRPCServer.Decorators.log_call(level=logging.DEBUG)(
+                    request_function)
 
             return grpc.unary_stream_rpc_method_handler(
                 request_function,

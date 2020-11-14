@@ -1,7 +1,6 @@
 import sys, os
 from functools import lru_cache
 import random
-from turtle import position
 from typing import Dict, List, Union, Type, Tuple
 from collections import defaultdict
 import logging
@@ -17,13 +16,16 @@ from commonroad.scenario.scenario import Scenario, LaneletNetwork
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.geometry.shape import Rectangle
 
-import traci
-
 from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.interface.util import *
 from sumocr.sumo_config import DefaultConfig, EGO_ID_START, ID_DICT, TYPE_MAPPING
 from sumocr.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
+
+try:
+    import traci
+except ModuleNotFoundError as exp:
+    warnings.warn("Traci not found, you will be unable to use SUMO directly!")
 
 __author__ = "Moritz Klischat, Mostafa Eissa"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -113,7 +115,8 @@ class SumoSimulation:
                 "--step-length",
                 str(self.dt_sumo), "--ignore-route-errors",
                 "--lateral-resolution",
-                str(self.conf.lateral_resolution)
+                str(self.conf.lateral_resolution),
+                "--collision.check-junctions"
             ]
 
         if self.conf.lateral_resolution > 0.0:

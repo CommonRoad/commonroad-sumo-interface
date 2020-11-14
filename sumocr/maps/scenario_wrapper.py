@@ -1,4 +1,5 @@
 from abc import ABCMeta
+from commonroad.scenario.lanelet import LaneletNetwork
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
