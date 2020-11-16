@@ -1,4 +1,5 @@
 import sys, os
+import time
 from functools import lru_cache
 import random
 from typing import Dict, List, Union, Type, Tuple
@@ -126,7 +127,7 @@ class SumoSimulation:
             np.random.seed(self.conf.random_seed)
             cmd.extend(['--seed', str(self.conf.random_seed)])
 
-        traci.start(cmd)
+        traci.start(cmd, label=self.conf.scenario_name)
         # simulate until ego_time_start
         self.__presimulation_silent(self.conf.presimulation_steps)
 
