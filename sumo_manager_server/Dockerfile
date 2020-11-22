@@ -69,6 +69,7 @@ RUN apt-get -qq install \
 # Checkout SUMO
 RUN git clone --recursive https://github.com/mo-kli/sumo
 WORKDIR /sumo
+RUN git fetch
 RUN git checkout smooth_lane_change_merge
 
 # Build SUMO
@@ -82,13 +83,15 @@ WORKDIR /
 
 RUN git clone git@gitlab.lrz.de:cps/commonroad-io.git
 WORKDIR commonroad-io
-RUN git checkout 573343c850bcdf138564c7b90f581a081875bda7
+RUN git fetch
+RUN git checkout b773a70df0c5e304352ef96fa3816bbcba6e2116
 WORKDIR /
 
 # ------- CommonRoad Drivability Checker --------
 
 RUN git clone git@gitlab.lrz.de:tum-cps/commonroad-drivability-checker.git
 WORKDIR commonroad-drivability-checker
+RUN git fetch
 RUN git checkout 28686ef451daa91f801f8e6e74959ac21deeced2
 WORKDIR /
 
@@ -96,6 +99,7 @@ WORKDIR /
 
 RUN git clone git@gitlab.lrz.de:cps/commonroad-curvilinear-coordinate-system.git
 WORKDIR commonroad-curvilinear-coordinate-system
+RUN git fetch
 RUN git checkout 0f21a760e8afa76fa62332c8556902d9122fc4f4
 WORKDIR /
 
@@ -103,7 +107,8 @@ WORKDIR /
 
 RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
 WORKDIR commonroad-map-tool
-RUN git checkout 7fed77ca41c4a420480598ff35791829d865e198
+RUN git fetch
+RUN git checkout 7ec71353a6d2a327b96bb2b31e01e2097bdb36ef
 WORKDIR /
 
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -164,7 +169,7 @@ RUN apt-get -qq install \
 
 # Copy the required sources
 COPY --from=intermediate /sumo/bin   /sumo/bin
-COPY --from=intermediate /sumo/build /sumo/build
+#COPY --from=intermediate /sumo/build /sumo/build
 COPY --from=intermediate /sumo/data  /sumo/data
 COPY --from=intermediate /sumo/tools /sumo/tools
 
@@ -173,15 +178,15 @@ ENV PATH=$PATH:/sumo/bin
 
 # ------- CommonRoad-IO --------
 
-COPY --from=intermediate /commonroad-io  /temp/commonroad-io
-WORKDIR /temp/commonroad-io
+COPY --from=intermediate /commonroad-io  /tmp/commonroad-io
+WORKDIR /tmp/commonroad-io
 RUN python -m pip install .
 WORKDIR /
 
 # ------- CommonRoad Drivability Checker --------
 
-COPY --from=intermediate /commonroad-drivability-checker  /temp/commonroad-drivability-checker
-WORKDIR /temp/commonroad-drivability-checker
+COPY --from=intermediate /commonroad-drivability-checker  /tmp/commonroad-drivability-checker
+WORKDIR /tmp/commonroad-drivability-checker
 RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer -i -j 7 --no-root
 # WORKAROUND The place of the pycrcc library has been changed with the new crcc version, but thic change is not followed by pycrccosy
 RUN cp ./commonroad_dc/pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so ./pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so
@@ -191,8 +196,8 @@ WORKDIR /
 
 # -- CommonRoad Curvilinear Coordinate System --
 
-COPY --from=intermediate /commonroad-curvilinear-coordinate-system  /temp/commonroad-curvilinear-coordinate-system
-WORKDIR /temp/commonroad-curvilinear-coordinate-system
+COPY --from=intermediate /commonroad-curvilinear-coordinate-system  /tmp/commonroad-curvilinear-coordinate-system
+WORKDIR /tmp/commonroad-curvilinear-coordinate-system
 RUN apt-get -qq install \
     libcgal-dev \
     libgmp-dev \
@@ -216,15 +221,15 @@ WORKDIR /
 
 # ----------- Commonroad-map-tool -------------
 
-COPY --from=intermediate /commonroad-map-tool     /temp/commonroad-map-tool
-WORKDIR /temp/commonroad-map-tool
+COPY --from=intermediate /commonroad-map-tool     /tmp/commonroad-map-tool
+WORKDIR /tmp/commonroad-map-tool
 RUN python -m pip install .
 WORKDIR /
 
 # ---------- CommonRoad Interface ------------
 
-ADD .       /temp/sumo-interface
-WORKDIR /temp/sumo-interface
+ADD .       /tmp/sumo-interface
+WORKDIR /tmp/sumo-interface
 RUN python -m pip install .
 WORKDIR /
 
@@ -238,6 +243,7 @@ WORKDIR /
 # ---------------------------------------------
 EXPOSE 50051
 ARG rpc_server_log_level=info
+ENV rpc_server_log_level=$rpc_server_log_level
 ENV PYTHONPATH=/sumo/tools
 ENTRYPOINT python -u /sumo_manager_server/sumo_server.py --log_level ${rpc_server_log_level}
 
@@ -247,3 +253,5 @@ RUN apt-get -qq remove --purge \
     make \
     g++ \
     git
+
+RUN rm -r /tmp/*
