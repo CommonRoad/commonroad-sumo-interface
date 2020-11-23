@@ -5,6 +5,7 @@ from typing import List
 from abc import ABCMeta, abstractmethod
 from commonroad.common.util import Interval
 from commonroad.scenario.obstacle import ObstacleType
+from commonroad.scenario.scenario import Tag
 
 EGO_ID_START = 'egoVehicle'
 
@@ -27,6 +28,12 @@ class DefaultConfig(metaclass=ABCMeta):
     # logging level for logging module
     logging_level = 'INFO'  # select DEBUG, INFO, WARNING, ERROR, CRITICAL
 
+    # default path under which the scenario folder with name SumoCommonRoadConfig.scenario_name are located
+    scenarios_path = os.path.join(os.path.dirname(__file__), '../../scenarios/')
+
+    # scenario name and also folder name under which all scenario files are stored
+    scenario_name = '<scenario_name>'
+
     ##
     ## simulation
     ##
@@ -41,6 +48,13 @@ class DefaultConfig(metaclass=ABCMeta):
     # Avoids lateral "sliding" at lane changes at computational costs
     compute_orientation = True
     add_lanelets_to_dyn_obstacles = True
+
+    # ego vehicle
+    ego_start_time: int = 0
+    ego_veh_width = 1.6
+    ego_veh_length = 4.3
+    ego_ids = []
+    n_ego_vehicles = 0
 
     ## 
     ## Plotting
@@ -102,6 +116,8 @@ class DefaultConfig(metaclass=ABCMeta):
     n_vehicles_max: int = 30
     # max. number of vehicles per km
     max_veh_per_km: int = 70
+    # random seed for deterministic sumo traffic generation (applies if not set to None)
+    random_seed: int = 1234
 
     # other vehicles size bound (values are sampled from normal distribution within bounds)
     vehicle_length_interval = 0.4

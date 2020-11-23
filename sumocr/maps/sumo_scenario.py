@@ -136,7 +136,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         """
         scenario_name = get_scenario_name_from_crfile(cr_file)
         out_folder = os.path.join(conf.scenarios_path, scenario_name)
-        pathlib.Path(out_folder).mkdir(parents=False, exist_ok=True)
+        pathlib.Path(out_folder).mkdir(parents=True, exist_ok=True)
         net_file = os.path.join(out_folder, scenario_name + '.net.xml')
 
         # convert from cr to net
@@ -148,7 +148,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
             }))
         # Write final net file
         logging.info('write map to path', net_file)
-        conversion_possible = cr2sumo_converter.convert_to_net_file(net_file)
+        conversion_possible = cr2sumo_converter.convert_to_net_file(out_folder)
         assert conversion_possible, "Conversion from cr file to net file failed!"
 
         # generate add file + rou file + cfg file in sumo
@@ -305,6 +305,18 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         file.write(text)
 
         return sumo_cfg_file
+
+    def rebase_paths(self, scenario_root_folder: str):
+        """
+        Rebases all the member paths to the given root folder
+        """
+        self.net_file = os.path.join(scenario_root_folder,
+                                                 os.path.split(self.net_file)[1])
+        self.sumo_cfg_file = os.path.join(scenario_root_folder,
+                                                      os.path.split(self.sumo_cfg_file)[
+                                                          1])
+        self.cr_map_file = os.path.join(scenario_root_folder,
+                                                    os.path.split(self.cr_map_file)[1])
 
     def _get_net_file(self, sumo_cfg_file: str) -> str:
         """

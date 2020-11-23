@@ -223,3 +223,7 @@ tools/Python/commonroad/doc/build/*
 *pytest_cache/
 *.egg-info
 
+# PyCharm
+*.idea/
+
+tests/outputs/

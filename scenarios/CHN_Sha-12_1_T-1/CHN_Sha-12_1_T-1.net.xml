@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on Fri Feb 21 12:25:34 2020 by SUMO netconvert Version 0.32.0
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="/home/dad/Scenarios/CHN_Sha-12_1_T-1/_nodes.net.xml"/>
+        <edge-files value="/home/dad/Scenarios/CHN_Sha-12_1_T-1/_edges.net.xml"/>
+        <connection-files value="/home/dad/Scenarios/CHN_Sha-12_1_T-1/_connections.net.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/dad/Scenarios/CHN_Sha-12_1_T-1/CHN_Sha-12_1_T-1.net.xml"/>
+    </output>
+
+    <processing>
+        <plain.extend-edge-shape value="false"/>
+        <no-turnarounds value="true"/>
+        <offset.disable-normalization value="true"/>
+        <junctions.internal-link-detail value="10"/>
+    </processing>
+
+</configuration>
+-->
+
+<net version="0.27" junctionLinkDetail="10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="-105.60,-30.96,46.75,209.53" origBoundary="-105.60,-30.96,46.75,210.64" projParameter="!"/>
+
+    <edge id=":0_0" function="internal">
+        <lane id=":0_0_0" index="0" speed="13.89" length="7.43" width="2.50" shape="3.90,0.05 3.36,-0.23 2.81,-0.33 2.25,-0.25 1.68,0.01 1.10,0.45 0.51,1.07 -0.09,1.87 -0.69,2.86 -1.31,4.02"/>
+    </edge>
+    <edge id=":0_1" function="internal">
+        <lane id=":0_1_0" index="0" speed="13.89" length="8.33" width="2.50" shape="3.90,0.05 2.91,-0.68 2.14,-1.33 1.53,-1.91 1.03,-2.45 0.55,-2.97 0.03,-3.49 -0.60,-4.04 -1.40,-4.63 -2.44,-5.30"/>
+    </edge>
+    <edge id=":0_2" function="internal">
+        <lane id=":0_2_0" index="0" speed="13.89" length="8.88" width="2.50" shape="-3.55,2.91 -2.87,1.46 -2.33,0.14 -1.92,-1.04 -1.66,-2.09 -1.54,-3.00 -1.56,-3.78 -1.71,-4.42 -2.01,-4.93 -2.44,-5.30"/>
+    </edge>
+
+    <edge id="10" from="0" to="1" priority="-1" spreadType="center">
+        <lane id="10_0" index="0" speed="13.89" length="49.78" width="2.50" customShape="1" shape="-2.44,-5.30 -13.75,-12.07 -28.25,-20.50 -45.09,-30.96"/>
+    </edge>
+    <edge id="11" from="2" to="0" priority="-1" spreadType="center" shape="-106.77,208.96 -1.53,-1.08">
+        <lane id="11_0" index="0" speed="13.89" length="230.45" width="2.50" customShape="1" shape="-105.60,209.53 -54.58,106.23 -3.55,2.91"/>
+    </edge>
+    <edge id="12" from="0" to="2" priority="-1" spreadType="center" shape="0.79,0.09 -104.45,210.12">
+        <lane id="12_0" index="0" speed="13.89" length="230.45" width="2.50" customShape="1" shape="-1.31,4.02 -52.34,107.33 -103.36,210.64"/>
+    </edge>
+    <edge id="13" from="4" to="0" priority="-1" spreadType="center">
+        <lane id="13_0" index="0" speed="13.89" length="49.45" width="2.50" customShape="1" shape="46.75,24.64 31.43,16.72 18.56,9.58 11.19,5.11 3.90,0.05"/>
+    </edge>
+
+    <junction id="0" type="priority" x="-0.37" y="-0.49" incLanes="13_0 11_0" intLanes=":0_0_0 :0_1_0 :0_2_0" shape="3.19,1.08 4.62,-0.98 -1.80,-6.37 -3.09,-4.23 -4.67,2.36 -0.19,4.57">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="100" foes="100" cont="0"/>
+        <request index="2" response="000" foes="010" cont="0"/>
+    </junction>
+    <junction id="1" type="dead_end" x="-45.09" y="-30.96" incLanes="10_0" intLanes="" shape="-45.75,-29.90 -44.43,-32.03"/>
+    <junction id="2" type="dead_end" x="-105.60" y="209.53" incLanes="12_0" intLanes="" shape="-104.48,210.09 -102.24,211.19 -104.48,210.09"/>
+    <junction id="4" type="dead_end" x="46.75" y="24.64" incLanes="" intLanes="" shape="47.32,23.53 46.17,25.75"/>
+
+    <connection from="11" to="10" fromLane="0" toLane="0" via=":0_2_0" dir="r" state="M"/>
+    <connection from="13" to="12" fromLane="0" toLane="0" via=":0_0_0" dir="r" state="M"/>
+    <connection from="13" to="10" fromLane="0" toLane="0" via=":0_1_0" dir="s" state="m"/>
+
+    <connection from=":0_0" to="12" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":0_1" to="10" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":0_2" to="10" fromLane="0" toLane="0" dir="r" state="M"/>
+
+</net>

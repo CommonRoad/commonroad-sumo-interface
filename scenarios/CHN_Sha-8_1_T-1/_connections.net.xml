@@ -1,0 +1,37 @@
+<!-- generated on 2020-02-21 12:25:13.039948 by 
+-->
+<connections>
+	<connection from="4113" to="4119"/>
+	<connection from="4113" to="4116"/>
+	<connection from="4113" to="4119"/>
+	<connection from="4115" to="4111"/>
+	<connection from="4115" to="4119"/>
+	<connection from="4117" to="4111"/>
+	<connection from="4117" to="4111"/>
+	<connection from="4117" to="4116"/>
+	<connection from="4135" to="4140"/>
+	<connection from="4135" to="4175"/>
+	<connection from="4136" to="4149"/>
+	<connection from="4136" to="4166"/>
+	<connection from="4142" to="4134"/>
+	<connection from="4142" to="4175"/>
+	<connection from="4142" to="4175"/>
+	<connection from="4148" to="4137"/>
+	<connection from="4148" to="4166"/>
+	<connection from="4149" to="4156"/>
+	<connection from="4167" to="4137"/>
+	<connection from="4167" to="4149"/>
+	<connection from="4170" to="4156"/>
+	<connection from="4170" to="4148"/>
+	<connection from="4170" to="4156"/>
+	<connection from="4173" to="4134"/>
+	<connection from="4173" to="4140"/>
+	<connection from="4173" to="4140"/>
+	<connection from="4182" to="4183"/>
+	<connection from="4192" to="4238"/>
+	<connection from="4192" to="4238"/>
+	<connection from="4192" to="4247"/>
+	<connection from="4212" to="4183"/>
+	<connection from="4212" to="4235"/>
+	<connection from="4212" to="4183"/>
+</connections>

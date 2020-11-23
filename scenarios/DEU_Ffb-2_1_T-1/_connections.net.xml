@@ -1,0 +1,10 @@
+<!-- generated on 2020-02-21 12:26:51.391631 by 
+-->
+<connections>
+	<connection from="50195" to="50199"/>
+	<connection from="50195" to="50203"/>
+	<connection from="50201" to="50197"/>
+	<connection from="50201" to="50203"/>
+	<connection from="50205" to="50197"/>
+	<connection from="50205" to="50199"/>
+</connections>

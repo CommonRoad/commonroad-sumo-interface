@@ -1,0 +1,11 @@
+<!-- generated on 2020-02-21 12:26:24.122337 by 
+-->
+<connections>
+	<connection from="29" to="35"/>
+	<connection from="29" to="38"/>
+	<connection from="31" to="30"/>
+	<connection from="31" to="35"/>
+	<connection from="31" to="38"/>
+	<connection from="34" to="30"/>
+	<connection from="34" to="38"/>
+</connections>
