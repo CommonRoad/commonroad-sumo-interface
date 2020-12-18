@@ -1,5 +1,4 @@
 from setuptools import setup, find_packages
-from os import path
 
 # read the README file
 from os import path
@@ -22,7 +21,7 @@ setup(
     author='Cyber-Physical Systems Group, Technical University of Munich',
     author_email='commonroad-i06@in.tum.de',
     license="GNU General Public License v3.0",
-    packages=find_packages(exclude=['crmapconverter','example_scripts', 'scenarios','tests', 'docs', 'sumo_manager_server']),
+    packages=find_packages(exclude=['crmapconverter','example_scripts', 'scenarios','sumocr_tests', 'docs', 'sumo_manager_server']),
     install_requires=[
         'numpy>=1.13',
         'Shapely>=1.6.4',

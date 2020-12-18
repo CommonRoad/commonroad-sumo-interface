@@ -14,8 +14,8 @@ from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile
 from sumocr.sumo_config import DefaultConfig
-from tests.common.marker import *
-from tests.common.path import resource_root, output_root
+from sumocr_tests.common.marker import *
+from sumocr_tests.common.path import resource_root, output_root
 
 
 __author__ = "Peter Kocsis"

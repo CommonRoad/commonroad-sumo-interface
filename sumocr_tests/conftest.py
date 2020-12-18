@@ -9,8 +9,8 @@ from typing import Dict
 
 from pytest import Function
 
-from tests.common.marker import *
-from tests.common.path import *
+from sumocr_tests.common.marker import *
+from sumocr_tests.common.path import *
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical System Group"

@@ -12,9 +12,9 @@ from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.sumo_config import DefaultConfig
-from tests.common.evaluation import deep_compare
-from tests.common.marker import *
-from tests.common.path import resource_root, output_root, reference_root
+from sumocr_tests.common.evaluation import deep_compare
+from sumocr_tests.common.marker import *
+from sumocr_tests.common.path import resource_root, output_root, reference_root
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical System Group"

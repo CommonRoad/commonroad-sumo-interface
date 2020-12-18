@@ -20,9 +20,13 @@ from sumocr.sumo_config import DefaultConfig
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file, add_params_in_rou_file
 
-from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
-from crmapconverter.sumo_map.config import SumoConfig
-from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
+try:
+    from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crmapconverter.sumo_map.config import SumoConfig
+    from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
+    cr_map_converter_installed = True
+except ImportError:
+    cr_map_converter_installed = False
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -32,9 +36,7 @@ __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
-##
-## DEPRECATED USE CONVERSION IN commonroad-map-tool
-##
+
 class ScenarioWrapper(AbstractScenarioWrapper):
     def __init__(self):
         self.scenario_name: str = ''
@@ -86,7 +88,6 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
         obj = cls()
         sumo_cfg_file = os.path.join(config.scenarios_path,
-                                     config.scenario_name,
                                      config.scenario_name + '.sumo.cfg')
         if cr_map_file is None:
             cr_map_file = os.path.join(os.path.dirname(__file__),
@@ -134,6 +135,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         :param conf: configuration file
         :return:total length of all lanes, conversion_possible
         """
+        if cr_map_converter_installed is False:
+            raise EnvironmentError('This function requires the crmapconverter which is yet to be released.')
+
         scenario_name = get_scenario_name_from_crfile(cr_file)
         out_folder = os.path.join(conf.scenarios_path, scenario_name)
         pathlib.Path(out_folder).mkdir(parents=True, exist_ok=True)
@@ -198,6 +202,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
         # create files
         if cr_map_path is None:
+            if cr_map_converter_installed is False:
+                raise EnvironmentError('This function requires the crmapconverter which is yet to be released,'
+                                       'please provide a path to a CommonRoadMap using cr_map_path.')
             cr_map_path = convert_net_to_cr(net_file, out_folder)
 
         add_file = sumo_scenario.generate_add_file(scenario_name, out_folder,
