@@ -15,7 +15,6 @@ from sumocr.visualization.video import create_video
 
 from scenarios.Madrid.scenario_config import Conf
 
-# from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -35,7 +34,7 @@ output_folder = os.path.dirname(cr_file)
 print("Reading file:", cr_file, " Outputing to folder:", output_folder)
 
 scenario, _ = CommonRoadFileReader(cr_file).open()
-wrapper = ScenarioWrapper.init_from_scenario(config, cr_file)
+wrapper = ScenarioWrapper.init_from_scenario(config, cr_map_file=cr_file)
 
 
 ##
