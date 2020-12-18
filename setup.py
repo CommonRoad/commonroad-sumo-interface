@@ -28,7 +28,8 @@ setup(
         'matplotlib>=3.0.0',
         'lxml>=4.2.2',
         'networkx>=2.2',
-        'Pillow>=7.0.0'
+        'Pillow>=7.0.0',
+        'commonroad-io>=2020.3'
     ],
     extras_require={
         'doc': [
