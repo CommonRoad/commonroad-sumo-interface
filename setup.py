@@ -22,7 +22,7 @@ setup(
     author='Cyber-Physical Systems Group, Technical University of Munich',
     author_email='commonroad-i06@in.tum.de',
     license="GNU General Public License v3.0",
-    packages=find_packages(exclude=['crmapconverter','example_scripts', 'scenarios','tests', 'docs']),
+    packages=find_packages(exclude=['crmapconverter','example_scripts', 'scenarios','tests', 'docs', 'sumo_manager_server']),
     install_requires=[
         'numpy>=1.13',
         'Shapely>=1.6.4',
@@ -30,8 +30,6 @@ setup(
         'lxml>=4.2.2',
         'networkx>=2.2',
         'Pillow>=7.0.0'
-        'commonroad-io>=2019.2',
-        'opendrive2lanelet>=1.1.0',
     ],
     extras_require={
         'doc': [

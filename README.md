@@ -4,7 +4,7 @@ This package implements the interface between the framework for motion planning 
 
 # Prerequisites
 
-The package is written in Python 3.6 and tested on Linux.
+The package is written in Python 3.7 and tested on Linux.
 Install required packages:
 
 ```bash
@@ -24,7 +24,7 @@ For installation we recommend building with (tested with Ubuntu 18.04):
 sudo apt-get install cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig
 cd sumo
 export SUMO_HOME="$PWD/sumo"
-mkdir build && cd build
+cd build
 cmake ..
 make -j8
 ```
@@ -90,5 +90,11 @@ Further options for the interface can be found in the sumo-interface config file
 ## Minimal example for using the interface:
 
 The file `example_scripts/minimal_example.py` gives an example how the interface can be integrated into an existing trajectory planner.
+
+
+# Use the SUMO-Manager
+The [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository provides user interface for the simulation of CommonRoad scenarios using SUMO. 
+It uses the docker image of this repository. To build the docker image, folow the steps in the module [`sumo_manager_server`](sumo_manager_server)
+
 
 [1] _Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, Coupling SUMO with a Motion Planning Framework for Automated Vehicles, SUMO 2019: Simulating Connected Urban Mobility_

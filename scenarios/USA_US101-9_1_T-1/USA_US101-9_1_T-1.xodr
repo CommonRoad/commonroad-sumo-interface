@@ -1,0 +1,1057 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OpenDRIVE>
+    <header revMajor="1" revMinor="4" name="" version="1.00" date="Fri Feb 21 12:29:18 2020" north="39.17" south="-93.64" east="105.73" west="-43.25"/>
+    <road name="" length="25.57258947" id="60" junction="-1">
+        <link>
+            <predecessor elementType="junction" elementId="1"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="76.27425879" y="-78.06166342" hdg="-0.73372008" length="0.10000000">
+                <line/>
+            </geometry>
+            <geometry s="0.10000000" x="76.34852763" y="-78.12862713" hdg="-0.73908460" length="9.61065937">
+                <line/>
+            </geometry>
+            <geometry s="9.71065937" x="83.45162656" y="-84.60247908" hdg="-0.73965927" length="3.72067912">
+                <paramPoly3 aU="0.00000000" bU="2.79050322" cU="2.79058648" dU="-1.86042284" aV="0.00000000" bV="0.00000000" cV="0.00652413" dV="-0.01204708"/>
+            </geometry>
+            <geometry s="13.43133849" x="86.19635406" y="-87.11442322" hdg="-0.75003336" length="12.04125098">
+                <line/>
+            </geometry>
+            <geometry s="25.47258947" x="95.00652954" y="-95.32250053" hdg="-0.76214654" length="0.10000000">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="4.07" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="25.74445517" id="61" junction="-1">
+        <link>
+            <predecessor elementType="junction" elementId="1"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="80.86423873" y="-72.75211196" hdg="-0.71001508" length="1.73069880">
+                <line/>
+            </geometry>
+            <geometry s="1.73069880" x="82.17671771" y="-73.88025967" hdg="-0.71001508" length="0.15331633">
+                <paramPoly3 aU="0.00000000" bU="0.11498308" cU="0.11481600" dU="-0.07654444" aV="0.00000000" bV="0.00000000" cV="-0.01189066" dV="0.00774207"/>
+            </geometry>
+            <geometry s="1.88401513" x="82.29023444" y="-73.98330405" hdg="-0.71484269" length="3.86225303">
+                <paramPoly3 aU="0.00000000" bU="2.89668969" cU="2.89668598" dU="-1.93112425" aV="0.00000000" bV="0.00000000" cV="0.00806646" dV="-0.00465778"/>
+            </geometry>
+            <geometry s="5.74626816" x="85.20922705" y="-76.51243032" hdg="-0.71409716" length="0.11593003">
+                <paramPoly3 aU="0.00000000" bU="0.08694744" cU="0.08694510" dU="-0.05796383" aV="0.00000000" bV="0.00000000" cV="-0.00111549" dV="0.00058626"/>
+            </geometry>
+            <geometry s="5.86219819" x="85.29648601" y="-76.58875608" hdg="-0.71952816" length="10.63503822">
+                <paramPoly3 aU="0.00000000" bU="7.97627836" cU="7.97628200" dU="-5.31752255" aV="0.00000000" bV="0.00000000" cV="-0.00792378" dV="0.00782340"/>
+            </geometry>
+            <geometry s="16.49723641" x="93.29521011" y="-83.59763916" hdg="-0.71857250" length="3.97816614">
+                <paramPoly3 aU="0.00000000" bU="2.98362017" cU="2.98360034" dU="-1.98907352" aV="0.00000000" bV="0.00000000" cV="0.04168652" dV="-0.03142263"/>
+            </geometry>
+            <geometry s="20.47540255" x="96.29650210" y="-86.20877018" hdg="-0.72222406" length="5.26905262">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.54" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.54" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="24.19449510" id="62" junction="-1">
+        <link>
+            <predecessor elementType="junction" elementId="2"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="86.28422526" y="-68.82795563" hdg="-0.73443562" length="9.00616694">
+                <line/>
+            </geometry>
+            <geometry s="9.00616694" x="92.96868430" y="-74.86360392" hdg="-0.73443562" length="0.19574140">
+                <paramPoly3 aU="0.00000000" bU="0.14680457" cU="0.14679194" dU="-0.09787052" aV="0.00000000" bV="0.00000000" cV="0.00402949" dV="-0.00173618"/>
+            </geometry>
+            <geometry s="9.20190833" x="93.11549082" y="-74.99307118" hdg="-0.71501789" length="3.79838964">
+                <paramPoly3 aU="0.00000000" bU="2.84879219" cU="2.84879189" dU="-1.89919480" aV="0.00000000" bV="0.00000000" cV="0.00267744" dV="-0.00117000"/>
+            </geometry>
+            <geometry s="13.00029797" x="95.98457266" y="-77.48227444" hdg="-0.71437029" length="0.16580969">
+                <paramPoly3 aU="0.00000000" bU="0.12435684" cU="0.12435682" dU="-0.08290727" aV="0.00000000" bV="0.00000000" cV="0.00143068" dV="-0.00047827"/>
+            </geometry>
+            <geometry s="13.16610766" x="96.11046433" y="-77.59018159" hdg="-0.70289877" length="10.62833646">
+                <paramPoly3 aU="0.00000000" bU="7.97125234" cU="7.97125238" dU="-5.31416831" aV="0.00000000" bV="-0.00000000" cV="0.00121869" dV="-0.00026902"/>
+            </geometry>
+            <geometry s="23.79444412" x="104.22019639" y="-84.45995462" hdg="-0.70269425" length="0.14842231">
+                <paramPoly3 aU="0.00000000" bU="0.11131640" cU="0.11130170" dU="-0.07420128" aV="0.00000000" bV="0.00000000" cV="0.00335903" dV="-0.00213493"/>
+            </geometry>
+            <geometry s="23.94286643" x="104.33424493" y="-84.55493874" hdg="-0.69988008" length="0.25162867">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-3" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="24.12269046" id="63" junction="-1">
+        <link>
+            <predecessor elementType="junction" elementId="2"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="88.62120734" y="-66.14239687" hdg="-0.73126392" length="9.08725457">
+                <line/>
+            </geometry>
+            <geometry s="9.08725457" x="95.38513208" y="-72.21096488" hdg="-0.73126392" length="0.47143846">
+                <paramPoly3 aU="0.00000000" bU="0.35357661" cU="0.35360672" dU="-0.23574961" aV="0.00000000" bV="0.00000000" cV="-0.00113991" dV="0.00242719"/>
+            </geometry>
+            <geometry s="9.55869303" x="95.73689445" y="-72.52483532" hdg="-0.71711730" length="3.44002622">
+                <paramPoly3 aU="0.00000000" bU="2.58001915" cU="2.58001635" dU="-1.72001418" aV="0.00000000" bV="0.00000000" cV="0.00902282" dV="-0.00364100"/>
+            </geometry>
+            <geometry s="12.99871925" x="98.33318726" y="-74.78161163" hdg="-0.71435661" length="0.52479151">
+                <paramPoly3 aU="0.00000000" bU="0.39359262" cU="0.39355746" dU="-0.26237606" aV="0.00000000" bV="0.00000000" cV="0.00911632" dV="-0.00500128"/>
+            </geometry>
+            <geometry s="13.52351076" x="98.73235775" y="-75.12229863" hdg="-0.70615311" length="10.44811498">
+                <paramPoly3 aU="0.00000000" bU="7.83507512" cU="7.84751376" dU="-5.23582206" aV="0.00000000" bV="0.00000000" cV="-0.44074699" dV="0.44093702"/>
+            </geometry>
+            <geometry s="23.97162574" x="106.68104768" y="-81.90118242" hdg="-0.64979746" length="0.15106472">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.49" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.49" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="150.29792072" id="64" junction="-1">
+        <link>
+            <successor elementType="junction" elementId="2"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="-33.33138075" y="40.50088076" hdg="-0.70334598" length="8.62818278">
+                <line/>
+            </geometry>
+            <geometry s="8.62818278" x="-26.75081785" y="34.92040320" hdg="-0.70334598" length="0.34161307">
+                <paramPoly3 aU="0.00000000" bU="0.25620662" cU="0.25619049" dU="-0.17081389" aV="0.00000000" bV="0.00000000" cV="-0.00697115" dV="0.00278861"/>
+            </geometry>
+            <geometry s="8.96979584" x="-26.49300350" y="34.69628637" hdg="-0.72511314" length="0.20553292">
+                <paramPoly3 aU="0.00000000" bU="0.15414723" cU="0.15411478" dU="-0.10275812" aV="0.00000000" bV="-0.00000000" cV="-0.00604356" dV="0.00279039"/>
+            </geometry>
+            <geometry s="9.17532876" x="-26.34135694" y="34.55755731" hdg="-0.74922197" length="3.56460270">
+                <paramPoly3 aU="0.00000000" bU="2.67345190" cU="2.67345125" dU="-1.78230102" aV="0.00000000" bV="0.00000000" cV="-0.00684598" dV="0.00514422"/>
+            </geometry>
+            <geometry s="12.73993147" x="-23.73244660" y="32.12857027" hdg="-0.74857086" length="0.42485500">
+                <paramPoly3 aU="0.00000000" bU="0.31863301" cU="0.31872269" dU="-0.21253073" aV="0.00000000" bV="0.00000000" cV="0.00239653" dV="0.00162617"/>
+            </geometry>
+            <geometry s="13.16478646" x="-23.41845555" y="31.84238492" hdg="-0.71821283" length="9.95874198">
+                <paramPoly3 aU="0.00000000" bU="7.46905597" cU="7.46905398" dU="-4.97937261" aV="0.00000000" bV="0.00000000" cV="0.01448084" dV="-0.00560682"/>
+            </geometry>
+            <geometry s="23.12352844" x="-15.91385657" y="25.29581923" hdg="-0.71658730" length="0.50608483">
+                <paramPoly3 aU="0.00000000" bU="0.37955973" cU="0.37940259" dU="-0.25293554" aV="0.00000000" bV="0.00000000" cV="0.02089894" dV="-0.01358467"/>
+            </geometry>
+            <geometry s="23.62961327" x="-15.52748213" y="24.96896851" hdg="-0.71383712" length="3.45116352">
+                <paramPoly3 aU="0.00000000" bU="2.58837179" cU="2.58837297" dU="-1.72558746" aV="0.00000000" bV="0.00000000" cV="-0.00854529" dV="0.00262272"/>
+            </geometry>
+            <geometry s="27.08077679" x="-12.92278491" y="22.70488499" hdg="-0.71740016" length="0.52086047">
+                <paramPoly3 aU="0.00000000" bU="0.39064209" cU="0.39052517" dU="-0.26035014" aV="0.00000000" bV="0.00000000" cV="-0.01886913" dV="0.01249511"/>
+            </geometry>
+            <geometry s="27.60163727" x="-12.53453056" y="22.35768236" hdg="-0.71804766" length="10.30130215">
+                <paramPoly3 aU="0.00000000" bU="7.72597650" cU="7.72597262" dU="-5.15064889" aV="0.00000000" bV="0.00000000" cV="0.01341837" dV="-0.00738158"/>
+            </geometry>
+            <geometry s="37.90293942" x="-4.77273579" y="15.58484213" hdg="-0.71744036" length="0.51443689">
+                <paramPoly3 aU="0.00000000" bU="0.38582763" cU="0.38582805" dU="-0.25721888" aV="0.00000000" bV="0.00000000" cV="0.00000277" dV="0.00021644"/>
+            </geometry>
+            <geometry s="38.41737630" x="-4.38496814" y="15.24678664" hdg="-0.71574306" length="3.44611331">
+                <paramPoly3 aU="0.00000000" bU="2.58458490" cU="2.58458535" dU="-1.72305712" aV="0.00000000" bV="-0.00000000" cV="0.00378017" dV="-0.00312623"/>
+            </geometry>
+            <geometry s="41.86348961" x="-1.78408183" y="12.98601540" hdg="-0.71644659" length="0.47362808">
+                <paramPoly3 aU="0.00000000" bU="0.35521982" cU="0.35521343" dU="-0.23681683" aV="0.00000000" bV="0.00000000" cV="-0.00513855" dV="0.00206015"/>
+            </geometry>
+            <geometry s="42.33711769" x="-1.42892843" y="12.67266566" hdg="-0.72797955" length="10.63735016">
+                <paramPoly3 aU="0.00000000" bU="7.97801249" cU="7.97801243" dU="-5.31867520" aV="0.00000000" bV="0.00000000" cV="-0.01058026" dV="0.00819638"/>
+            </geometry>
+            <geometry s="52.97446785" x="6.51048249" y="5.59319047" hdg="-0.72754979" length="0.46773356">
+                <paramPoly3 aU="0.00000000" bU="0.35079722" cU="0.35066878" dU="-0.23378809" aV="0.00000000" bV="-0.00000000" cV="0.01653729" dV="-0.00958192"/>
+            </geometry>
+            <geometry s="53.44220141" x="6.86437283" y="5.28735942" hdg="-0.71520957" length="3.44581150">
+                <paramPoly3 aU="0.00000000" bU="2.58435860" cU="2.58435836" dU="-1.72290570" aV="0.00000000" bV="0.00000000" cV="-0.00217114" dV="0.00098741"/>
+            </geometry>
+            <geometry s="56.88801290" x="9.46503186" y="3.02678664" hdg="-0.71574357" length="0.51813023">
+                <paramPoly3 aU="0.00000000" bU="0.38859765" cU="0.38859643" dU="-0.25906430" aV="0.00000000" bV="0.00000000" cV="-0.00180582" dV="0.00114948"/>
+            </geometry>
+            <geometry s="57.40614313" x="9.85558478" y="2.68630563" hdg="-0.71616355" length="10.41946256">
+                <paramPoly3 aU="0.00000000" bU="7.81459692" cU="7.81459689" dU="-5.20973126" aV="0.00000000" bV="0.00000000" cV="0.00131643" dV="-0.00087769"/>
+            </geometry>
+            <geometry s="67.82560569" x="17.71558478" y="-4.15369437" hdg="-0.71616358" length="0.51666451">
+                <paramPoly3 aU="0.00000000" bU="0.38749835" cU="0.38749783" dU="-0.25833190" aV="0.00000000" bV="0.00000000" cV="-0.00147985" dV="0.00104082"/>
+            </geometry>
+            <geometry s="68.34227020" x="18.10503186" y="-4.49321336" hdg="-0.71574355" length="3.44493832">
+                <paramPoly3 aU="0.00000000" bU="2.58370374" cU="2.58370355" dU="-1.72246903" aV="0.00000000" bV="-0.00000000" cV="0.00196830" dV="-0.00131225"/>
+            </geometry>
+            <geometry s="71.78720852" x="20.70503186" y="-6.75321336" hdg="-0.71574361" length="0.51680980">
+                <paramPoly3 aU="0.00000000" bU="0.38760730" cU="0.38760607" dU="-0.25840406" aV="0.00000000" bV="0.00000000" cV="-0.00209931" dV="0.00144305"/>
+            </geometry>
+            <geometry s="72.30401832" x="21.09458839" y="-7.09282787" hdg="-0.71540689" length="10.19906947">
+                <paramPoly3 aU="0.00000000" bU="7.64930197" cU="7.64930377" dU="-5.09953648" aV="0.00000000" bV="0.00000000" cV="-0.00289956" dV="0.00372985"/>
+            </geometry>
+            <geometry s="82.50308779" x="28.79365988" y="-13.78202159" hdg="-0.71470219" length="0.51270380">
+                <paramPoly3 aU="0.00000000" bU="0.38452407" cU="0.38440604" dU="-0.25627076" aV="0.00000000" bV="0.00000000" cV="0.01947126" dV="-0.01311431"/>
+            </geometry>
+            <geometry s="83.01579159" x="29.18503186" y="-14.11321336" hdg="-0.71574354" length="3.45311712">
+                <paramPoly3 aU="0.00000000" bU="2.58983742" cU="2.58981785" dU="-1.72654559" aV="0.00000000" bV="-0.00000000" cV="-0.01833119" dV="0.01144040"/>
+            </geometry>
+            <geometry s="86.46890871" x="31.78624602" y="-16.38427014" hdg="-0.71664753" length="0.46288210">
+                <paramPoly3 aU="0.00000000" bU="0.34715739" cU="0.34712686" dU="-0.23142308" aV="0.00000000" bV="-0.00000000" cV="0.01458902" dV="-0.01081981"/>
+            </geometry>
+            <geometry s="86.93179081" x="32.13772477" y="-16.68546337" hdg="-0.72609986" length="10.41310380">
+                <paramPoly3 aU="0.00000000" bU="7.80982764" cU="7.80981832" dU="-5.20654563" aV="0.00000000" bV="0.00000000" cV="-0.02249584" dV="0.01435175"/>
+            </geometry>
+            <geometry s="97.34489461" x="39.91891743" y="-23.60541754" hdg="-0.72634781" length="0.48437053">
+                <paramPoly3 aU="0.00000000" bU="0.36327600" cU="0.36320169" dU="-0.24214162" aV="0.00000000" bV="0.00000000" cV="0.01273432" dV="-0.00717214"/>
+            </geometry>
+            <geometry s="97.82926514" x="40.28470356" y="-23.92292796" hdg="-0.71546820" length="3.44450019">
+                <paramPoly3 aU="0.00000000" bU="2.58337513" cU="2.58337516" dU="-1.72225013" aV="0.00000000" bV="0.00000000" cV="-0.00145007" dV="0.00115750"/>
+            </geometry>
+            <geometry s="101.27376533" x="42.88437283" y="-26.18264058" hdg="-0.71524664" length="0.49606317">
+                <paramPoly3 aU="0.00000000" bU="0.37204686" cU="0.37204637" dU="-0.24803188" aV="0.00000000" bV="0.00000000" cV="0.00463218" dV="-0.00357646"/>
+            </geometry>
+            <geometry s="101.76982849" x="43.25955752" y="-26.50716243" hdg="-0.71918437" length="10.09142277">
+                <paramPoly3 aU="0.00000000" bU="7.56856705" cU="7.56856582" dU="-5.04571059" aV="0.00000000" bV="0.00000000" cV="-0.00767424" dV="0.00466518"/>
+            </geometry>
+            <geometry s="111.86125126" x="50.84978910" y="-33.15736523" hdg="-0.71936313" length="0.51108330">
+                <paramPoly3 aU="0.00000000" bU="0.38331234" cU="0.38331059" dU="-0.25554123" aV="0.00000000" bV="0.00000000" cV="0.00222688" dV="-0.00102175"/>
+            </geometry>
+            <geometry s="112.37233456" x="51.23503186" y="-33.49321336" hdg="-0.71574072" length="3.44537027">
+                <paramPoly3 aU="0.00000000" bU="2.58402768" cU="2.58402758" dU="-1.72268508" aV="0.00000000" bV="0.00000000" cV="0.00256748" dV="-0.00192126"/>
+            </geometry>
+            <geometry s="115.81770483" x="53.83535776" y="-35.75349683" hdg="-0.71598406" length="0.52414584">
+                <paramPoly3 aU="0.00000000" bU="0.39310670" cU="0.39312249" dU="-0.26208903" aV="0.00000000" bV="0.00000000" cV="-0.00862204" dV="0.00713740"/>
+            </geometry>
+            <geometry s="116.34185067" x="54.22981965" y="-36.09864164" hdg="-0.70538085" length="10.51604408">
+                <paramPoly3 aU="0.00000000" bU="7.88703291" cU="7.88702617" dU="-5.25801756" aV="0.00000000" bV="-0.00000000" cV="0.01884602" dV="-0.01180399"/>
+            </geometry>
+            <geometry s="126.85789475" x="62.24092792" y="-42.91108050" hdg="-0.70509176" length="0.50822110">
+                <paramPoly3 aU="0.00000000" bU="0.38116452" cU="0.38113978" dU="-0.25410070" aV="0.00000000" bV="0.00000000" cV="-0.00786135" dV="0.00385941"/>
+            </geometry>
+            <geometry s="127.36611585" x="62.62535776" y="-43.24349683" hdg="-0.71596517" length="3.48800552">
+                <paramPoly3 aU="0.00000000" bU="2.61600412" cU="2.61600339" dU="-1.74400235" aV="0.00000000" bV="0.00000000" cV="-0.00338933" dV="0.00186524"/>
+            </geometry>
+            <geometry s="130.85412137" x="65.25591817" y="-45.53398460" hdg="-0.71641737" length="0.42780869">
+                <paramPoly3 aU="0.00000000" bU="0.32085221" cU="0.32090570" dU="-0.21395497" aV="0.00000000" bV="-0.00000000" cV="0.00569975" dV="-0.00575291"/>
+            </geometry>
+            <geometry s="131.28193006" x="65.57851651" y="-45.81495732" hdg="-0.73467989" length="10.21085438">
+                <paramPoly3 aU="0.00000000" bU="7.65814061" cU="7.65813235" dU="-5.10542176" aV="0.00000000" bV="0.00000000" cV="-0.02028698" dV="0.01252781"/>
+            </geometry>
+            <geometry s="141.49278444" x="73.15023011" y="-52.66555553" hdg="-0.73507039" length="0.45003212">
+                <paramPoly3 aU="0.00000000" bU="0.33752117" cU="0.33752983" dU="-0.22503858" aV="0.00000000" bV="-0.00000000" cV="0.00516261" dV="-0.00139081"/>
+            </geometry>
+            <geometry s="141.94281656" x="73.48657143" y="-52.96455371" hdg="-0.71684002" length="3.44289726">
+                <paramPoly3 aU="0.00000000" bU="2.58217278" cU="2.58216577" dU="-1.72144437" aV="0.00000000" bV="-0.00000000" cV="0.01046486" dV="-0.00603260"/>
+            </geometry>
+            <geometry s="145.38571382" x="76.08503186" y="-55.22321336" hdg="-0.71574330" length="0.51774760">
+                <paramPoly3 aU="0.00000000" bU="0.38831067" cU="0.38830942" dU="-0.25887295" aV="0.00000000" bV="0.00000000" cV="-0.00193985" dV="0.00128349"/>
+            </geometry>
+            <geometry s="145.90346143" x="76.47529612" y="-55.56344320" hdg="-0.71581861" length="4.39445929">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.49" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.49" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="150.24076915" id="65" junction="-1">
+        <link>
+            <successor elementType="junction" elementId="2"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="-35.56825785" y="37.84914015" hdg="-0.70976021" length="8.60844637">
+                <line/>
+            </geometry>
+            <geometry s="8.60844637" x="-29.03859496" y="32.23942969" hdg="-0.70976021" length="0.18033358">
+                <paramPoly3 aU="0.00000000" bU="0.13523381" cU="0.13527685" dU="-0.09022206" aV="0.00000000" bV="-0.00000000" cV="0.01418207" dV="-0.01129289"/>
+            </geometry>
+            <geometry s="8.78877995" x="-28.89996004" y="32.12413578" hdg="-0.75054920" length="3.75887736">
+                <paramPoly3 aU="0.00000000" bU="2.81906755" cU="2.81997860" dU="-1.88030336" aV="0.00000000" bV="0.00000000" cV="-0.10400666" dV="0.09376813"/>
+            </geometry>
+            <geometry s="12.54765731" x="-26.15812038" y="29.55303339" hdg="-0.72454793" length="10.51592647">
+                <paramPoly3 aU="0.00000000" bU="7.88691086" cU="7.88567206" dU="-5.25725593" aV="0.00000000" bV="0.00000000" cV="0.24212073" dV="-0.13416460"/>
+            </geometry>
+            <geometry s="23.06358379" x="-18.21269968" y="22.66434366" hdg="-0.71418276" length="0.38547487">
+                <paramPoly3 aU="0.00000000" bU="0.28910593" cU="0.28910206" dU="-0.19273483" aV="0.00000000" bV="0.00000000" cV="0.00357354" dV="-0.00253272"/>
+            </geometry>
+            <geometry s="23.44905865" x="-17.92074333" y="22.41264517" hdg="-0.71574308" length="3.57945531">
+                <paramPoly3 aU="0.00000000" bU="2.68459145" cU="2.68459032" dU="-1.78972688" aV="0.00000000" bV="0.00000000" cV="-0.00494379" dV="0.00330152"/>
+            </geometry>
+            <geometry s="27.02851396" x="-15.22074333" y="20.06264517" hdg="-0.71573676" length="0.38565290">
+                <paramPoly3 aU="0.00000000" bU="0.28923822" cU="0.28923493" dU="-0.19282579" aV="0.00000000" bV="0.00000000" cV="0.00707653" dV="-0.00541163"/>
+            </geometry>
+            <geometry s="27.41416687" x="-14.92863750" y="19.81084991" hdg="-0.72293442" length="10.38943581">
+                <paramPoly3 aU="0.00000000" bU="7.79207675" cU="7.79207583" dU="-5.19471786" aV="0.00000000" bV="-0.00000000" cV="-0.00784690" dV="0.00340630"/>
+            </geometry>
+            <geometry s="37.80360267" x="-7.14087504" y="12.93399530" hdg="-0.72363704" length="0.17134555">
+                <paramPoly3 aU="0.00000000" bU="0.12850594" cU="0.12843744" dU="-0.08562599" aV="0.00000000" bV="0.00000000" cV="-0.00946744" dV="0.00660818"/>
+            </geometry>
+            <geometry s="37.97494822" x="-7.01438251" y="12.81842081" hdg="-0.71671387" length="3.83327269">
+                <paramPoly3 aU="0.00000000" bU="2.87495430" cU="2.87495187" dU="-1.91663590" aV="0.00000000" bV="0.00000000" cV="0.00735827" dV="-0.00331303"/>
+            </geometry>
+            <geometry s="41.80822091" x="-4.12156015" y="10.30335498" hdg="-0.71505212" length="0.17101014">
+                <paramPoly3 aU="0.00000000" bU="0.12825392" cU="0.12821787" dU="-0.08548237" aV="0.00000000" bV="0.00000000" cV="0.00868070" dV="-0.00635600"/>
+            </geometry>
+            <geometry s="41.97923105" x="-3.99092883" y="10.19299988" hdg="-0.72835896" length="10.89336520">
+                <paramPoly3 aU="0.00000000" bU="8.17002384" cU="8.17002139" dU="-5.44668108" aV="0.00000000" bV="0.00000000" cV="-0.01103943" dV="0.00643968"/>
+            </geometry>
+            <geometry s="52.87259624" x="4.13537581" y="2.93844431" hdg="-0.71795391" length="0.08563814">
+                <line/>
+            </geometry>
+            <geometry s="52.95823439" x="4.19987446" y="2.88210768" hdg="-0.71620569" length="3.88023122">
+                <paramPoly3 aU="0.00000000" bU="2.91017275" cU="2.91018106" dU="-1.94012348" aV="0.00000000" bV="0.00000000" cV="-0.00650825" dV="0.00665796"/>
+            </geometry>
+            <geometry s="56.83846561" x="7.12683912" y="0.33474329" hdg="-0.71381497" length="10.74638936">
+                <paramPoly3 aU="0.00000000" bU="8.05979177" cU="8.05978357" dU="-5.37319019" aV="0.00000000" bV="0.00000000" cV="0.01995031" dV="-0.01082350"/>
+            </geometry>
+            <geometry s="67.58485497" x="15.25568089" y="-6.69425441" hdg="-0.71289309" length="0.18912393">
+                <paramPoly3 aU="0.00000000" bU="0.14184266" cU="0.14183841" dU="-0.09455913" aV="0.00000000" bV="0.00000000" cV="0.00274413" dV="-0.00196412"/>
+            </geometry>
+            <geometry s="67.77397890" x="15.39925667" y="-6.81735483" hdg="-0.71574190" length="3.77836009">
+                <paramPoly3 aU="0.00000000" bU="2.83377005" cU="2.83376945" dU="-1.88917967" aV="0.00000000" bV="-0.00000000" cV="-0.00323429" dV="0.00191550"/>
+            </geometry>
+            <geometry s="71.55233899" x="18.24956669" y="-9.29762449" hdg="-0.71599671" length="0.18989870">
+                <paramPoly3 aU="0.00000000" bU="0.14242392" cU="0.14242483" dU="-0.09495053" aV="0.00000000" bV="0.00000000" cV="0.00032951" dV="0.00002652"/>
+            </geometry>
+            <geometry s="71.74223768" x="18.39306708" y="-9.42199933" hdg="-0.71081089" length="10.71457290">
+                <paramPoly3 aU="0.00000000" bU="8.03592965" cU="8.03592978" dU="-5.35728658" aV="0.00000000" bV="0.00000000" cV="0.00362537" dV="-0.00299662"/>
+            </geometry>
+            <geometry s="82.45681058" x="26.51333483" y="-16.41222990" hdg="-0.71102731" length="0.14195555">
+                <paramPoly3 aU="0.00000000" bU="0.10646446" cU="0.10637370" dU="-0.07091616" aV="0.00000000" bV="0.00000000" cV="-0.00836758" dV="0.00542000"/>
+            </geometry>
+            <geometry s="82.59876613" x="26.61894436" y="-16.50708333" hdg="-0.71549038" length="3.81180210">
+                <paramPoly3 aU="0.00000000" bU="2.85885147" cU="2.85885134" dU="-1.90590155" aV="0.00000000" bV="-0.00000000" cV="0.00357740" dV="-0.00126326"/>
+            </geometry>
+            <geometry s="86.41056823" x="29.49750192" y="-19.00583112" hdg="-0.71431333" length="0.17015167">
+                <paramPoly3 aU="0.00000000" bU="0.12761073" cU="0.12757764" dU="-0.08505460" aV="0.00000000" bV="-0.00000000" cV="0.00799175" dV="-0.00581919"/>
+            </geometry>
+            <geometry s="86.58071990" x="29.62746859" y="-19.11564408" hdg="-0.72586489" length="10.66152083">
+                <paramPoly3 aU="0.00000000" bU="7.99613802" cU="7.99616101" dU="-5.33078247" aV="0.00000000" bV="0.00000000" cV="-0.03256636" dV="0.02842868"/>
+            </geometry>
+            <geometry s="97.24224073" x="37.59874327" y="-26.19566756" hdg="-0.72334451" length="3.94359609">
+                <paramPoly3 aU="0.00000000" bU="2.95768704" cU="2.95732175" dU="-1.97154798" aV="0.00000000" bV="0.00000000" cV="0.09139721" dV="-0.06038846"/>
+            </geometry>
+            <geometry s="101.18583682" x="40.57527111" y="-28.78258208" hdg="-0.72279372" length="10.29967334">
+                <paramPoly3 aU="0.00000000" bU="7.72475273" cU="7.72464677" dU="-5.14976956" aV="0.00000000" bV="0.00000000" cV="-0.07121213" dV="0.04237537"/>
+            </geometry>
+            <geometry s="111.48551016" x="48.28051336" y="-35.61723279" hdg="-0.72477413" length="0.30962696">
+                <paramPoly3 aU="0.00000000" bU="0.23221289" cU="0.23187986" dU="-0.15459060" aV="0.00000000" bV="0.00000000" cV="0.02294947" dV="-0.01451022"/>
+            </geometry>
+            <geometry s="111.79513711" x="48.51781684" y="-35.81610426" hdg="-0.71457513" length="3.67671227">
+                <paramPoly3 aU="0.00000000" bU="2.75753354" cU="2.75753483" dU="-1.83836078" aV="0.00000000" bV="-0.00000000" cV="-0.00748602" dV="0.00220376"/>
+            </geometry>
+            <geometry s="115.47184938" x="51.29163635" y="-38.22942809" hdg="-0.71760711" length="0.30699111">
+                <paramPoly3 aU="0.00000000" bU="0.23023584" cU="0.23007461" dU="-0.15338538" aV="0.00000000" bV="0.00000000" cV="-0.01937872" dV="0.01351328"/>
+            </geometry>
+            <geometry s="115.77884049" x="51.51901097" y="-38.43567596" hdg="-0.70986543" length="11.01791487">
+                <paramPoly3 aU="0.00000000" bU="8.26343596" cU="8.26342910" dU="-5.50895353" aV="0.00000000" bV="0.00000000" cV="0.01844224" dV="-0.01020088"/>
+            </geometry>
+            <geometry s="126.79675536" x="59.88091259" y="-45.61014764" hdg="-0.70910523" length="0.38062715">
+                <paramPoly3 aU="0.00000000" bU="0.28546973" cU="0.28547690" dU="-0.19032035" aV="0.00000000" bV="0.00000000" cV="0.00243609" dV="-0.00230168"/>
+            </geometry>
+            <geometry s="127.17738251" x="60.16987446" y="-45.85789232" hdg="-0.71622633" length="3.62178146">
+                <paramPoly3 aU="0.00000000" bU="2.71633600" cU="2.71633265" dU="-1.81088843" aV="0.00000000" bV="0.00000000" cV="-0.00854401" dV="0.00569914"/>
+            </geometry>
+            <geometry s="130.79916397" x="62.89987446" y="-48.23789232" hdg="-0.71622287" length="0.36982270">
+                <paramPoly3 aU="0.00000000" bU="0.27736423" cU="0.27734066" dU="-0.18489695" aV="0.00000000" bV="0.00000000" cV="0.01087270" dV="-0.00801529"/>
+            </geometry>
+            <geometry s="131.16898668" x="63.18069325" y="-48.47853081" hdg="-0.72451700" length="10.22114833">
+                <paramPoly3 aU="0.00000000" bU="7.66586114" cU="7.66585633" dU="-5.11057100" aV="0.00000000" bV="0.00000000" cV="-0.01549373" dV="0.00956922"/>
+            </geometry>
+            <geometry s="141.39013500" x="70.83056178" y="-55.25727567" hdg="-0.72481439" length="0.16618646">
+                <paramPoly3 aU="0.00000000" bU="0.12463843" cU="0.12457085" dU="-0.08304975" aV="0.00000000" bV="0.00000000" cV="0.00728296" dV="-0.00439819"/>
+            </geometry>
+            <geometry s="141.55632147" x="70.95686514" y="-55.36527924" hdg="-0.71381141" length="3.77455942">
+                <paramPoly3 aU="0.00000000" bU="2.83091920" cU="2.83092416" dU="-1.88728457" aV="0.00000000" bV="-0.00000000" cV="0.00235976" dV="-0.00341615"/>
+            </geometry>
+            <geometry s="145.33088088" x="73.80925667" y="-57.83735483" hdg="-0.71576446" length="0.22078425">
+                <paramPoly3 aU="0.00000000" bU="0.16558104" cU="0.16531082" dU="-0.11020749" aV="0.00000000" bV="0.00000000" cV="-0.01842173" dV="0.01210622"/>
+            </geometry>
+            <geometry s="145.55166513" x="73.97163908" y="-57.98693233" hdg="-0.71893395" length="4.68910403">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.32" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.32" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-3" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.32" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name="" length="154.33013812" id="66" junction="-1">
+        <link>
+            <successor elementType="junction" elementId="1"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="-39.77897082" y="32.91014154" hdg="-0.70361378" length="0.45683988">
+                <line/>
+            </geometry>
+            <geometry s="0.45683988" x="-39.43062624" y="32.61457644" hdg="-0.70361378" length="3.98609740">
+                <paramPoly3 aU="0.00000000" bU="2.98949351" cU="2.98589600" dU="-1.99080723" aV="0.00000000" bV="0.00000000" cV="-0.25657464" dV="0.15059794"/>
+            </geometry>
+            <geometry s="4.44293728" x="-36.46091038" y="29.95583336" hdg="-0.72413892" length="5.25821764">
+                <paramPoly3 aU="0.00000000" bU="3.94366005" cU="3.94352306" dU="-2.62902529" aV="0.00000000" bV="0.00000000" cV="0.05721198" dV="-0.03303596"/>
+            </geometry>
+            <geometry s="9.70115492" x="-32.50616490" y="26.49046233" hdg="-0.72025519" length="3.97100076">
+                <paramPoly3 aU="0.00000000" bU="2.97825035" cU="2.97824920" dU="-1.98550086" aV="0.00000000" bV="0.00000000" cV="-0.00627442" dV="0.00251980"/>
+            </geometry>
+            <geometry s="13.67215568" x="-29.52389010" y="23.86846277" hdg="-0.72193049" length="1.48984013">
+                <paramPoly3 aU="0.00000000" bU="1.11737916" cU="1.11737494" dU="-0.74491804" aV="0.00000000" bV="0.00000000" cV="-0.01177369" dV="0.00887571"/>
+            </geometry>
+            <geometry s="15.16199581" x="-28.40763645" y="22.88175224" hdg="-0.71917426" length="3.95247025">
+                <paramPoly3 aU="0.00000000" bU="2.96435234" cU="2.96433616" dU="-1.97622492" aV="0.00000000" bV="0.00000000" cV="0.01720853" dV="-0.01020423"/>
+            </geometry>
+            <geometry s="19.11446606" x="-25.42938648" y="20.28328260" hdg="-0.71789088" length="5.05750197">
+                <paramPoly3 aU="0.00000000" bU="3.79312599" cU="3.79312891" dU="-2.52875395" aV="0.00000000" bV="0.00000000" cV="-0.01132198" dV="0.00939017"/>
+            </geometry>
+            <geometry s="24.17196803" x="-21.62137393" y="16.95501577" hdg="-0.71643389" length="3.97234892">
+                <paramPoly3 aU="0.00000000" bU="2.97925995" cU="2.97923006" dU="-1.98615430" aV="0.00000000" bV="0.00000000" cV="0.03197014" dV="-0.02266960"/>
+            </geometry>
+            <geometry s="28.14431695" x="-18.61951984" y="14.35339906" hdg="-0.71779951" length="1.48482417">
+                <paramPoly3 aU="0.00000000" bU="1.11361399" cU="1.11341768" dU="-0.74228603" aV="0.00000000" bV="0.00000000" cV="-0.03705876" dV="0.02233354"/>
+            </geometry>
+            <geometry s="29.62914112" x="-17.51081315" y="13.36574736" hdg="-0.72419035" length="3.95858272">
+                <paramPoly3 aU="0.00000000" bU="2.96893684" cU="2.96892804" dU="-1.97928589" aV="0.00000000" bV="0.00000000" cV="0.01263755" dV="-0.00740135"/>
+            </geometry>
+            <geometry s="33.58772384" x="-14.54222549" y="10.74699529" hdg="-0.72315595" length="6.03983315">
+                <paramPoly3 aU="0.00000000" bU="4.52987410" cU="4.52988185" dU="-3.01992392" aV="0.00000000" bV="0.00000000" cV="-0.01197494" dV="0.01083349"/>
+            </geometry>
+            <geometry s="39.62755698" x="-10.01479190" y="6.74925627" hdg="-0.72126834" length="3.98737962">
+                <paramPoly3 aU="0.00000000" bU="2.99053242" cU="2.99051666" dU="-1.99369224" aV="0.00000000" bV="-0.00000000" cV="0.02151254" dV="-0.00897030"/>
+            </geometry>
+            <geometry s="43.61493660" x="-7.01212922" y="4.12567310" hdg="-0.71587992" length="0.77847069">
+                <paramPoly3 aU="0.00000000" bU="0.58384987" cU="0.58370297" dU="-0.38913772" aV="0.00000000" bV="0.00000000" cV="0.02392541" dV="-0.01498201"/>
+            </geometry>
+            <geometry s="44.39340730" x="-6.41893312" y="3.62156153" hdg="-0.71090466" length="3.96350352">
+                <paramPoly3 aU="0.00000000" bU="2.97262737" cU="2.97261765" dU="-1.98174511" aV="0.00000000" bV="0.00000000" cV="-0.01493635" dV="0.00986586"/>
+            </geometry>
+            <geometry s="48.35691081" x="-3.41881294" y="1.03145803" hdg="-0.71099721" length="5.64719543">
+                <paramPoly3 aU="0.00000000" bU="4.23539572" cU="4.23539443" dU="-2.82359781" aV="0.00000000" bV="0.00000000" cV="0.02034306" dV="-0.01563939"/>
+            </geometry>
+            <geometry s="54.00410624" x="0.86319912" y="-2.65027746" hdg="-0.71246863" length="3.97385993">
+                <paramPoly3 aU="0.00000000" bU="2.98039182" cU="2.98038815" dU="-1.98694552" aV="0.00000000" bV="-0.00000000" cV="-0.02008770" dV="0.00707463"/>
+            </geometry>
+            <geometry s="57.97796618" x="3.86189334" y="-5.25783618" hdg="-0.71882741" length="10.17614594">
+                <paramPoly3 aU="0.00000000" bU="7.63210890" cU="7.63208692" dU="-5.08805800" aV="0.00000000" bV="0.00000000" cV="-0.03519967" dV="0.02294393"/>
+            </geometry>
+            <geometry s="68.15411212" x="11.51216441" y="-11.96807342" hdg="-0.71903280" length="3.99072929">
+                <paramPoly3 aU="0.00000000" bU="2.99304206" cU="2.99309189" dU="-1.99542415" aV="0.00000000" bV="0.00000000" cV="0.00745772" dV="0.00270793"/>
+            </geometry>
+            <geometry s="72.14484140" x="14.52164227" y="-14.58893416" hdg="-0.71133513" length="1.99724665">
+                <paramPoly3 aU="0.00000000" bU="1.49792862" cU="1.49768660" dU="-0.99848282" aV="0.00000000" bV="0.00000000" cV="0.04664491" dV="-0.02609138"/>
+            </geometry>
+            <geometry s="74.14208805" x="16.04787022" y="-15.87718434" hdg="-0.70131065" length="3.04230973">
+                <paramPoly3 aU="0.00000000" bU="2.28173155" cU="2.28174140" dU="-1.52116426" aV="0.00000000" bV="0.00000000" cV="0.00515149" dV="-0.00568413"/>
+            </geometry>
+            <geometry s="77.18439779" x="18.37184183" y="-17.84054840" hdg="-0.70426867" length="0.91735699">
+                <paramPoly3 aU="0.00000000" bU="0.68801249" cU="0.68799591" dU="-0.45869749" aV="0.00000000" bV="0.00000000" cV="-0.01363253" dV="0.00516596"/>
+            </geometry>
+            <geometry s="78.10175478" x="19.06542906" y="-18.44093806" hdg="-0.72137265" length="3.10845722">
+                <paramPoly3 aU="0.00000000" bU="2.33133979" cU="2.33137110" dU="-1.55426623" aV="0.00000000" bV="0.00000000" cV="-0.00544211" dV="-0.00178146"/>
+            </geometry>
+            <geometry s="81.21021199" x="21.39478935" y="-20.49922888" hdg="-0.72833376" length="7.18907855">
+                <paramPoly3 aU="0.00000000" bU="5.39180308" cU="5.39178973" dU="-3.59453649" aV="0.00000000" bV="-0.00000000" cV="-0.06123168" dV="0.04681700"/>
+            </geometry>
+            <geometry s="88.39929055" x="26.75027606" y="-25.29521685" hdg="-0.72499765" length="3.92772318">
+                <paramPoly3 aU="0.00000000" bU="2.94577698" cU="2.94521463" dU="-1.96347666" aV="0.00000000" bV="-0.00000000" cV="0.11311076" dV="-0.07471269"/>
+            </geometry>
+            <geometry s="92.32701373" x="29.71548791" y="-27.87094331" hdg="-0.72429038" length="10.55007054">
+                <paramPoly3 aU="0.00000000" bU="7.91254938" cU="7.91240732" dU="-5.27495100" aV="0.00000000" bV="-0.00000000" cV="-0.08222697" dV="0.04660671"/>
+            </geometry>
+            <geometry s="102.87708427" x="37.59352151" y="-34.88809913" hdg="-0.72740364" length="1.52295107">
+                <paramPoly3 aU="0.00000000" bU="1.14221117" cU="1.14223888" dU="-0.76150435" aV="0.00000000" bV="-0.00000000" cV="-0.00065401" dV="0.00342920"/>
+            </geometry>
+            <geometry s="104.40003534" x="38.73286003" y="-35.89868264" hdg="-0.71954197" length="2.42313347">
+                <paramPoly3 aU="0.00000000" bU="1.81734673" cU="1.81735881" dU="-1.21159402" aV="0.00000000" bV="0.00000000" cV="0.01228880" dV="-0.00309112"/>
+            </geometry>
+            <geometry s="106.82316881" x="40.56136243" y="-37.48869303" hdg="-0.71112068" length="1.45548858">
+                <paramPoly3 aU="0.00000000" bU="1.09161388" cU="1.09151324" dU="-0.72768510" aV="0.00000000" bV="0.00000000" cV="0.02569144" dV="-0.01448331"/>
+            </geometry>
+            <geometry s="108.27865740" x="41.67136564" y="-38.43014401" hdg="-0.70385343" length="9.90548878">
+                <paramPoly3 aU="0.00000000" bU="7.42911642" cU="7.42911872" dU="-4.95274660" aV="0.00000000" bV="0.00000000" cV="0.00403168" dV="-0.00466255"/>
+            </geometry>
+            <geometry s="118.18414618" x="49.22244681" y="-44.84106256" hdg="-0.70465088" length="0.45823585">
+                <paramPoly3 aU="0.00000000" bU="0.34367363" cU="0.34351934" dU="-0.22901911" aV="0.00000000" bV="-0.00000000" cV="-0.01822460" dV="0.01095641"/>
+            </geometry>
+            <geometry s="118.64238203" x="49.56679285" y="-45.14339006" hdg="-0.71506788" length="3.58995823">
+                <paramPoly3 aU="0.00000000" bU="2.69246808" cU="2.69246944" dU="-1.79498094" aV="0.00000000" bV="0.00000000" cV="0.01210070" dV="-0.00960561"/>
+            </geometry>
+            <geometry s="122.23234026" x="52.27902097" y="-47.49532820" hdg="-0.71678208" length="0.46137990">
+                <paramPoly3 aU="0.00000000" bU="0.34603026" cU="0.34583259" dU="-0.23057025" aV="0.00000000" bV="0.00000000" cV="-0.02033225" dV="0.01168325"/>
+            </geometry>
+            <geometry s="122.69372016" x="52.62111833" y="-47.80490060" hdg="-0.73300895" length="9.83408953">
+                <paramPoly3 aU="0.00000000" bU="7.37556706" cU="7.37556820" dU="-4.91704592" aV="0.00000000" bV="0.00000000" cV="-0.00096781" dV="0.00213067"/>
+            </geometry>
+            <geometry s="132.52780969" x="59.93024208" y="-54.38411215" hdg="-0.73240474" length="0.40965555">
+                <paramPoly3 aU="0.00000000" bU="0.30723928" cU="0.30719735" dU="-0.20481213" aV="0.00000000" bV="0.00000000" cV="0.00927537" dV="-0.00449638"/>
+            </geometry>
+            <geometry s="132.93746524" x="60.23802152" y="-54.65445803" hdg="-0.71592959" length="3.53801836">
+                <paramPoly3 aU="0.00000000" bU="2.65351363" cU="2.65351243" dU="-1.76900844" aV="0.00000000" bV="-0.00000000" cV="0.00744899" dV="-0.00547901"/>
+            </geometry>
+            <geometry s="136.47548360" x="62.90869024" y="-56.97504011" hdg="-0.71650959" length="0.48800363">
+                <paramPoly3 aU="0.00000000" bU="0.36600137" cU="0.36597486" dU="-0.24399097" aV="0.00000000" bV="-0.00000000" cV="-0.00794427" dV="0.00392224"/>
+            </geometry>
+            <geometry s="136.96348723" x="63.27403972" y="-57.29856064" hdg="-0.72777160" length="10.46113401">
+                <paramPoly3 aU="0.00000000" bU="7.84585050" cU="7.84585019" dU="-5.23056680" aV="0.00000000" bV="0.00000000" cV="-0.00474009" dV="0.00326629"/>
+            </geometry>
+            <geometry s="147.42462124" x="71.08395495" y="-64.25848511" hdg="-0.72773098" length="0.31178951">
+                <paramPoly3 aU="0.00000000" bU="0.23384129" cU="0.23384015" dU="-0.15589883" aV="0.00000000" bV="0.00000000" cV="0.00294358" dV="-0.00104487"/>
+            </geometry>
+            <geometry s="147.73641075" x="71.31802152" y="-64.46445803" hdg="-0.71595969" length="3.64253324">
+                <paramPoly3 aU="0.00000000" bU="2.73189990" cU="2.73189890" dU="-1.82126603" aV="0.00000000" bV="0.00000000" cV="0.00406926" dV="-0.00229784"/>
+            </geometry>
+            <geometry s="151.37894399" x="74.06734294" y="-66.85386797" hdg="-0.71550396" length="0.29302694">
+                <paramPoly3 aU="0.00000000" bU="0.21976970" cU="0.21977547" dU="-0.14651892" aV="0.00000000" bV="0.00000000" cV="-0.00193540" dV="0.00182399"/>
+            </geometry>
+            <geometry s="151.67197094" x="74.28843514" y="-67.04617665" hdg="-0.70821824" length="2.65816719">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.62" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.62" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-3" type="driving" level="true">
+                        <link/>
+                        <width sOffset="0" a="3.62" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+
+    <road name=":1_0" length="12.29242947" id="67" junction="2">
+        <link>
+            <predecessor elementType="road" elementId="64" contactPoint="end"/>
+            <successor elementType="road" elementId="62" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="77.50090177" y="-61.08064407" hdg="-0.71581861" length="12.29242947">
+                <paramPoly3 aU="0.00000000" bU="18.17693879" cU="-19.57445722" dU="13.04858818" aV="0.00000000" bV="0.00000000" cV="-9.65549654" dV="6.32420419"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-2"/>
+                            <successor id="-2"/>
+                        </link>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":1_0" length="11.71219556" id="68" junction="2">
+        <link>
+            <predecessor elementType="road" elementId="64" contactPoint="end"/>
+            <successor elementType="road" elementId="62" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="77.50090177" y="-61.08064407" hdg="-0.71581861" length="11.71219556">
+                <paramPoly3 aU="0.00000000" bU="17.56778637" cU="-17.56560018" dU="11.70938533" aV="0.00000000" bV="0.00000000" cV="0.08147418" dV="-0.16332973"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-2"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":1_2" length="11.71293588" id="69" junction="2">
+        <link>
+            <predecessor elementType="road" elementId="64" contactPoint="end"/>
+            <successor elementType="road" elementId="63" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="79.79116305" y="-58.44724260" hdg="-0.71581861" length="11.71293588">
+                <paramPoly3 aU="0.00000000" bU="17.56890529" cU="-17.56682769" dU="11.71051994" aV="0.00000000" bV="-0.00000000" cV="0.23582595" dV="-0.24766610"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-1"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="3.49" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link>
+                            <predecessor id="-2"/>
+                            <successor id="-2"/>
+                        </link>
+                        <width sOffset="0" a="3.49" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":1_4" length="11.71628926" id="70" junction="2">
+        <link>
+            <predecessor elementType="road" elementId="65" contactPoint="end"/>
+            <successor elementType="road" elementId="62" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="77.50022850" y="-61.07509575" hdg="-0.71893395" length="11.71628926">
+                <paramPoly3 aU="0.00000000" bU="17.57404990" cU="-17.57224708" dU="11.71412755" aV="0.00000000" bV="0.00000000" cV="0.12511195" dV="-0.17421340"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-1"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link>
+                            <predecessor id="-2"/>
+                            <successor id="-2"/>
+                        </link>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-3" type="driving" level="true">
+                        <link>
+                            <predecessor id="-3"/>
+                            <successor id="-3"/>
+                        </link>
+                        <width sOffset="0" a="3.25" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":1_7" length="11.66314933" id="71" junction="2">
+        <link>
+            <predecessor elementType="road" elementId="65" contactPoint="end"/>
+            <successor elementType="road" elementId="63" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="77.50022850" y="-61.07509575" hdg="-0.71893395" length="11.66314933">
+                <paramPoly3 aU="0.00000000" bU="17.49428169" cU="-17.49300951" dU="11.66156308" aV="0.00000000" bV="-0.00000000" cV="0.27919402" dV="-0.25802880"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-1"/>
+                            <successor id="-2"/>
+                        </link>
+                        <width sOffset="0" a="3.49" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":4_0" length="6.02006538" id="72" junction="1">
+        <link>
+            <predecessor elementType="road" elementId="66" contactPoint="end"/>
+            <successor elementType="road" elementId="60" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="71.59788452" y="-74.27420420" hdg="-0.70821905" length="6.02006538">
+                <paramPoly3 aU="0.00000000" bU="9.02662607" cU="-9.03049850" dU="6.01935405" aV="0.00000000" bV="0.00000000" cV="0.72588629" dV="-0.56064529"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-3"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="4.07" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+    <road name=":4_1" length="6.04825859" id="73" junction="1">
+        <link>
+            <predecessor elementType="road" elementId="66" contactPoint="end"/>
+            <successor elementType="road" elementId="61" contactPoint="start"/>
+        </link>
+        <type s="0" type="town"/>
+        <planView>
+            <geometry s="0.00000000" x="76.30737183" y="-68.77526527" hdg="-0.70821824" length="6.04825859">
+                <paramPoly3 aU="0.00000000" bU="9.07225317" cU="-9.07302592" dU="6.04867906" aV="0.00000000" bV="-0.00000000" cV="-0.15273423" dV="0.09638903"/>
+            </geometry>
+        </planView>
+        <elevationProfile>
+            <elevation s="0" a="0.00" b="0" c="0" d="0"/>
+        </elevationProfile>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <center>
+                    <lane id="0" type="none" level="true">
+                        <link/>
+                        <roadMark sOffset="0" type="none" weight="standard" color="standard" width="0.00"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="true">
+                        <link>
+                            <predecessor id="-1"/>
+                            <successor id="-1"/>
+                        </link>
+                        <width sOffset="0" a="3.54" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                    <lane id="-2" type="driving" level="true">
+                        <link>
+                            <predecessor id="-2"/>
+                            <successor id="-2"/>
+                        </link>
+                        <width sOffset="0" a="3.54" b="0" c="0" d="0"/>
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" width="0.13"/>
+                        <speed sOffset="0" max="13.89"/>
+                    </lane>
+                 </right>
+            </laneSection>
+        </lanes>
+        <objects/>
+        <signals/>
+    </road>
+
+    <junction name="1" id="2">
+        <connection id="0" incomingRoad="64" connectingRoad="67" contactPoint="start">
+            <laneLink from="-2" to="-2"/>
+        </connection>
+        <connection id="1" incomingRoad="64" connectingRoad="68" contactPoint="start">
+            <laneLink from="-2" to="-1"/>
+        </connection>
+        <connection id="2" incomingRoad="64" connectingRoad="69" contactPoint="start">
+            <laneLink from="-1" to="-1"/>
+            <laneLink from="-2" to="-2"/>
+        </connection>
+        <connection id="4" incomingRoad="65" connectingRoad="70" contactPoint="start">
+            <laneLink from="-1" to="-1"/>
+            <laneLink from="-2" to="-2"/>
+            <laneLink from="-3" to="-3"/>
+        </connection>
+        <connection id="7" incomingRoad="65" connectingRoad="71" contactPoint="start">
+            <laneLink from="-1" to="-2"/>
+        </connection>
+    </junction>
+    <junction name="4" id="1">
+        <connection id="0" incomingRoad="66" connectingRoad="72" contactPoint="start">
+            <laneLink from="-3" to="-1"/>
+        </connection>
+        <connection id="1" incomingRoad="66" connectingRoad="73" contactPoint="start">
+            <laneLink from="-1" to="-1"/>
+            <laneLink from="-2" to="-2"/>
+        </connection>
+    </junction>
+</OpenDRIVE>

@@ -1,0 +1,22 @@
+<!-- generated on 2020-02-21 12:25:20.078870 by 
+-->
+<edges>
+	<edge from="0" function="normal" id="90" numLanes="1" spreadType="center" to="1">
+		<lane index="0" length="174.23692041725667" shape="171.6318,53.55695 144.97255,46.34795 77.9356,28.81205 48.27435,21.1719 27.9097,15.69285 3.32395,8.52495 " speed="8.333333333333334" width="2.50002271637077"/>
+	</edge>
+	<edge from="1" function="normal" id="91" numLanes="1" spreadType="center" to="0">
+		<lane index="0" length="174.17946390829968" shape="4.0309,6.1282499999999995 28.5965,13.289100000000001 48.93885,18.7616 78.59094999999999,26.39935 145.62405,43.93429999999999 172.28379999999999,51.14345 " speed="8.333333333333334" width="2.499810591351935"/>
+	</edge>
+	<edge from="1" function="normal" id="92" numLanes="1" spreadType="center" to="3">
+		<lane index="0" length="84.82324308750347" shape="-2.4843,-2.25935 8.98575,-43.102199999999996 20.45035,-83.92320000000001 " speed="8.333333333333334" width="2.500021697886105"/>
+	</edge>
+	<edge from="3" function="normal" id="93" numLanes="1" spreadType="center" to="1">
+		<lane index="0" length="84.80157872712398" shape="22.8572,-83.24725000000001 11.39265,-42.4262 -0.07209999999999994,-1.6044 " speed="8.333333333333334" width="2.499738064794673"/>
+	</edge>
+	<edge from="4" function="normal" id="94" numLanes="1" spreadType="center" to="1">
+		<lane index="0" length="85.84680646434273" shape="-27.10445,95.30395 -16.691200000000002,53.661950000000004 -6.2783999999999995,12.0216 " speed="8.333333333333334" width="2.4998071951943963"/>
+	</edge>
+	<edge from="1" function="normal" id="95" numLanes="1" spreadType="center" to="4">
+		<lane index="0" length="85.81960606360568" shape="-3.8602499999999997,12.65435 -14.26585,54.26845 -24.67915,95.91045 " speed="8.333333333333334" width="2.500033405485528"/>
+	</edge>
+</edges>

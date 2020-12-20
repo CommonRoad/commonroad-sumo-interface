@@ -1,0 +1,39 @@
+<!-- generated on 2020-02-21 12:24:23.964101 by 
+-->
+<connections>
+	<connection from="31532" to="31536"/>
+	<connection from="31534" to="31538"/>
+	<connection from="31534" to="31578"/>
+	<connection from="31802" to="31538"/>
+	<connection from="31802" to="31578"/>
+	<connection from="31536" to="31540"/>
+	<connection from="31536" to="31580"/>
+	<connection from="31538" to="31542"/>
+	<connection from="31538" to="31550"/>
+	<connection from="31542" to="31546"/>
+	<connection from="31542" to="31598"/>
+	<connection from="31546" to="31536"/>
+	<connection from="31546" to="31570"/>
+	<connection from="31550" to="31554"/>
+	<connection from="31552" to="31556"/>
+	<connection from="31554" to="31558"/>
+	<connection from="31554" to="31558"/>
+	<connection from="31560" to="31564"/>
+	<connection from="31562" to="31566"/>
+	<connection from="31564" to="31568"/>
+	<connection from="31568" to="31546"/>
+	<connection from="31568" to="31598"/>
+	<connection from="31576" to="31570"/>
+	<connection from="31578" to="31582"/>
+	<connection from="31580" to="31584"/>
+	<connection from="31590" to="31594"/>
+	<connection from="31592" to="31596"/>
+	<connection from="31592" to="31608"/>
+	<connection from="31594" to="31540"/>
+	<connection from="31596" to="31542"/>
+	<connection from="31596" to="31550"/>
+	<connection from="31602" to="31606"/>
+	<connection from="31606" to="31554"/>
+	<connection from="31608" to="31612"/>
+	<connection from="31614" to="31554"/>
+</connections>

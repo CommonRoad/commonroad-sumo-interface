@@ -1,0 +1,33 @@
+<!-- generated on 2020-02-21 12:28:22.581163 by 
+-->
+<nodes>
+	<node function="priority" id="0" x="26.108925" y="67.212875"/>
+	<node function="priority" id="2" x="22.523375" y="59.936"/>
+	<node function="priority" id="3" x="9.618649999999999" y="34.02615"/>
+	<node function="priority" id="4" x="22.74125" y="-0.8540000000000001"/>
+	<node function="priority" id="5" x="36.36685" y="-7.55565"/>
+	<node function="priority" id="6" x="1.17035" y="30.710625"/>
+	<node function="priority" id="8" x="-11.871200000000002" y="4.183949999999999"/>
+	<node function="priority" id="10" x="-31.5133" y="-39.7425"/>
+	<node function="priority" id="11" x="17.04255" y="76.2423"/>
+	<node function="priority" id="12" x="13.4033" y="69.03208333333333"/>
+	<node function="priority" id="14" x="-4.2131" y="41.08925"/>
+	<node function="priority" id="15" x="-17.5176" y="35.82195"/>
+	<node function="priority" id="16" x="-36.564350000000005" y="45.625249999999994"/>
+	<node function="priority" id="17" x="-41.9076" y="35.06215"/>
+	<node function="priority" id="18" x="-15.492416666666665" y="22.026266666666668"/>
+	<node function="priority" id="20" x="8.2204" y="6.341200000000001"/>
+	<node function="priority" id="21" x="-24.35865" y="19.44455"/>
+	<node function="priority" id="22" x="-20.052750000000003" y="1.59635"/>
+	<node function="priority" id="23" x="39.30575" y="-1.57425"/>
+	<node function="priority" id="24" x="27.109375" y="4.4296375"/>
+	<node function="priority" id="27" x="17.108733333333333" y="9.396616666666667"/>
+	<node function="priority" id="29" x="20.11385" y="15.68385"/>
+	<node function="priority" id="30" x="12.15355" y="25.2482"/>
+	<node function="priority" id="31" x="30.562150000000003" y="55.932675"/>
+	<node function="priority" id="33" x="35.8932" y="66.5651"/>
+	<node function="priority" id="34" x="-27.3187" y="-41.809250000000006"/>
+	<node function="priority" id="35" x="-4.777075" y="0.4601499999999996"/>
+	<node function="priority" id="38" x="-0.72075" y="-1.6832250000000002"/>
+	<node function="priority" id="39" x="-16.33985" y="-47.218900000000005"/>
+</nodes>
