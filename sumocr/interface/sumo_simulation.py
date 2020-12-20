@@ -1,8 +1,6 @@
-import sys, os
-import time
+import sys
 from functools import lru_cache
-import random
-from typing import Dict, List, Union, Type, Tuple
+from typing import Dict, Union, Type
 from collections import defaultdict
 import logging
 import math
@@ -13,15 +11,15 @@ import sumocr
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.trajectory import State, Trajectory
-from commonroad.scenario.scenario import Scenario, LaneletNetwork
-from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
+from commonroad.scenario.scenario import Scenario
+from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.geometry.shape import Rectangle
 
 from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.interface.util import *
 from sumocr.sumo_config import DefaultConfig, EGO_ID_START, ID_DICT, TYPE_MAPPING
-from sumocr.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
+from sumocr.sumo_config.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
 
 try:
     import traci

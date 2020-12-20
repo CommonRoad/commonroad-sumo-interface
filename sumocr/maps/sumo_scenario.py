@@ -1,24 +1,21 @@
 import logging
-import os, sys, warnings
+import os
 import matplotlib.pyplot as plt
 from commonroad.visualization.draw_dispatch_cr import draw_object
-from typing import List, Type
 import pathlib
 import xml.etree.ElementTree as et
 from xml.dom import minidom
 import numpy as np
-
-from abc import ABCMeta, abstractmethod
 
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.util import Interval
 from commonroad.common.file_reader import CommonRoadFileReader
 
 from sumocr.interface.util import NetError
-from sumocr.pathConfig import DEFAULT_CFG_FILE
+from sumocr.sumo_config.pathConfig import DEFAULT_CFG_FILE
 from sumocr.sumo_config import DefaultConfig
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
-from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file, add_params_in_rou_file
+from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file
 
 try:
     from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
