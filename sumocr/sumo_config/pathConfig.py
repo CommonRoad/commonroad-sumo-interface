@@ -14,4 +14,4 @@ TRACI_PORT = 8873
 
 # default sumo configuration
 DEFAULT_CFG_FILE = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), 'sumo_config', '.sumo.cfg'))
+    os.path.join(os.path.dirname(__file__), '', '.sumo.cfg'))
