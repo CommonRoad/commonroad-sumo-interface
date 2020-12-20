@@ -2,7 +2,6 @@
 Script which evaluates a solution trajectory for an interactive scenario
 """
 import os
-import warnings
 from typing import Union, List, Dict
 
 import matplotlib as mpl
@@ -17,7 +16,7 @@ from commonroad.scenario.trajectory import Trajectory
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from matplotlib.animation import FuncAnimation
 
-__author__ = "Peter Kocsis, Daniel Tar, Edmond Irani"
+__author__ = "Peter Kocsis, Daniel Tar, Edmond Irani Liu"
 __copyright__ = "TUM Cyber-Physical System Group"
 __credits__ = []
 __version__ = "0.1"
@@ -30,8 +29,8 @@ def create_gif(scenario: Scenario, output_path: str,
                planning_problem: PlanningProblem = None,
                trajectory: Trajectory = None,
                secondary_scenario: Scenario = None,
-               follow_ego: bool = False) -> None:
-
+               follow_ego: bool = False,
+               suffix: str = "") -> None:
     frame_count_padding = int(
         1 / scenario.dt
     )  # add short padding to create a short break before the loop (1sec)
@@ -62,7 +61,7 @@ def create_gif(scenario: Scenario, output_path: str,
             # a dictionary that holds the plot limits at each time step
             dict_plot_limits = get_dynamic_plot_limits(trajectory, frame_count)
         else:
-            warnings.warn("Unable to follow the ego vehicle is no trajectory is provided!")
+            # warnings.warn("Unable to follow the ego vehicle as no trajectory is provided!")
             dict_plot_limits = get_plot_limits(scenario, frame_count)
     else:
         dict_plot_limits = get_plot_limits(scenario, frame_count)
@@ -75,9 +74,9 @@ def create_gif(scenario: Scenario, output_path: str,
 
     dpi = 150
     if secondary_scenario is not None:
-        figsize = (10,5)
+        figsize = (10, 5)
     else:
-        figsize = (5,5)
+        figsize = (5, 5)
     fig = plt.figure(fig_num, dpi=dpi, figsize=figsize)
 
     if secondary_scenario is not None:
@@ -111,7 +110,8 @@ def create_gif(scenario: Scenario, output_path: str,
         if planning_problem is not None:
             draw_object(planning_problem, plot_limits=dict_plot_limits[0], ax=ax_main, handles=main_scenario_handle)
         if ego_dynamic_obstacle is not None:
-            draw_object(ego_dynamic_obstacle, plot_limits=dict_plot_limits[0], ax=ax_main, handles=ego_dyn_obstacle_handle,
+            draw_object(ego_dynamic_obstacle, plot_limits=dict_plot_limits[0], ax=ax_main,
+                        handles=ego_dyn_obstacle_handle,
                         draw_params={'time_begin': 0,
                                      'dynamic_obstacle': {'shape': {'facecolor': 'green'}}})
         fig.tight_layout()
@@ -145,18 +145,23 @@ def create_gif(scenario: Scenario, output_path: str,
 
     anim = FuncAnimation(fig, animate_plot, frames=frame_count, init_func=init_plot, blit=True, interval=interval)
 
-    file_name = str(scenario.scenario_id) + os.extsep + 'gif'
-    print(f"Saving {file_name}")
+
+
+    file_name = str(scenario.scenario_id) + suffix + os.extsep + 'gif'
+    print(f"Saving {file_name}...")
     anim.save(os.path.join(output_path, file_name), dpi=dpi, writer="ffmpeg")
     plt.close(fig)
-    print(f"{file_name} saved")
+    print(f"\t{file_name} saved.")
+
 
 def get_plot_limits(scenario: Scenario, frame_count):
     """
     The plot limits track the center of the ego vehicle.
     """
+
     def flatten(list_to_flat):
         return [item for sublist in list_to_flat for item in sublist]
+
     center_vertices = np.array(flatten([lanelet.center_vertices for lanelet in scenario.lanelet_network.lanelets]))
 
     min_coords = np.min(center_vertices, axis=0)
