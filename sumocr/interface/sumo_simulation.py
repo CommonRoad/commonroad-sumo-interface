@@ -395,23 +395,6 @@ class SumoSimulation:
         self._fetch_sumo_vehicles()
         self._silent = False
 
-        # when ego vehicles has not entered simulation: continue simulation
-        # j = 0
-        # while len(
-        #         self.ego_vehicles
-        # ) == 0 and j <= self.conf.simulation_steps * self.conf.delta_steps:
-        #     j += 1
-        #     traci.simulationStep()
-        #
-        #     self._fetch_sumo_vehicles()
-
-        if len(self.ego_vehicles) == 0:
-            self.logger.warning('No ego vehicles entered simulation.')
-        elif j > 1:
-            self.logger.warning(
-                f'Simulated {(j - 1) / self.conf.delta_steps} more steps until ego vehicle entered simulation.'
-            )
-
     def _fetch_sumo_vehicles(self):
         """
         Gets and stores all vehicle states from SUMO. Initializes ego vehicles when they enter simulation.
