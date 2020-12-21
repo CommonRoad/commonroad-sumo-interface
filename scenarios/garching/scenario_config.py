@@ -1,5 +1,6 @@
 from sumocr.sumo_config import DefaultConfig
 from commonroad.common.util import Interval
+from commonroad.scenario.obstacle import ObstacleType
 from typing import List
 import os
 
@@ -41,9 +42,9 @@ class Conf(DefaultConfig):
 
     # probability distribution of different vehicle classes. Do not need to sum up to 1.
     veh_distribution = {
-        'passenger': 4,
-        'truck': 1,
-        'bus': 0.3,
-        'bicycle': 1,
-        'pedestrian': 0
+        ObstacleType.CAR: 4,
+        ObstacleType.TRUCK: 1,
+        ObstacleType.BUS: 0.3,
+        ObstacleType.BICYCLE: 1,
+        ObstacleType.PEDESTRIAN: 0
     }
