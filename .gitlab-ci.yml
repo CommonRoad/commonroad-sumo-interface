@@ -1,4 +1,4 @@
-image: image: rasaford/commonroad-map-tool:v0.3
+image: rasaford/commonroad-map-tool:v0.3
 
 stages:
 - test
