@@ -66,6 +66,7 @@ sumo_sim.stop()
 ##
 ## WRITE TO FILE
 ##
+print("Done simulating")
 simulated_scenario = sumo_sim.commonroad_scenarios_all_time_steps()
 CommonRoadFileWriter(simulated_scenario,
                      None,

@@ -43,9 +43,9 @@ def get_route_files(config_file) -> List[str]:
 def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     """
     Creates empty nested dict structure for sumo2cr and cr2sumo dicts from id_convention and returns them.
-    
+
     :param id_convention: dict with mapping from object type to id start number
-    
+
     """
     sumo2cr = {}
     cr2sumo = {}
@@ -59,11 +59,10 @@ def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     return sumo2cr, cr2sumo
 
 
-def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str,
-                   ids_sumo2cr: dict, cr_ids: Set[int]) -> int:
-    """ 
+def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str, ids_sumo2cr: dict, cr_ids: Set[int]) -> int:
+    """
     Generates a new commonroad ID without adding it to any ID dictionary.
-    
+
     :param type: one of the keys in params.id_convention; the type defines the first digit of the cr_id
     :param sumo_id: id in sumo simulation
     :param ids_sumo2cr: dictionary of ids in sumo2cr
@@ -98,11 +97,11 @@ def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str,
 
 
 def cr2sumo(cr_id: int, ids_cr2sumo: dict) -> int:
-    """ 
+    """
     Takes CommonRoad ID and returns corresponding SUMO ID.
-    
+
     :param ids_cr2sumo: dictionary of ids in cr2sumo
-    
+
     """
 
     if type(cr_id) == list:
@@ -122,9 +121,9 @@ def cr2sumo(cr_id: int, ids_cr2sumo: dict) -> int:
 
 
 def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
-    """ 
-    Returns corresponding CommonRoad ID according to sumo id. 
-    
+    """
+    Returns corresponding CommonRoad ID according to sumo id.
+
     :param sumo_id: sumo id
     :param ids_sumo2cr: dictionary of ids in sumo2cr.
 
@@ -144,8 +143,8 @@ def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
 
 
 class NetError(Exception):
-    """ 
-    Exception raised if there is no net-file or multiple net-files. 
+    """
+    Exception raised if there is no net-file or multiple net-files.
 
     """
     def __init__(self, len):
@@ -159,8 +158,8 @@ class NetError(Exception):
 
 
 class RouteError(Exception):
-    """ 
-    Exception raised if there is no route-file. 
+    """
+    Exception raised if there is no route-file.
 
     """
     def __str__(self):
