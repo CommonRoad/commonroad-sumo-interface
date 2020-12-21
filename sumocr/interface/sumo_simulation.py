@@ -314,7 +314,7 @@ class SumoSimulation:
         """
         self.cr_scenario = Scenario(self.dt, self.conf.scenario_name)
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
-        self.cr_scenario.add_objects(self._get_cr_obstacles(time_step, add_ego=add_ego, start_0=start_0))
+        self.cr_scenario.add_objects(self._get_cr_obstacles_at_time(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
     def commonroad_scenarios_all_time_steps(self) -> Scenario:
@@ -326,7 +326,7 @@ class SumoSimulation:
         self.cr_scenario = Scenario(self.dt, self.conf.scenario_name)
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
 
-        self.cr_scenario.add_objects(self._get_all_cr_obstacles())
+        self.cr_scenario.add_objects(self._get_cr_obstacles_all())
         return self.cr_scenario
 
     def simulate_step(self) -> None:
@@ -371,28 +371,6 @@ class SumoSimulation:
         self._fetch_sumo_vehicles(self.current_time_step)
         self._fetch_sumo_pedestrians(self.current_time_step)
         self._silent = False
-
-    # <<<<<<< HEAD
-    #         # when ego vehicles has not entered simulation: continue simulation
-    #         j = 0
-    #         while len(
-    #                 self.ego_vehicles
-    #         ) == 0 and j <= self.conf.simulation_steps * self.conf.delta_steps:
-    #             j += 1
-    #             traci.simulationStep()
-    #
-    #             self._fetch_sumo_vehicles()
-    #             self._fetch_sumo_pedestrians()
-    #
-    #         if len(self.ego_vehicles) == 0:
-    #             self.logger.warning('No ego vehicles entered simulation.')
-    #         elif j > 1:
-    #             self.logger.warning(
-    #                 f'Simulated {(j - 1) / self.conf.delta_steps} more steps until ego vehicle entered simulation.'
-    #             )
-    #
-    # =======
-    # >>>>>>> develop
 
     def _fetch_sumo_vehicles(self, time_step: int):
         """
@@ -444,11 +422,9 @@ class SumoSimulation:
                         'obstacleVehicle'][veh_id]] = state
             elif veh_id in self.ids_sumo2cr['obstacleVehicle']:
                 # get obstacle vehicle state
-                self.obstacle_states[time_step][
-                    self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
-            elif not self._silent and not veh_id in self.ids_sumo2cr[
-                'egoVehicle']:
-                raise NotImplemented
+                self.obstacle_states[time_step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
+            elif not self._silent and not veh_id in self.ids_sumo2cr['egoVehicle']:
+                raise NotImplemented()
 
             """For testing with dummy_ego_simulation"""
             if not self._silent and self.dummy_ego_simulation and veh_id in self.ids_sumo2cr['egoVehicle']:
@@ -478,7 +454,7 @@ class SumoSimulation:
         for ped_id in person_ids:
             state = self._get_current_state_from_sumo(self.persondomain, str(ped_id), SUMO_PEDESTRIAN_PREFIX)
             if ped_id not in self.ids_sumo2cr[SUMO_PEDESTRIAN_PREFIX]:
-                # initializes new vehicle
+                # initializes new pedestrian
                 cr_id = self._create_cr_id(obstacle_type, ped_id, SUMO_PEDESTRIAN_PREFIX)
                 # read vehicle classes in sumo
                 vehicle_class = 'pedestrian'
@@ -536,7 +512,8 @@ class SumoSimulation:
                      acceleration=acceleration,
                      time_step=self.current_time_step)
 
-    def _get_cr_obstacles(self, time_step: int, add_ego: bool = False, start_0: bool = False) -> List[DynamicObstacle]:
+    def _get_cr_obstacles_at_time(self, time_step: int, add_ego: bool = False, start_0: bool = False) -> List[
+        DynamicObstacle]:
         """
         Gets current state of all vehicles in commonroad format from recorded simulation.
 
@@ -580,10 +557,9 @@ class SumoSimulation:
 
         if add_ego:
             obstacles.extend(self.get_ego_obstacles(time_step))
-
         return obstacles
 
-    def _get_all_cr_obstacles(self) -> List[DynamicObstacle]:
+    def _get_cr_obstacles_all(self) -> List[DynamicObstacle]:
         """
         For all recorded time steps, get states of all obstacles and convert them into commonroad dynamic obstacles. :return: list of dynamic obstacles
         """
@@ -614,29 +590,28 @@ class SumoSimulation:
                 "Simulation start time and end time are the same. Please set simulation interval."
 
             if len(state_list) > 4:
-                obstacle_trajectory = Trajectory(state_list[0].time_step,
-                                                 state_list[0:])
-                obstacle_prediction = TrajectoryPrediction(
-                    obstacle_trajectory, obstacle_shape)
-
+                obstacle_trajectory = Trajectory(state_list[0].time_step, state_list[0:])
+                obstacle_prediction = TrajectoryPrediction(obstacle_trajectory, obstacle_shape)
                 center_lanelets = None
                 shape_lanelets = None
                 if self.conf.add_lanelets_to_dyn_obstacles:
-                    center_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
-                        [initial_state.position])
-                    center_lanelets = set(center_lanelets[0]) if len(center_lanelets) > 0 else None
-                    shape_lanelets = self.cr_scenario.lanelet_network.find_lanelet_by_position(
-                        [initial_state.position + point for point in
-                         self.obstacle_shapes[veh_id].vertices])
-                    shape_lanelets = set(l_id for sublist in shape_lanelets for l_id in sublist)
+                    center_lanelets = {lanelet_id for lanelet_ids in
+                                       self.cr_scenario.lanelet_network.find_lanelet_by_position(
+                                           [initial_state.position])
+                                       for lanelet_id in lanelet_ids}
+                    shape_lanelets = {lanelet_id for lanelet_ids in
+                                      self.cr_scenario.lanelet_network.find_lanelet_by_position(
+                                          [initial_state.position + v
+                                           for v in self.obstacle_shapes[veh_id].vertices])
+                                      for lanelet_id in lanelet_ids}
                 dynamic_obstacle = DynamicObstacle(
                     obstacle_id=veh_id,
                     obstacle_type=obstacle_type,
                     initial_state=initial_state,
                     obstacle_shape=obstacle_shape,
                     prediction=obstacle_prediction,
-                    initial_center_lanelet_ids=center_lanelets,
-                    initial_shape_lanelet_ids=shape_lanelets)  # add a trajectory element
+                    initial_center_lanelet_ids=center_lanelets if center_lanelets else None,
+                    initial_shape_lanelet_ids=shape_lanelets if shape_lanelets else None)  # add a trajectory element
                 obstacles.append(dynamic_obstacle)
             else:
                 self.logger.debug(
