@@ -15,8 +15,8 @@ build_and_test:
   image: python:3.6
   stage: test
   script:
-    - pip install $HOME/commonroad-map-tool
     - pip install -r ./requirements.txt
+    - pip install $HOME/commonroad-map-tool
     - pip install -e .[tests]
     # - pip install -r ./test_requirements.txt
     - pytest tests
