@@ -1,0 +1,1 @@
+-e git+ssh://git@gitlab.lrz.de/cps/commonroad-map-tool#egg=crmapconverter
