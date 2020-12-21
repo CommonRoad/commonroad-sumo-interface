@@ -4,6 +4,8 @@ stages:
 - test
 
 before_script:
+- apt-get install libproj-dev proj-data proj-bin  
+- apt-get install libgeos-dev 
 - curl -O https://bootstrap.pypa.io/get-pip.py
 - python get-pip.py
 - pip install tox coverage
@@ -14,7 +16,7 @@ before_script:
 build_and_test:
   image: python:3.6
   stage: test
-  script:
+  script: 
     - pip install -r ./requirements.txt
     - pip install pyproj
     - pip install $HOME/commonroad-map-tool
