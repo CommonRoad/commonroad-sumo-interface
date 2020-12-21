@@ -4,8 +4,9 @@ stages:
 - test
 
 before_script:
-- apt-get install libproj-dev proj-data proj-bin  
-- apt-get install libgeos-dev 
+- apt-get -qq update
+- apt-get install -y libproj-dev proj-data proj-bin  
+- apt-get install -y libgeos-dev 
 - curl -O https://bootstrap.pypa.io/get-pip.py
 - python get-pip.py
 - pip install tox coverage
