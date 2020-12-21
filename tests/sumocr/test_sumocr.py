@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from commonroad.common.file_reader import CommonRoadFileReader
-from crmapconverter.sumo_map.cr2sumo import ScenarioException
+from crmapconverter.sumo_map.errors import ScenarioException
 
 from example_scripts.simulate_on_commonroad_map import simulate_cr_map
 from sumocr.interface.sumo_simulation import SumoSimulation
