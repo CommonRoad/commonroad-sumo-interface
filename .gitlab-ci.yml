@@ -7,13 +7,17 @@ before_script:
 - curl -O https://bootstrap.pypa.io/get-pip.py
 - python get-pip.py
 - pip install tox coverage
+- git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
+- git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
+
 
 build_and_test:
   image: python:3.6
   stage: test
   script:
+    - python $HOME/commonroad-map-tool/setup.py
     - pip install -r ./requirements.txt
     - pip install -e .[tests]
-    - pip install -r ./test_requirements.txt
+    # - pip install -r ./test_requirements.txt
     - pytest tests
     - coverage report -m || true
