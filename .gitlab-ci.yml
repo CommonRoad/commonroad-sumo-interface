@@ -1,4 +1,4 @@
-image: python
+image: gitlab.lrz.de:5005/cps/commonroad-sumo-manager:latest
 
 stages:
 - test
