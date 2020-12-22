@@ -4,10 +4,10 @@ stages:
 - test
 
 before_script:
-- apt-get -qq update
-- apt-get install -y libproj-dev proj-data proj-bin  
-- apt-get install -y libgeos-dev 
-- curl -O https://bootstrap.pypa.io/get-pip.py
+# - apt-get -qq update
+# - apt-get install -y libproj-dev proj-data proj-bin  
+# - apt-get install -y libgeos-dev 
+# - curl -O https://bootstrap.pypa.io/get-pip.py
 - python get-pip.py
 - pip install tox coverage
 - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
