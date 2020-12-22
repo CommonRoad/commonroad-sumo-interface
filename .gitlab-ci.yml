@@ -4,23 +4,17 @@ stages:
 - test
 
 before_script:
-# - apt-get -qq update
-# - apt-get install -y libproj-dev proj-data proj-bin  
-# - apt-get install -y libgeos-dev 
-# - curl -O https://bootstrap.pypa.io/get-pip.py
-# - python get-pip.py
 - pip install tox coverage
 - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
 - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
+- pip install -r ./requirements.txt
+- pip install pyproj
+- pip install $HOME/commonroad-map-tool
+- pip install -e .[tests]
+- pip install -r ./test_requirements.txt
 
-
-build_and_test:
+test:
   stage: test
   script: 
-    - pip install -r ./requirements.txt
-    - pip install pyproj
-    - pip install $HOME/commonroad-map-tool
-    - pip install -e .[tests]
-    - pip install -r ./test_requirements.txt
     - pytest tests
     - coverage report -m || true
