@@ -406,26 +406,11 @@ class SumoSimulation:
                 elif not self._silent:
                     # new obstacle vehicle
                     cr_id = self._create_cr_id('obstacleVehicle', veh_id, SUMO_VEHICLE_PREFIX)
-                    # read vehicle classes in sumo
                     vehicle_class = VEHICLE_TYPE_SUMO2CR[self.vehicledomain.getVehicleClass(str(veh_id))]
+                    shape = self._set_veh_params(self.vehicledomain, veh_id, vehicle_class)
+
                     self.obstacle_types[cr_id] = vehicle_class
-                    # sample dimensions from bounds
-                    vehicle_length_max = self.conf.veh_params['length'][vehicle_class]
-                    vehicle_width_max = self.conf.veh_params['width'][vehicle_class]
-                    rand_l = vehicle_length_max - self.conf.vehicle_length_interval + \
-                             np.random.randn(1)[0] * 0.5
-                    rand_l = min(vehicle_length_max, rand_l)
-                    rand_l = max(vehicle_length_max - 2 * self.conf.vehicle_length_interval, rand_l)
-                    rand_w = vehicle_width_max - self.conf.vehicle_width_interval + \
-                             np.random.randn(1)[0] * 0.1
-                    rand_w = min(vehicle_width_max, rand_w)
-                    rand_w = max(vehicle_width_max - 2 * self.conf.vehicle_width_interval, rand_w)
-
-                    # set the sampled dimensions via traci
-                    self.vehicledomain.setLength(str(veh_id), rand_l)
-                    self.vehicledomain.setWidth(str(veh_id), rand_w)
-
-                    self.obstacle_shapes[cr_id] = Rectangle(rand_l, rand_w)
+                    self.obstacle_shapes[cr_id] = shape
                     self.obstacle_states[time_step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
             elif veh_id in self.ids_sumo2cr['obstacleVehicle']:
                 # get obstacle vehicle state
@@ -461,21 +446,42 @@ class SumoSimulation:
         for ped_id in person_ids:
             state = self._get_current_state_from_sumo(self.persondomain, str(ped_id), SUMO_PEDESTRIAN_PREFIX)
             if ped_id not in self.ids_sumo2cr[SUMO_PEDESTRIAN_PREFIX]:
-                # initializes new pedestrian
+                # initialize new pedestrian
                 cr_id = self._create_cr_id(obstacle_type, ped_id, SUMO_PEDESTRIAN_PREFIX)
-                # read vehicle classes in sumo
                 vehicle_class = VEHICLE_TYPE_SUMO2CR[self.persondomain.getTypeID(ped_id).split("@")[0]]
-                self.obstacle_types[cr_id] = vehicle_class
-                width = self.conf.veh_params['width'][vehicle_class]
-                length = self.conf.veh_params['length'][vehicle_class]
-                self.persondomain.setWidth(str(ped_id), width)
-                self.persondomain.setLength(str(ped_id), length)
+                shape = self._set_veh_params(self.persondomain, ped_id, vehicle_class)
 
-                self.obstacle_shapes[cr_id] = Rectangle(width, length)
+                self.obstacle_types[cr_id] = vehicle_class
+                self.obstacle_shapes[cr_id] = shape
                 self.obstacle_states[time_step][self.ids_sumo2cr[obstacle_type][ped_id]] = state
             elif ped_id in self.ids_sumo2cr[obstacle_type]:
                 # get obstacle vehicle state
                 self.obstacle_states[time_step][self.ids_sumo2cr[obstacle_type][ped_id]] = state
+
+    def _set_veh_params(self, domain: Union[PersonDomain, VehicleDomain],
+                        veh_id: int,
+                        vehicle_class: ObstacleType) -> Rectangle:
+        try:
+            width = self.conf.veh_params["width"][vehicle_class]
+            length = self.conf.veh_params["length"][vehicle_class]
+            min_gap = self.conf.veh_params["minGap"][vehicle_class]
+            domain.setWidth(veh_id, width)
+            domain.setLength(veh_id, length)
+            domain.setMinGap(veh_id, min_gap)
+        except KeyError as e:
+            self.logger.warning(f"vehicle_class: {vehicle_class} is invalid")
+            raise e
+        try:
+            rand_float = lambda interval: float(np.random.uniform(interval.start, interval.end))
+            accel = rand_float(self.conf.veh_params["accel"][vehicle_class])
+            decel = rand_float(self.conf.veh_params["decel"][vehicle_class])
+            max_speed = rand_float(self.conf.veh_params["maxSpeed"][vehicle_class])
+            domain.setAccel(veh_id, accel)
+            domain.setDecel(veh_id, decel)
+            domain.setMaxSpeed(veh_id, max_speed)
+        # in case of a pedestrian domain
+        finally:
+            return Rectangle(length, width)
 
     def _get_current_state_from_sumo(self, domain: Union[PersonDomain, VehicleDomain], veh_id: str,
                                      sumo_prefix: str) -> State:

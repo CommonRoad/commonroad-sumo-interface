@@ -227,3 +227,4 @@ tools/Python/commonroad/doc/build/*
 *.idea/
 
 tests/outputs/
+src/

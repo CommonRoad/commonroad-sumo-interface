@@ -77,7 +77,7 @@ CommonRoadFileWriter(simulated_scenario,
                      location=scenario.location).write_scenario_to_file(
                          os.path.join(
                              output_folder,
-                             config.scenario_name + ".simulated.cr.xml"),
+                             config.scenario_name + ".simulated.xml"),
                          overwrite_existing_file=True)
 
 # create_video(sumo_sim, config.video_start, config.video_end, output_folder)

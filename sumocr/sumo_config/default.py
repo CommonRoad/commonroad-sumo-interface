@@ -1,7 +1,7 @@
 # sumo id prefix
 import os
 
-from typing import List
+from typing import List, Dict, Union
 from abc import ABCMeta, abstractmethod
 from commonroad.common.util import Interval
 from commonroad.scenario.obstacle import ObstacleType
@@ -125,7 +125,7 @@ class DefaultConfig(metaclass=ABCMeta):
     # default vehicle attributes to determine edge restrictions
 
     # vehicle attributes
-    veh_params = {
+    veh_params: Dict[str, Union[Dict[ObstacleType, float], Dict[ObstacleType, Interval]]] = {
         # maximum length
         'length': {
             ObstacleType.CAR: 5.0,
@@ -150,6 +150,7 @@ class DefaultConfig(metaclass=ABCMeta):
             ObstacleType.BICYCLE: 1.,
             ObstacleType.PEDESTRIAN: 0.25
         },
+        # the following values cannot be set of pedestrians
         'accel': {
             # default 2.9 m/s²
             ObstacleType.CAR: Interval(2, 2.9),
@@ -159,8 +160,6 @@ class DefaultConfig(metaclass=ABCMeta):
             ObstacleType.BUS: Interval(1, 1.4),
             # default 1.2
             ObstacleType.BICYCLE: Interval(1, 1.4),
-            # default 1.5
-            ObstacleType.PEDESTRIAN: Interval(1.3, 1.7),
         },
         'decel': {
             # default 7.5 m/s²
@@ -171,8 +170,6 @@ class DefaultConfig(metaclass=ABCMeta):
             ObstacleType.BUS: Interval(3, 4.5),
             # default 3
             ObstacleType.BICYCLE: Interval(2.5, 3.5),
-            # default 2
-            ObstacleType.PEDESTRIAN: Interval(1.5, 2.5),
         },
         'maxSpeed': {
             # default 180/3.6 m/s
@@ -183,8 +180,6 @@ class DefaultConfig(metaclass=ABCMeta):
             ObstacleType.BUS: 85 / 3.6,
             # default 85/3.6
             ObstacleType.BICYCLE: 25 / 3.6,
-            # default 5.4/3.6
-            ObstacleType.PEDESTRIAN: 5.4 / 3.6,
         }
     }
 
