@@ -531,8 +531,9 @@ class SumoSimulation:
                      acceleration=acceleration,
                      time_step=self.current_time_step)
 
-    def _get_cr_obstacles_at_time(self, time_step: int, add_ego: bool = False, start_0: bool = False) -> List[
-        DynamicObstacle]:
+    def _get_cr_obstacles_at_time(self, time_step: int,
+                                  add_ego: bool = False,
+                                  start_0: bool = False) -> List[DynamicObstacle]:
         """
         Gets current state of all vehicles in commonroad format from recorded simulation.
 
@@ -565,13 +566,15 @@ class SumoSimulation:
                                   for lanelet_id in lanelet_ids}
 
             obstacle_type = self.obstacle_types[veh_id]
+            signal_state = next((s for s in self.signal_states[veh_id] if s.time_step == state.time_step), None)
             dynamic_obstacle = DynamicObstacle(
                 obstacle_id=veh_id,
                 obstacle_type=obstacle_type,
                 initial_state=state,
                 obstacle_shape=self.obstacle_shapes[veh_id],
                 initial_center_lanelet_ids=center_lanelets if center_lanelets else None,
-                initial_shape_lanelet_ids=shape_lanelets if shape_lanelets else None)
+                initial_shape_lanelet_ids=shape_lanelets if shape_lanelets else None,
+                initial_signal_state=signal_state)
             obstacles.append(dynamic_obstacle)
 
         if add_ego:
