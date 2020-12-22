@@ -199,9 +199,9 @@ class SumoSignalIndices(enum.Enum):
 
 
 _defined_signals = {
-    SumoSignalIndices.VEH_SIGNAL_BLINKER_LEFT: "indicator_right",
-    SumoSignalIndices.VEH_SIGNAL_BLINKER_RIGHT: "indicator_left",
-    SumoSignalIndices.VEH_SIGNAL_BLINKER_EMERGENCY: "hazard_warning_lights",
+    # only the following signals are computed on every time step
+    SumoSignalIndices.VEH_SIGNAL_BLINKER_LEFT: "indicator_left",
+    SumoSignalIndices.VEH_SIGNAL_BLINKER_RIGHT: "indicator_right",
     SumoSignalIndices.VEH_SIGNAL_BRAKELIGHT: "braking_lights",
     SumoSignalIndices.VEH_SIGNAL_EMERGENCY_BLUE: "flashing_blue_lights"
 }
@@ -220,8 +220,8 @@ def get_signal_state(state: int, time_step: int) -> SignalState:
 
     args = {cr_name: get_bit(sumo_name.value) for sumo_name, cr_name in _defined_signals.items()}
     return SignalState(**{**args,
-                          # "horn" is not modelled by sumo, so has to be inserted manually
-                          **{"horn": False},
+                          # the following are not modelled by sumo, so have to be inserted manually
+                          **{"horn": False, "hazard_warning_lights": False},
                           **{"time_step": time_step}})
 
 
