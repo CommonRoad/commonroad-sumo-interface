@@ -6,7 +6,8 @@ import warnings
 from sumocr.sumo_config import plot_params, ID_DICT
 from typing import List, Tuple, Set
 from sumocr.sumo_config.default import SUMO_PEDESTRIAN_PREFIX, SUMO_VEHICLE_PREFIX
-from commonroad.scenario.obstacle import ObstacleType
+from commonroad.scenario.obstacle import ObstacleType, SignalState
+import enum
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -176,6 +177,52 @@ def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
                       )
     return None
     # raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
+
+
+class SumoSignalIndices(enum.Enum):
+    """All interpretations with their respective bit indices
+    ref.: https://sumo.dlr.de/docs/TraCI/Vehicle_Signalling.html"""
+    VEH_SIGNAL_BLINKER_RIGHT = 0
+    VEH_SIGNAL_BLINKER_LEFT = 1
+    VEH_SIGNAL_BLINKER_EMERGENCY = 2
+    VEH_SIGNAL_BRAKELIGHT = 3
+    VEH_SIGNAL_FRONTLIGHT = 4
+    VEH_SIGNAL_FOGLIGHT = 5
+    VEH_SIGNAL_HIGHBEAM = 6
+    VEH_SIGNAL_BACKDRIVE = 7
+    VEH_SIGNAL_WIPER = 8
+    VEH_SIGNAL_DOOR_OPEN_LEFT = 9
+    VEH_SIGNAL_DOOR_OPEN_RIGHT = 10
+    VEH_SIGNAL_EMERGENCY_BLUE = 11
+    VEH_SIGNAL_EMERGENCY_RED = 12
+    VEH_SIGNAL_EMERGENCY_YELLOW = 13
+
+
+_defined_signals = {
+    SumoSignalIndices.VEH_SIGNAL_BLINKER_LEFT: "indicator_right",
+    SumoSignalIndices.VEH_SIGNAL_BLINKER_RIGHT: "indicator_left",
+    SumoSignalIndices.VEH_SIGNAL_BLINKER_EMERGENCY: "hazard_warning_lights",
+    SumoSignalIndices.VEH_SIGNAL_BRAKELIGHT: "braking_lights",
+    SumoSignalIndices.VEH_SIGNAL_EMERGENCY_BLUE: "flashing_blue_lights"
+}
+
+
+def get_signal_state(state: int, time_step: int) -> SignalState:
+    """
+    Computes the CR Signal state from the sumo signals
+    """
+    bit_string = list(bin(state)[2:])
+
+    def get_bit(index: int) -> bool:
+        if index < 0 or index >= len(bit_string):
+            return False
+        return bool(bit_string[index])
+
+    args = {cr_name: get_bit(sumo_name.value) for sumo_name, cr_name in _defined_signals.items()}
+    return SignalState(**{**args,
+                          # "horn" is not modelled by sumo, so has to be inserted manually
+                          **{"horn": False},
+                          **{"time_step": time_step}})
 
 
 class NetError(Exception):

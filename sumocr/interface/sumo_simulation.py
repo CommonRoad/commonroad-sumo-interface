@@ -1,17 +1,16 @@
 import copy
 import logging
 import math
-import time
 import sys
 from collections import defaultdict
 from functools import lru_cache
-from typing import Dict, Union, Type, Tuple
+from typing import Dict, Union, Type
 
 import numpy as np
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.prediction.prediction import TrajectoryPrediction
-from commonroad.scenario.obstacle import DynamicObstacle
+from commonroad.scenario.obstacle import DynamicObstacle, SignalState
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State, Trajectory
 
@@ -59,9 +58,8 @@ class SumoSimulation:
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(ID_DICT)
 
-        self.obstacles: Dict[int, DynamicObstacle] = dict()
-
-        # TODO: remove the following
+        # veh_id -> List[SignalState]
+        self.signal_states: Dict[int, List[SignalState]] = defaultdict(list)
         self.obstacle_shapes: Dict[int, Rectangle] = dict()
         self.obstacle_types: Dict[int, ObstacleType] = dict()
         self.cached_position = {}  # caches position for orientation computation
@@ -391,6 +389,7 @@ class SumoSimulation:
             return
         for veh_id in vehicle_ids:
             state = self._get_current_state_from_sumo(self.vehicledomain, str(veh_id), SUMO_VEHICLE_PREFIX)
+
             # initializes new vehicle
             if veh_id not in self.ids_sumo2cr[SUMO_VEHICLE_PREFIX]:
                 if veh_id.startswith(EGO_ID_START) and not self._silent:
@@ -417,6 +416,13 @@ class SumoSimulation:
                 self.obstacle_states[time_step][self.ids_sumo2cr['obstacleVehicle'][veh_id]] = state
             elif not self._silent and veh_id not in self.ids_sumo2cr['egoVehicle']:
                 raise NotImplemented()
+
+            # read signal state
+            if not self._silent:
+                signal_states = get_signal_state(self.vehicledomain.getSignals(veh_id), self.current_time_step)
+                key = self.ids_sumo2cr['obstacleVehicle'][veh_id] \
+                    if veh_id in self.ids_sumo2cr['obstacleVehicle'] else self.ids_sumo2cr[EGO_ID_START][veh_id]
+                self.signal_states[key].append(signal_states)
 
             """For testing with dummy_ego_simulation"""
             if not self._silent and self.dummy_ego_simulation and veh_id in self.ids_sumo2cr['egoVehicle']:
@@ -617,6 +623,8 @@ class SumoSimulation:
                                           [initial_state.position + v
                                            for v in self.obstacle_shapes[veh_id].vertices])
                                       for lanelet_id in lanelet_ids}
+
+                signal_states = self.signal_states[veh_id]
                 dynamic_obstacle = DynamicObstacle(
                     obstacle_id=veh_id,
                     obstacle_type=obstacle_type,
@@ -624,7 +632,9 @@ class SumoSimulation:
                     obstacle_shape=obstacle_shape,
                     prediction=obstacle_prediction,
                     initial_center_lanelet_ids=center_lanelets if center_lanelets else None,
-                    initial_shape_lanelet_ids=shape_lanelets if shape_lanelets else None)  # add a trajectory element
+                    initial_shape_lanelet_ids=shape_lanelets if shape_lanelets else None,
+                    initial_signal_state=signal_states[0] if signal_states else None,
+                    signal_series=signal_states[1:] if signal_states else None)  # add a trajectory element
                 obstacles.append(dynamic_obstacle)
             else:
                 self.logger.debug(
