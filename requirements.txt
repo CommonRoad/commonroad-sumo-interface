@@ -5,6 +5,5 @@ lxml>=4.2.2
 networkx>=2.2
 Pillow>=7.0.0
 
-# commonroad-io>=2020.2
--e git+ssh://git@gitlab.lrz.de/cps/commonroad-io.git@develop#egg=commonroad-io
+commonroad-io>=2020.2
 
