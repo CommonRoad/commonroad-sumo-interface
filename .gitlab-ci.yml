@@ -15,7 +15,6 @@ before_script:
 
 
 build_and_test:
-  image: python:3.6
   stage: test
   script: 
     - pip install -r ./requirements.txt
