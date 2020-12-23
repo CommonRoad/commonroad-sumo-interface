@@ -1,8 +1,10 @@
 ##  Output SUMO Scenario
-# *.add.xml
-# *.net.xml
-# *.rou.xml
-# *.sumo.cfg
+*.add.xml
+*.net.xml
+*.rou.xml
+*.sumo.cfg
+*.mp4
+*.simulated.xml
 ## Additional files
 *.rou.alt.xml
 *.trips.xml

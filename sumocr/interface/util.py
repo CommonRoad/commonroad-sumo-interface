@@ -5,6 +5,8 @@ import warnings
 
 from sumocr.sumo_config import plot_params, ID_DICT
 from typing import List, Tuple, Set
+from sumocr.sumo_config.default import SUMO_PEDESTRIAN_PREFIX, SUMO_VEHICLE_PREFIX
+from commonroad.scenario.obstacle import ObstacleType
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -13,6 +15,41 @@ __version__ = "1.0.0"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
+
+# CommonRoad obstacle type to sumo type
+VEHICLE_TYPE_CR2SUMO = {
+    ObstacleType.UNKNOWN: "passenger",
+    ObstacleType.CAR: "passenger",
+    ObstacleType.TRUCK: "truck",
+    ObstacleType.BUS: "bus",
+    ObstacleType.BICYCLE: "bicycle",
+    ObstacleType.PEDESTRIAN: "pedestrian",
+    ObstacleType.PRIORITY_VEHICLE: "vip",
+    ObstacleType.PARKED_VEHICLE: "passenger",
+    ObstacleType.CONSTRUCTION_ZONE: "passenger",
+    ObstacleType.TRAIN: "rail",
+    ObstacleType.ROAD_BOUNDARY: "custom2",
+    ObstacleType.MOTORCYCLE: "motorcycle",
+    ObstacleType.TAXI: "taxi",
+    ObstacleType.BUILDING: "custom2",
+    ObstacleType.PILLAR: "custom2",
+    ObstacleType.MEDIAN_STRIP: "custom1"
+}
+# CommonRoad obstacle type to sumo type
+VEHICLE_TYPE_SUMO2CR = {
+    "DEFAULT_PEDTYPE": ObstacleType.PEDESTRIAN,
+    "passenger": ObstacleType.CAR,
+    "truck": ObstacleType.TRUCK,
+    "bus": ObstacleType.BUS,
+    "bicycle": ObstacleType.BICYCLE,
+    "pedestrian": ObstacleType.PEDESTRIAN,
+    "vip": ObstacleType.PRIORITY_VEHICLE,
+    "rail": ObstacleType.TRAIN,
+    "motorcycle": ObstacleType.MOTORCYCLE,
+    "taxi": ObstacleType.TAXI,
+    "custom2": ObstacleType.PILLAR,
+    "custom1": ObstacleType.MEDIAN_STRIP
+}
 
 
 def get_route_files(config_file) -> List[str]:
@@ -42,25 +79,26 @@ def get_route_files(config_file) -> List[str]:
 def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     """
     Creates empty nested dict structure for sumo2cr and cr2sumo dicts from id_convention and returns them.
-    
+
     :param id_convention: dict with mapping from object type to id start number
-    
+
     """
     sumo2cr = {}
     cr2sumo = {}
     for k in id_convention:
         sumo2cr[k] = {}
         cr2sumo[k] = {}
-    sumo2cr['all_ids'] = {}
-    cr2sumo['all_ids'] = {}
+    sumo2cr[SUMO_PEDESTRIAN_PREFIX] = {}
+    sumo2cr[SUMO_VEHICLE_PREFIX] = {}
+    cr2sumo[SUMO_PEDESTRIAN_PREFIX] = {}
+    cr2sumo[SUMO_VEHICLE_PREFIX] = {}
     return sumo2cr, cr2sumo
 
 
-def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
-                   lanelet_ids: Set[int]) -> int:
-    """ 
+def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str, ids_sumo2cr: dict, cr_ids: Set[int]) -> int:
+    """
     Generates a new commonroad ID without adding it to any ID dictionary.
-    
+
     :param type: one of the keys in params.id_convention; the type defines the first digit of the cr_id
     :param sumo_id: id in sumo simulation
     :param ids_sumo2cr: dictionary of ids in sumo2cr
@@ -69,16 +107,16 @@ def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
     if type not in ID_DICT:
         raise ValueError(
             '{0} is not a valid type of id_convention. Only allowed: {1}'.
-            format(type, ID_DICT.keys()))
+                format(type, ID_DICT.keys()))
     if sumo_id in ids_sumo2cr[type]:
         warnings.warn(
             'For this sumo_id there is already a commonroad id. No cr ID is generated'
         )
         return ids_sumo2cr[type][sumo_id]
-    elif sumo_id in ids_sumo2cr['all_ids']:
+    elif sumo_id in ids_sumo2cr[sumo_prefix]:
         raise ValueError(
             'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'
-            .format(sumo_id))
+                .format(sumo_id))
 
     if len(ids_sumo2cr[type]) > 0:
         counter = int(str(max(list(ids_sumo2cr[type].values())))[1:]) + 1
@@ -87,7 +125,7 @@ def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
 
     # prevent ids that taken for lanelets
     cr_id = int(str(ID_DICT[type]) + str(counter))
-    while cr_id in lanelet_ids:
+    while cr_id in cr_ids:
         counter += 1
         cr_id = int(str(ID_DICT[type]) + str(counter))
 
@@ -95,50 +133,57 @@ def generate_cr_id(type: str, sumo_id: int, ids_sumo2cr: dict,
 
 
 def cr2sumo(cr_id: int, ids_cr2sumo: dict) -> int:
-    """ 
-    Gets CommonRoad ID and returns corresponding SUMO ID.
-    
+    """
+    Takes CommonRoad ID and returns corresponding SUMO ID.
+
     :param ids_cr2sumo: dictionary of ids in cr2sumo
-    
+
     """
 
     if type(cr_id) == list:
-        print("id: " + str(cr_id) + ": " + str(ids_cr2sumo['all_ids']))
+        print("id: " + str(cr_id) + ": " +
+              str(ids_cr2sumo[SUMO_PEDESTRIAN_PREFIX] + ' ' +
+                  str(ids_cr2sumo[SUMO_VEHICLE_PREFIX])))
         print("\n")
 
     if cr_id is None:
         return None
-    elif cr_id in ids_cr2sumo['all_ids']:
-        return ids_cr2sumo['all_ids'][cr_id]
-    else:
-        raise ValueError('Commonroad id {0} does not exist.'.format(cr_id))
+    elif cr_id in ids_cr2sumo[SUMO_VEHICLE_PREFIX]:
+        return ids_cr2sumo[SUMO_VEHICLE_PREFIX][cr_id]
+    elif cr_id in ids_cr2sumo[SUMO_PEDESTRIAN_PREFIX]:
+        return ids_cr2sumo[SUMO_PEDESTRIAN_PREFIX][cr_id]
+    return None
+    # raise ValueError('Commonroad id {0} does not exist.'.format(cr_id))
 
 
 def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
-    """ 
-    Returns corresponding CommonRoad ID according to sumo id. 
-    
+    """
+    Returns corresponding CommonRoad ID according to sumo id.
+
     :param sumo_id: sumo id
     :param ids_sumo2cr: dictionary of ids in sumo2cr.
 
     """
     if sumo_id is None:
         return None
-    elif sumo_id in ids_sumo2cr['all_ids']:
-        return ids_sumo2cr['all_ids'][sumo_id]
-    else:
-        if sumo_id == "":
-            warnings.warn('Tried to convert id <empty string>. \
-                Check if your net file is complete (e. g. having internal-links,...)'
-                          )
-        raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
+    elif sumo_id in ids_sumo2cr[SUMO_VEHICLE_PREFIX]:
+        return ids_sumo2cr[SUMO_VEHICLE_PREFIX][sumo_id]
+    elif sumo_id in ids_sumo2cr[SUMO_PEDESTRIAN_PREFIX]:
+        return ids_sumo2cr[SUMO_PEDESTRIAN_PREFIX][sumo_id]
+    elif sumo_id == "":
+        warnings.warn('Tried to convert id <empty string>. \
+            Check if your net file is complete (e. g. having internal-links,...)'
+                      )
+    return None
+    # raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
 
 
 class NetError(Exception):
-    """ 
-    Exception raised if there is no net-file or multiple net-files. 
+    """
+    Exception raised if there is no net-file or multiple net-files.
 
     """
+
     def __init__(self, len):
         self.len = len
 
@@ -150,9 +195,10 @@ class NetError(Exception):
 
 
 class RouteError(Exception):
-    """ 
-    Exception raised if there is no route-file. 
+    """
+    Exception raised if there is no route-file.
 
     """
+
     def __str__(self):
         return repr('There is no route-file.')
