@@ -12,7 +12,7 @@ from commonroad.common.file_writer import CommonRoadFileWriter
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.visualization.video import create_video
 
-from scenarios.Madrid.scenario_config import Conf
+from scenarios.garching.scenario_config import Conf
 
 from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
 
@@ -66,6 +66,7 @@ sumo_sim.stop()
 ##
 ## WRITE TO FILE
 ##
+print("Done simulating")
 simulated_scenario = sumo_sim.commonroad_scenarios_all_time_steps()
 CommonRoadFileWriter(simulated_scenario,
                      None,
@@ -76,7 +77,7 @@ CommonRoadFileWriter(simulated_scenario,
                      location=scenario.location).write_scenario_to_file(
                          os.path.join(
                              output_folder,
-                             config.scenario_name + ".simulated.cr.xml"),
+                             config.scenario_name + ".simulated.xml"),
                          overwrite_existing_file=True)
 
-create_video(sumo_sim, config.video_start, config.video_end, output_folder)
+# create_video(sumo_sim, config.video_start, config.video_end, output_folder)

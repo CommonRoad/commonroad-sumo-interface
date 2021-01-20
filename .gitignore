@@ -214,7 +214,7 @@ TSWLatexianTemp*
 # build files doc
 tools/Python/commonroad/doc/build/*
 
-# auto folder when using emacs and auctex 
+# auto folder when using emacs and auctex
 /auto/*
 
 # python
@@ -227,3 +227,4 @@ tools/Python/commonroad/doc/build/*
 *.idea/
 
 tests/outputs/
+src/
