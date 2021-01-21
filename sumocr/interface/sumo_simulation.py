@@ -225,7 +225,7 @@ class SumoSimulation:
         if planning_problem_set is not None:
             for planning_problem in planning_problem_set.planning_problem_dict.values():
                 sumo_id = EGO_ID_START + self._create_sumo_id()
-                cr_id = self._create_cr_id(type='egoVehicle', sumo_id=sumo_id)
+                cr_id = self._create_cr_id(type='egoVehicle', sumo_id=sumo_id, sumo_prefix=EGO_ID_START)
                 self.vehicledomain.add(sumo_id, generic_route_id, typeID="DEFAULT_VEHTYPE",
                                        depart=None,
                                        departLane='first', departPos="base",
