@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on Fri Nov  6 10:44:11 2020 by Eclipse SUMO Version v1_2_0+5214-53edc58fcd
+<!-- generated on Thu Jan 21 11:13:40 2021 by Eclipse SUMO sumo Version 1.7.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
-        <net-file value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.net.xml"/>
-        <route-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.rou.xml"/>
-        <additional-files value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.add.xml"/>
+        <net-file value="/home/klischat/GIT_REPOS/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.net.xml"/>
+        <route-files value="/home/klischat/GIT_REPOS/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.rou.xml"/>
+        <additional-files value="/home/klischat/GIT_REPOS/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/DEU_A9-2_1_T-1.add.xml"/>
     </input>
 
     <output>
-        <lanechange-output value="/home/peterkocsis/work/2020_CommonRoad/HiWi/repos/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/output_lanechange.txt"/>
+        <lanechange-output value="/home/klischat/GIT_REPOS/sumo-interface/tests/common/../resources/test_sumo_simulation/DEU_A9-2_1_T-1/output_lanechange.txt"/>
     </output>
 
     <time>
@@ -21,6 +21,7 @@
     <processing>
         <lateral-resolution value="0"/>
         <ignore-route-errors value="true"/>
+        <collision.check-junctions value="true"/>
         <time-to-teleport value="-1"/>
         <lanechange.duration value="15"/>
     </processing>
@@ -31,7 +32,7 @@
     </report>
 
     <traci_server>
-        <remote-port value="37663"/>
+        <remote-port value="56203"/>
     </traci_server>
 
     <random_number>
