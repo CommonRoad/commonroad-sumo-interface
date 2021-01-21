@@ -6,7 +6,7 @@ stages:
 before_script:
 - pip install tox coverage
 - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
-- git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
+- git clone --branch bugfix-add-template-folder-to-manifest git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
 - pip install -r ./requirements.txt
 - pip install pyproj
 - pip install ./commonroad-map-tool
