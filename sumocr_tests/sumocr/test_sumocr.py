@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from commonroad.common.file_reader import CommonRoadFileReader
-from crmapconverter.sumo_map.cr2sumo import ScenarioException
+from crmapconverter.sumo_map.errors import ScenarioException
 
 from example_scripts.simulate_on_commonroad_map import simulate_cr_map
 from sumocr.interface.sumo_simulation import SumoSimulation
@@ -26,8 +26,9 @@ __maintainer__ = "Peter Kocsis"
 __email__ = "peter.kocsis@tum.de"
 __status__ = "Integration"
 
-resource_path = os.path.join(resource_root("scenarios"))
-output_path = output_root("test_sumocr")
+resource_path_cr = os.path.join(resource_root("cr_maps"))
+resource_path_sumo = os.path.join(resource_root("sumo_scenarios"))
+output_path = output_root("__pycache__")
 
 exception_whitelist = (ScenarioException,)
 
@@ -38,15 +39,22 @@ def collect_trajectory_based_scenarios(root_path: str):
     return [scenario for scenario in all_scenarios if pattern.match(scenario)]
 
 
+def collect_sumo_scenarios(root_path: str):
+    # all_scenarios = [str(path.relative_to(root_path)) for path in Path(root_path).rglob('*.xml')]
+    all_folders = [x[0] for x in os.walk(root_path)]
+    pattern = re.compile(r".+\d+_\d+_I-\d")
+    return next(os.walk(root_path))[1]
+
 @pytest.mark.timeout(300)
 @pytest.mark.parametrize(
     ("scenario_rel_path"),
-    collect_trajectory_based_scenarios(resource_path),
+    collect_trajectory_based_scenarios(resource_path_cr),
 )
+
 @module_test
 @functional
 def test_simulate_map(scenario_rel_path):
-    scenario_path = os.path.join(resource_path, scenario_rel_path)
+    scenario_path = os.path.join(resource_path_cr, scenario_rel_path)
     scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
 
     try:
@@ -63,27 +71,27 @@ def test_simulate_map(scenario_rel_path):
 
 @pytest.mark.timeout(300)
 @pytest.mark.parametrize(
-    ("scenario_rel_path"),
-    collect_trajectory_based_scenarios(resource_path),
+    ("sumo_scenario_rel_path"),
+    collect_sumo_scenarios(resource_path_sumo),
 )
 @module_test
 @functional
-def test_simulate_map_with_ego(scenario_rel_path):
-    scenario_path = os.path.join(resource_path, scenario_rel_path)
-    scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
+def test_simulate_map_with_ego(sumo_scenario_rel_path):
+    cr_scenario_path = os.path.join(resource_path_sumo, sumo_scenario_rel_path, sumo_scenario_rel_path + ".cr.xml")
+    scenario_output_folder = os.path.join(output_path, os.path.dirname(sumo_scenario_rel_path))
 
     # Expected scenario
-    cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path).open()
+    _, cr_planning_problem_set = CommonRoadFileReader(cr_scenario_path).open()
 
     try:
         # Simulation
-        scenario_name = get_scenario_name_from_crfile(scenario_path)
+        scenario_name = sumo_scenario_rel_path
         config = DefaultConfig()
         config.scenario_name = scenario_name
-        config.scenarios_path = resource_path
+        config.scenarios_path = resource_path_sumo
 
         # convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
-        scenario_wrapper = ScenarioWrapper.init_from_cr_file(scenario_path, config)
+        scenario_wrapper = ScenarioWrapper.init_from_scenario(config)
 
         sumo_sim = SumoSimulation()
         sumo_sim.planning_problem_set = cr_planning_problem_set
@@ -94,6 +102,7 @@ def test_simulate_map_with_ego(scenario_rel_path):
             commonroad_scenario = sumo_sim.commonroad_scenario_at_time_step(
                 sumo_sim.current_time_step)
 
+            # assert len(commonroad_scenario.obstacles) > 0
             # plan trajectories for all ego vehicles
             for id, ego_vehicle in ego_vehicles.items():
                 current_state = ego_vehicle.current_state

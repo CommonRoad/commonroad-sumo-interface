@@ -4,15 +4,11 @@ import matplotlib.pyplot as plt
 from commonroad.visualization.draw_dispatch_cr import draw_object
 import pathlib
 import xml.etree.ElementTree as et
-from xml.dom import minidom
-import numpy as np
 
 from commonroad.scenario.lanelet import LaneletNetwork
-from commonroad.common.util import Interval
 from commonroad.common.file_reader import CommonRoadFileReader
 
 from sumocr.interface.util import NetError
-from sumocr.sumo_config.pathConfig import DEFAULT_CFG_FILE
 from sumocr.sumo_config import DefaultConfig
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file
@@ -87,9 +83,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         sumo_cfg_file = os.path.join(config.scenarios_path,
                                      config.scenario_name + '.sumo.cfg')
         if cr_map_file is None:
-            cr_map_file = os.path.join(os.path.dirname(__file__),
-                                       '../../scenarios/',
-                                       config.scenario_name,
+            cr_map_file = os.path.join(config.scenarios_path,
                                        config.scenario_name + '.cr.xml')
 
         obj.initialize(config.scenario_name, sumo_cfg_file, cr_map_file,
@@ -151,25 +145,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         logging.info('write map to path', net_file)
         conversion_possible = cr2sumo_converter.convert_to_net_file(out_folder)
         assert conversion_possible, "Conversion from cr file to net file failed!"
-
-        # generate add file + rou file + cfg file in sumo
-        assert len(conf.ego_ids) <= conf.n_ego_vehicles,\
-            "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}"\
-            .format(len(conf.ego_ids),conf.n_ego_vehicles)
-        assert conf.n_ego_vehicles <= conf.n_vehicles_max
-
         sumo_scenario = cls()
-
-        # create files
-        add_file = sumo_scenario.generate_add_file(scenario_name, out_folder,
-                                                   conf.veh_distribution,
-                                                   conf.veh_params,
-                                                   conf.driving_params)
-        rou_file = generate_rou_file(net_file, out_folder, conf)
-        sumo_cfg_file = sumo_scenario.generate_cfg_file(
-            scenario_name, out_folder)
-
-        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_file,
+        sumo_scenario.initialize(scenario_name, cr2sumo_converter.sumo_cfg_file, cr_file,
                                  conf.ego_start_time)
         return sumo_scenario
 
@@ -204,123 +181,14 @@ class ScenarioWrapper(AbstractScenarioWrapper):
                                        'please provide a path to a CommonRoadMap using cr_map_path.')
             cr_map_path = convert_net_to_cr(net_file, out_folder)
 
-        add_file = sumo_scenario.generate_add_file(scenario_name, out_folder,
-                                                   conf.veh_distribution,
-                                                   conf.veh_params,
-                                                   conf.driving_params)
-        rou_file = generate_rou_file(net_file, out_folder, conf)
-        sumo_cfg_file = sumo_scenario.generate_cfg_file(
-            scenario_name, out_folder)
+        lanelet_network = CommonRoadFileReader(
+            cr_map_path).open_lanelet_network()
+        cr2sumo_converter = CR2SumoMapConverter(lanelet_network, conf)
+        cr2sumo_converter._generate_routes(net_file)
 
-        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_path,
+        sumo_scenario.initialize(scenario_name, cr2sumo_converter.sumo_cfg_file, cr_map_path,
                                  conf.ego_start_time)
         return sumo_scenario
-
-    @staticmethod
-    def generate_add_file(scenario_name: str, output_folder: str,
-                          veh_distribution: dict, veh_params: dict,
-                          driving_params: dict) -> str:
-        """
-        Generate additional file for sumo scenario to define attributes of different vehicle types.
-        :param scenario_name: name of the scenario used for the cfg file generation.
-        :param output_folder: the generated add file will be saved here
-        :param veh_distribution: probability distribution of different vehicle types
-        :param veh_params: parameters to define vehicle attributes when generating sumo traffic
-        :param driving_params: parameters to influence driving behavior when generating sumo traffic
-        :return: additional file
-        """
-        add_file = os.path.join(output_folder, scenario_name + '.add.xml')
-
-        # create file
-        domTree = minidom.Document()
-        additional_node = domTree.createElement("additional")
-        domTree.appendChild(additional_node)
-        vType_dist_node = domTree.createElement("vTypeDistribution")
-        vType_dist_node.setAttribute("id", "DEFAULT_VEHTYPE")
-        additional_node.appendChild(vType_dist_node)
-
-        for veh_type, probability in veh_distribution.items():
-            if probability != 0:
-                vType_node = domTree.createElement("vType")
-                vType_node.setAttribute("id", veh_type)
-                vType_node.setAttribute("guiShape", veh_type)
-                vType_node.setAttribute("vClass", veh_type)
-                vType_node.setAttribute("probability", str(probability))
-                for att_name, setting in veh_params.items():
-                    att_value = setting[veh_type]
-                    if type(att_value) is Interval:
-                        att_value = np.random.uniform(att_value.start,
-                                                      att_value.end, 1)[0]
-                        att_value = str("{0:.2f}".format(att_value))
-                    else:
-                        att_value = str(att_value)
-                    vType_node.setAttribute(att_name, att_value)
-                for att_name, value_interval in driving_params.items():
-                    att_value = np.random.uniform(value_interval.start,
-                                                  value_interval.end, 1)[0]
-                    vType_node.setAttribute(att_name,
-                                            str("{0:.2f}".format(att_value)))
-                vType_dist_node.appendChild(vType_node)
-            #     print("The probability of the vehicle type %s is %s." % (veh_type, probability))
-            # else:
-            #     print("The probability of the vehicle type %s is 0." % veh_type)
-        fileHandle = open(add_file, "w")
-        domTree.documentElement.writexml(fileHandle,
-                                         addindent="    ",
-                                         newl="\n")
-        fileHandle.close()
-        print("Additional file written to %s" % add_file)
-
-        return add_file
-
-    @staticmethod
-    def generate_cfg_file(scenario_name: str, output_folder: str) -> str:
-        """
-        Generates the configuration file according to the scenario name to the specified output folder.
-
-        :param scenario_name: name of the scenario used for the cfg file generation.
-        :param output_folder: the generated cfg file will be saved here
-
-        :return: the path of the generated cfg file.
-        """
-
-        sumo_cfg_file = os.path.join(output_folder,
-                                     scenario_name + '.sumo.cfg')
-        tree = et.parse(
-            os.path.join(os.path.dirname(__file__), '../../',
-                         DEFAULT_CFG_FILE), )
-        tree.findall(
-            '*/net-file')[0].attrib['value'] = scenario_name + '.net.xml'
-        tree.findall(
-            '*/route-files')[0].attrib['value'] = scenario_name + '.rou.xml'
-        add_file = os.path.join(output_folder, scenario_name + '.add.xml')
-        if os.path.exists(add_file):
-            tree.findall('*/additional-files'
-                         )[0].attrib['value'] = scenario_name + '.add.xml'
-        for elem in tree.iter():
-            if (elem.text):
-                elem.text = elem.text.strip()
-            if (elem.tail):
-                elem.tail = elem.tail.strip()
-        rough_string = et.tostring(tree.getroot(), encoding='utf-8')
-        reparsed = minidom.parseString(rough_string)
-        text = reparsed.toprettyxml(indent="\t", newl="\n")
-        file = open(sumo_cfg_file, "w")
-        file.write(text)
-
-        return sumo_cfg_file
-
-    def rebase_paths(self, scenario_root_folder: str):
-        """
-        Rebases all the member paths to the given root folder
-        """
-        self.net_file = os.path.join(scenario_root_folder,
-                                                 os.path.split(self.net_file)[1])
-        self.sumo_cfg_file = os.path.join(scenario_root_folder,
-                                                      os.path.split(self.sumo_cfg_file)[
-                                                          1])
-        self.cr_map_file = os.path.join(scenario_root_folder,
-                                                    os.path.split(self.cr_map_file)[1])
 
     def _get_net_file(self, sumo_cfg_file: str) -> str:
         """
