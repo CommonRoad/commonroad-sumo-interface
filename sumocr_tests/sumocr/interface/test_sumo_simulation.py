@@ -168,5 +168,6 @@ def test_ego_simulate_step(initial_state, expected_next_state):
     out_next_state = ego_next.current_state
     sumo_sim.stop()
 
-    assert deep_compare(expected_next_state, out_next_state,
-                        rtol=0.01, atol=0.001)
+    np.testing.assert_equal(expected_next_state.position, out_next_state.position)
+    np.testing.assert_equal(expected_next_state.orientation, out_next_state.orientation)
+    np.testing.assert_equal(expected_next_state.velocity, out_next_state.velocity)

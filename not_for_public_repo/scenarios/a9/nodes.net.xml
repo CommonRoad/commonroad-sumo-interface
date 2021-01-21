@@ -1,6 +1,0 @@
-<!-- generated on 2020-11-05 16:38:18.015309 by sumo_server.py v1_2_0+5214-53edc58fcd
--->
-<nodes>
-	<node id="1" type="from" x="225.19" y="-0.05382500000000001"/>
-	<node id="2" type="to" x="-0.14983750000000007" y="2328.9132"/>
-</nodes>

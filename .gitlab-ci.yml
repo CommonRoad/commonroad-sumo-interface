@@ -1,0 +1,20 @@
+image: rasaford/commonroad-map-tool:v0.3
+
+stages:
+- test
+
+before_script:
+- pip install tox coverage
+- git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
+- git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
+- pip install -r ./requirements.txt
+- pip install pyproj
+- pip install $HOME/commonroad-map-tool
+- pip install -e .[tests]
+- pip install -r ./test_requirements.txt
+
+test:
+  stage: test
+  script: 
+    - pytest tests
+    - coverage report -m || true
