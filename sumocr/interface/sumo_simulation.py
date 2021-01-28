@@ -160,50 +160,6 @@ class SumoSimulation:
 
         return logger
 
-    # only for cr_scenario automatic generation tool
-    def _initialize_new(self, conf: Type[DefaultConfig] = None, sumo_scenario_folder: str = None) -> None:
-        # only for cr_scenario automatic generation tool
-        """
-        Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
-        :param conf: scenario configuraion
-        :param sumo_scenario_folder: scenario_directory of sumo intermediate files
-        """
-        if conf is not None:
-            self.conf = conf
-        self.scenarios = AbstractScenarioWrapper.init_from_scenario(
-            conf, self.conf.scenario_name)
-
-        self.dt = self.conf.dt
-        self.dt_sumo = self.conf.dt / self.conf.delta_steps
-        self.delta_steps = self.conf.delta_steps
-
-        if self.conf.with_sumo_gui:
-            warnings.warn('Continuous lane change currently not implemented')
-            traci.start([
-                SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
-                "--lateral-resolution", self.conf.lateral_resolution
-            ])
-        else:
-            traci.start([
-                SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
-                "--lateral-resolution", self.conf.lateral_resolution
-            ])
-
-        # simulate until ego_time_start
-        self.__presimulation_silent(self.conf.presimulation_steps)
-
-        # initializes vehicle positions (and ego vehicles, if defined in .rou file)
-        # TODO: when planning problem is known, init ego_vehicles also from there
-        if self.planning_problem_set is not None:
-            if len(self.ego_vehicles) > 0:
-                warnings.warn('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined '
-                              'through .rou file and planning problem. Is that intended?')
-            self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
-
     def init_ego_vehicles_from_planning_problem(
         self, planning_problem_set: PlanningProblemSet) -> None:
         """
@@ -293,20 +249,6 @@ class SumoSimulation:
         Time step should not be set manually.
         """
         raise (ValueError('Time step should not be set manually'))
-
-    def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False):
-        """
-        Plots commonroad road network without vehicles or obstacles.
-
-        :param with_lane_id: if set to true, the lane id will also be printed.
-        :param with_succ_pred: if set to true, the successor and predecessor lanelets will be printed.
-        :param with_adj: if set to true, adjacant lanelets will be printed.
-        :param with_speed: if set to true, the speed limit will be printed.
-        """
-        self.scenarios.print_lanelet_net(with_lane_id=with_lane_id,
-                                         with_succ_pred=with_succ_pred,
-                                         with_adj=with_adj,
-                                         with_speed=with_speed)
 
     def commonroad_scenario_at_time_step(self, time_step: int, add_ego=False, start_0=True) -> Scenario:
         """
