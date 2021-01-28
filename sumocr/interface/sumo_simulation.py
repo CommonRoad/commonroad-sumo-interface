@@ -320,6 +320,12 @@ class SumoSimulation:
         """
         self.cr_scenario = Scenario(self.dt, self.conf.scenario_name)
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
+
+        # remove old obstacles from lanes
+        # this is only necessary if obstacles are added to lanelets
+        for lanelet in self.cr_scenario.lanelet_network.lanelets:
+            lanelet.dynamic_obstacles_on_lanelet = {}
+
         self.cr_scenario.add_objects(self._get_cr_obstacles_at_time(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
