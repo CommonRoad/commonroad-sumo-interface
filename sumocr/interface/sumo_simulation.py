@@ -9,6 +9,7 @@ from typing import Dict, Union, Type
 import numpy as np
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblemSet
+from commonroad.common.util import Interval
 from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.obstacle import DynamicObstacle, SignalState
 from commonroad.scenario.scenario import Scenario
@@ -473,10 +474,18 @@ class SumoSimulation:
     def _set_veh_params(self, domain: Union[PersonDomain, VehicleDomain],
                         veh_id: int,
                         vehicle_class: ObstacleType) -> Rectangle:
+
+        def sample(val: Union[Interval, float]) -> float:
+            if isinstance(val, Interval):
+                assert 0 <= val.start <= val.end, f"All values in the interval need to be positive: {val}"
+                return float(np.random.uniform(val.start, val.end))
+            else:
+                return val
+
         try:
-            width = self.conf.veh_params["width"][vehicle_class]
-            length = self.conf.veh_params["length"][vehicle_class]
-            min_gap = self.conf.veh_params["minGap"][vehicle_class]
+            width = sample(self.conf.veh_params["width"][vehicle_class])
+            length = sample(self.conf.veh_params["length"][vehicle_class])
+            min_gap = sample(self.conf.veh_params["minGap"][vehicle_class])
             domain.setWidth(veh_id, width)
             domain.setLength(veh_id, length)
             domain.setMinGap(veh_id, min_gap)
@@ -484,10 +493,9 @@ class SumoSimulation:
             self.logger.warning(f"vehicle_class: {vehicle_class} is invalid")
             raise e
         try:
-            rand_float = lambda interval: float(np.random.uniform(interval.start, interval.end))
-            accel = rand_float(self.conf.veh_params["accel"][vehicle_class])
-            decel = rand_float(self.conf.veh_params["decel"][vehicle_class])
-            max_speed = rand_float(self.conf.veh_params["maxSpeed"][vehicle_class])
+            accel = sample(self.conf.veh_params["accel"][vehicle_class])
+            decel = sample(self.conf.veh_params["decel"][vehicle_class])
+            max_speed = sample(self.conf.veh_params["maxSpeed"][vehicle_class])
             domain.setAccel(veh_id, accel)
             domain.setDecel(veh_id, decel)
             domain.setMaxSpeed(veh_id, max_speed)
