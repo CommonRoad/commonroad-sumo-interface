@@ -211,14 +211,13 @@ def get_signal_state(state: int, time_step: int) -> SignalState:
     """
     Computes the CR Signal state from the sumo signals
     """
-    bit_string = list(bin(state)[2:])
+    binary = list(reversed(bin(state)[2:]))
+    max_signal_index: int = max([s.value for s in SumoSignalIndices])
+    bit_string: List[bool] = [binary[i] == "1" if i < len(binary) else False
+                              for i in range(max_signal_index + 1)]
 
-    def get_bit(index: int) -> bool:
-        if index < 0 or index >= len(bit_string):
-            return False
-        return bool(bit_string[index])
-
-    args = {cr_name: get_bit(sumo_name.value) for sumo_name, cr_name in _defined_signals.items()}
+    args = {cr_name: bit_string[sumo_name.value]
+            for sumo_name, cr_name in _defined_signals.items()}
     return SignalState(**{**args,
                           # the following are not modelled by sumo, so have to be inserted manually
                           **{"horn": False, "hazard_warning_lights": False},
