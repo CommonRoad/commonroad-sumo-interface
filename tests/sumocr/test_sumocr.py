@@ -17,7 +17,6 @@ from sumocr.sumo_config import DefaultConfig
 from tests.common.marker import *
 from tests.common.path import resource_root, output_root
 
-
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical System Group"
 __credits__ = []
@@ -45,12 +44,15 @@ def collect_sumo_scenarios(root_path: str):
     pattern = re.compile(r".+\d+_\d+_I-\d")
     return next(os.walk(root_path))[1]
 
+
 @pytest.mark.timeout(300)
 @pytest.mark.parametrize(
-    ("scenario_rel_path"),
-    collect_trajectory_based_scenarios(resource_path_cr),
+    "scenario_rel_path", [
+        "DEU_Test-1_1_T-1.xml",
+        "DEU_Test-2_1_T-1.xml",
+        "USA_US101-12_3_T-1.xml",
+    ],
 )
-
 @module_test
 @functional
 def test_simulate_map(scenario_rel_path):
@@ -71,8 +73,7 @@ def test_simulate_map(scenario_rel_path):
 
 @pytest.mark.timeout(300)
 @pytest.mark.parametrize(
-    ("sumo_scenario_rel_path"),
-    collect_sumo_scenarios(resource_path_sumo),
+    "sumo_scenario_rel_path", collect_sumo_scenarios(resource_path_sumo),
 )
 @module_test
 @functional

@@ -216,7 +216,7 @@ def get_signal_state(state: int, time_step: int) -> SignalState:
     def get_bit(index: int) -> bool:
         if index < 0 or index >= len(bit_string):
             return False
-        return bool(bit_string[index])
+        return bit_string[index] == "1"
 
     args = {cr_name: get_bit(sumo_name.value) for sumo_name, cr_name in _defined_signals.items()}
     return SignalState(**{**args,
