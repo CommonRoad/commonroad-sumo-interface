@@ -249,3 +249,19 @@ class RouteError(Exception):
 
     def __str__(self):
         return repr('There is no route-file.')
+
+
+class EgoCollisionError(Exception):
+    """
+    Exception raised if the ego vehicle collides with another vehicle
+
+    """
+    def __init__(self, time_step=None):
+        super().__init__()
+        self.time_step = time_step
+
+    def __str__(self):
+        if self.time_step is not None:
+            return repr(f'Ego vehicle collides at current simulation step = {self.time_step}!')
+        else:
+            return repr(f'Ego vehicle collides at current simulation step!')

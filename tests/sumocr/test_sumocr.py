@@ -11,6 +11,7 @@ from crmapconverter.sumo_map.errors import ScenarioException
 
 from example_scripts.simulate_on_commonroad_map import simulate_cr_map
 from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.interface.util import EgoCollisionError
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile
 from sumocr.sumo_config import DefaultConfig
@@ -30,7 +31,7 @@ resource_path_cr = os.path.join(resource_root("cr_maps"))
 resource_path_sumo = os.path.join(resource_root("sumo_scenarios"))
 output_path = output_root("__pycache__")
 
-exception_whitelist = (ScenarioException,)
+exception_whitelist = (ScenarioException,EgoCollisionError)
 
 
 def collect_trajectory_based_scenarios(root_path: str):

@@ -332,9 +332,10 @@ class SumoSimulation:
 
         """
         vehicle_ids = self.vehicledomain.getIDList()
-
+        self.check_ego_collisions(raise_error=True)
         if not vehicle_ids:
             return
+
         for veh_id in vehicle_ids:
             state = self._get_current_state_from_sumo(self.vehicledomain, str(veh_id), SUMO_VEHICLE_PREFIX)
 
@@ -411,6 +412,22 @@ class SumoSimulation:
             elif ped_id in self.ids_sumo2cr[obstacle_type]:
                 # get obstacle vehicle state
                 self.obstacle_states[time_step][self.ids_sumo2cr[obstacle_type][ped_id]] = state
+
+    def check_ego_collisions(self, raise_error=True):
+        """
+        Checks if the ego vehicle is colliding in the current time step of the simulation.
+        :param raise_error: raise EgoCollisionError, other return False
+        :return: False if collision occurs, True otherwise
+        """
+        colliding_vehicle_ids = self.simulationdomain.getCollidingVehiclesIDList()
+        for id_ in colliding_vehicle_ids:
+            if EGO_ID_START in id_:
+                if raise_error:
+                    raise EgoCollisionError(self.current_time_step)
+                else:
+                    return False
+
+        return True
 
     def _set_veh_params(self, domain: Union[PersonDomain, VehicleDomain],
                         veh_id: int,
