@@ -160,50 +160,6 @@ class SumoSimulation:
 
         return logger
 
-    # only for cr_scenario automatic generation tool
-    def _initialize_new(self, conf: Type[DefaultConfig] = None, sumo_scenario_folder: str = None) -> None:
-        # only for cr_scenario automatic generation tool
-        """
-        Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
-        :param conf: scenario configuraion
-        :param sumo_scenario_folder: scenario_directory of sumo intermediate files
-        """
-        if conf is not None:
-            self.conf = conf
-        self.scenarios = AbstractScenarioWrapper.init_from_scenario(
-            conf, self.conf.scenario_name)
-
-        self.dt = self.conf.dt
-        self.dt_sumo = self.conf.dt / self.conf.delta_steps
-        self.delta_steps = self.conf.delta_steps
-
-        if self.conf.with_sumo_gui:
-            warnings.warn('Continuous lane change currently not implemented')
-            traci.start([
-                SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
-                "--lateral-resolution", self.conf.lateral_resolution
-            ])
-        else:
-            traci.start([
-                SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
-                "--lateral-resolution", self.conf.lateral_resolution
-            ])
-
-        # simulate until ego_time_start
-        self.__presimulation_silent(self.conf.presimulation_steps)
-
-        # initializes vehicle positions (and ego vehicles, if defined in .rou file)
-        # TODO: when planning problem is known, init ego_vehicles also from there
-        if self.planning_problem_set is not None:
-            if len(self.ego_vehicles) > 0:
-                warnings.warn('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined '
-                              'through .rou file and planning problem. Is that intended?')
-            self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
-
     def init_ego_vehicles_from_planning_problem(
         self, planning_problem_set: PlanningProblemSet) -> None:
         """
@@ -294,20 +250,6 @@ class SumoSimulation:
         """
         raise (ValueError('Time step should not be set manually'))
 
-    def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False):
-        """
-        Plots commonroad road network without vehicles or obstacles.
-
-        :param with_lane_id: if set to true, the lane id will also be printed.
-        :param with_succ_pred: if set to true, the successor and predecessor lanelets will be printed.
-        :param with_adj: if set to true, adjacant lanelets will be printed.
-        :param with_speed: if set to true, the speed limit will be printed.
-        """
-        self.scenarios.print_lanelet_net(with_lane_id=with_lane_id,
-                                         with_succ_pred=with_succ_pred,
-                                         with_adj=with_adj,
-                                         with_speed=with_speed)
-
     def commonroad_scenario_at_time_step(self, time_step: int, add_ego=False, start_0=True) -> Scenario:
         """
         Creates and returns a commonroad scenario at the given time_step. Initial time_step=0 for all obstacles.
@@ -320,6 +262,12 @@ class SumoSimulation:
         """
         self.cr_scenario = Scenario(self.dt, self.conf.scenario_name)
         self.cr_scenario.lanelet_network = self.scenarios.lanelet_network
+
+        # remove old obstacles from lanes
+        # this is only necessary if obstacles are added to lanelets
+        for lanelet in self.cr_scenario.lanelet_network.lanelets:
+            lanelet.dynamic_obstacles_on_lanelet = {}
+
         self.cr_scenario.add_objects(self._get_cr_obstacles_at_time(time_step, add_ego=add_ego, start_0=start_0))
         return self.cr_scenario
 
@@ -384,9 +332,10 @@ class SumoSimulation:
 
         """
         vehicle_ids = self.vehicledomain.getIDList()
-
+        self.check_ego_collisions(raise_error=True)
         if not vehicle_ids:
             return
+
         for veh_id in vehicle_ids:
             state = self._get_current_state_from_sumo(self.vehicledomain, str(veh_id), SUMO_VEHICLE_PREFIX)
 
@@ -463,6 +412,22 @@ class SumoSimulation:
             elif ped_id in self.ids_sumo2cr[obstacle_type]:
                 # get obstacle vehicle state
                 self.obstacle_states[time_step][self.ids_sumo2cr[obstacle_type][ped_id]] = state
+
+    def check_ego_collisions(self, raise_error=True):
+        """
+        Checks if the ego vehicle is colliding in the current time step of the simulation.
+        :param raise_error: raise EgoCollisionError, other return False
+        :return: False if collision occurs, True otherwise
+        """
+        colliding_vehicle_ids = self.simulationdomain.getCollidingVehiclesIDList()
+        for id_ in colliding_vehicle_ids:
+            if EGO_ID_START in id_:
+                if raise_error:
+                    raise EgoCollisionError(self.current_time_step)
+                else:
+                    return False
+
+        return True
 
     def _set_veh_params(self, domain: Union[PersonDomain, VehicleDomain],
                         veh_id: int,
