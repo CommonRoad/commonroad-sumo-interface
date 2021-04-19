@@ -14,9 +14,9 @@ from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file
 
 try:
-    from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
-    from crmapconverter.sumo_map.config import SumoConfig
-    from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
+    from crdesigner.conversion.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crdesigner.conversion.sumo_map.config import SumoConfig
+    from crdesigner.conversion.sumo_map.sumo2cr import convert_net_to_cr
     cr_map_converter_installed = True
 except ImportError:
     cr_map_converter_installed = False

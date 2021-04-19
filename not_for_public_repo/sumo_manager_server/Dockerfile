@@ -13,7 +13,7 @@ ARG COMMONROAD_PTH="/usr/lib/python${PYTHON_VERSION}/site-packages/commonroad.pt
 # xxxxxxxxxxxx Intermediate layer xxxxxxxxxxxxx
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-FROM ubuntu:18.04 as intermediate
+FROM python:3.7-slim as intermediate
 LABEL Description="Intermediate layer of Dockerised Simulation of Urban MObility(SUMO) with Smooth-Lane-Change Option for CommonRoad"
 
 # Turn off interactive install
@@ -53,7 +53,7 @@ RUN ssh-keyscan gitlab.lrz.de >> /root/.ssh/known_hosts
 
 RUN apt-get -qq install \
     git \
-    python${PYTHON_VERSION} \
+#    python${PYTHON_VERSION} \
     wget \
     curl\
     g++ \

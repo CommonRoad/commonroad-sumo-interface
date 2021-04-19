@@ -7,11 +7,12 @@ from copy import deepcopy
 from pathlib import Path
 
 from commonroad.common.file_reader import CommonRoadFileReader
-from crmapconverter.sumo_map.errors import ScenarioException
+from crdesigner.conversion.sumo_map.errors import ScenarioException
 
 from example_scripts.simulate_on_commonroad_map import simulate_cr_map
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.interface.util import EgoCollisionError
+
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile
 from sumocr.sumo_config import DefaultConfig
