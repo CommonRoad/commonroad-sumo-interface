@@ -444,19 +444,19 @@ class SumoSimulation:
                 return val
 
         try:
-            width = sample(self.conf.veh_params["width"][vehicle_class.value])
-            length = sample(self.conf.veh_params["length"][vehicle_class.value])
-            min_gap = sample(self.conf.veh_params["minGap"][vehicle_class.value])
+            width = sample(self.conf.veh_params["width"][vehicle_class])
+            length = sample(self.conf.veh_params["length"][vehicle_class])
+            min_gap = sample(self.conf.veh_params["minGap"][vehicle_class])
             domain.setWidth(veh_id, width)
             domain.setLength(veh_id, length)
             domain.setMinGap(veh_id, min_gap)
         except KeyError as e:
-            self.logger.warning(f"vehicle_class: {vehicle_class.value} is invalid")
+            self.logger.warning(f"vehicle_class: {vehicle_class} is invalid")
             raise e
         try:
-            accel = sample(self.conf.veh_params["accel"][vehicle_class.value])
-            decel = sample(self.conf.veh_params["decel"][vehicle_class.value])
-            max_speed = sample(self.conf.veh_params["maxSpeed"][vehicle_class.value])
+            accel = sample(self.conf.veh_params["accel"][vehicle_class])
+            decel = sample(self.conf.veh_params["decel"][vehicle_class])
+            max_speed = sample(self.conf.veh_params["maxSpeed"][vehicle_class])
             domain.setAccel(veh_id, accel)
             domain.setDecel(veh_id, decel)
             domain.setMaxSpeed(veh_id, max_speed)
