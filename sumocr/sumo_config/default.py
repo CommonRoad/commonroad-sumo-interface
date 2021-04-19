@@ -125,7 +125,7 @@ class DefaultConfig(metaclass=ABCMeta):
     # default vehicle attributes to determine edge restrictions
 
     # vehicle attributes
-    veh_params: Dict[str, Union[Dict[ObstacleType, float], Dict[ObstacleType, Interval]]] = {
+    veh_params: Dict[str, Dict[ObstacleType, Union[Interval, float]]] = {
         # maximum length
         'length': {
             ObstacleType.CAR: 5.0,
