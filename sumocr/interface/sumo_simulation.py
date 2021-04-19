@@ -4,14 +4,14 @@ import math
 import sys
 from collections import defaultdict
 from functools import lru_cache
-from typing import Dict, Union, Type
+from typing import Dict, Union
 
 import numpy as np
+from commonroad.common.util import Interval
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblemSet
-from commonroad.common.util import Interval
 from commonroad.prediction.prediction import TrajectoryPrediction
-from commonroad.scenario.obstacle import DynamicObstacle, SignalState
+from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State, Trajectory
 
@@ -162,7 +162,7 @@ class SumoSimulation:
         return logger
 
     def init_ego_vehicles_from_planning_problem(
-        self, planning_problem_set: PlanningProblemSet) -> None:
+            self, planning_problem_set: PlanningProblemSet) -> None:
         """
         Initializes the ego vehicles according to planning problem set.
 
@@ -180,8 +180,11 @@ class SumoSimulation:
 
         # create ego vehicles if planning problem is given
         if planning_problem_set is not None:
+            list_ids_ego_used = []
             for planning_problem in planning_problem_set.planning_problem_dict.values():
-                sumo_id = EGO_ID_START + self._create_sumo_id()
+                new_id = self._create_sumo_id(list_ids_ego_used)
+                list_ids_ego_used.append(new_id)
+                sumo_id = EGO_ID_START + str(new_id)
                 cr_id = self._create_cr_id(type='egoVehicle', sumo_id=sumo_id, sumo_prefix=EGO_ID_START)
                 self.vehicledomain.add(sumo_id, generic_route_id, typeID="DEFAULT_VEHTYPE",
                                        depart=None,
@@ -433,7 +436,6 @@ class SumoSimulation:
     def _set_veh_params(self, domain: Union[PersonDomain, VehicleDomain],
                         veh_id: int,
                         vehicle_class: ObstacleType) -> Rectangle:
-
         def sample(val: Union[Interval, float]) -> float:
             if isinstance(val, Interval):
                 assert 0 <= val.start <= val.end, f"All values in the interval need to be positive: {val}"
@@ -442,19 +444,19 @@ class SumoSimulation:
                 return val
 
         try:
-            width = sample(self.conf.veh_params["width"][vehicle_class])
-            length = sample(self.conf.veh_params["length"][vehicle_class])
-            min_gap = sample(self.conf.veh_params["minGap"][vehicle_class])
+            width = sample(self.conf.veh_params["width"][vehicle_class.value])
+            length = sample(self.conf.veh_params["length"][vehicle_class.value])
+            min_gap = sample(self.conf.veh_params["minGap"][vehicle_class.value])
             domain.setWidth(veh_id, width)
             domain.setLength(veh_id, length)
             domain.setMinGap(veh_id, min_gap)
         except KeyError as e:
-            self.logger.warning(f"vehicle_class: {vehicle_class} is invalid")
+            self.logger.warning(f"vehicle_class: {vehicle_class.value} is invalid")
             raise e
         try:
-            accel = sample(self.conf.veh_params["accel"][vehicle_class])
-            decel = sample(self.conf.veh_params["decel"][vehicle_class])
-            max_speed = sample(self.conf.veh_params["maxSpeed"][vehicle_class])
+            accel = sample(self.conf.veh_params["accel"][vehicle_class.value])
+            decel = sample(self.conf.veh_params["decel"][vehicle_class.value])
+            max_speed = sample(self.conf.veh_params["maxSpeed"][vehicle_class.value])
             domain.setAccel(veh_id, accel)
             domain.setDecel(veh_id, decel)
             domain.setMaxSpeed(veh_id, max_speed)
@@ -482,9 +484,9 @@ class SumoSimulation:
             length = domain.getLength(veh_id)
 
         if self.conf.compute_orientation \
-            and self.current_time_step > 1 \
-            and velocity > 0.5 \
-            and unique_id in self.cached_position:
+                and self.current_time_step > 1 \
+                and velocity > 0.5 \
+                and unique_id in self.cached_position:
             delta_pos = position - self.cached_position[unique_id]
             orientation = math.atan2(delta_pos[1], delta_pos[0])
         else:
@@ -685,19 +687,19 @@ class SumoSimulation:
         """
         return self.ids_cr2sumo[EGO_ID_START]
 
-    def _create_sumo_id(self) -> str:
+    def _create_sumo_id(self, list_ids_ego_used: List[int]) -> int:
         """
         Generates a new unused id for SUMO
         :return:
         """
         id_list = self.vehicledomain.getIDList()
-        id = int(len(id_list))
+        new_id = int(len(id_list))
         i = 0
         while i < 1000:
-            if str(id) not in id_list:
-                return str(id)
+            if str(new_id) not in id_list and new_id not in list_ids_ego_used:
+                return new_id
             else:
-                id += 1
+                new_id += 1
                 i += 1
 
     def _create_cr_id(self, type: str, sumo_id: str, sumo_prefix: str) -> int:
@@ -736,8 +738,8 @@ class SumoSimulation:
 
     # Ego sync functions
     def check_lanelets_future_change(
-        self, current_state: State,
-        planned_traj: List[State]) -> Tuple[str, int]:
+            self, current_state: State,
+            planned_traj: List[State]) -> Tuple[str, int]:
         """
         Checks the lanelet changes of the ego vehicle in the future time_window.
 
@@ -801,10 +803,10 @@ class SumoSimulation:
         if lc_future_status == 'NO_LC' or not id in self.lateral_position_buffer:
             lc_status = 'NO_LC'
         elif lc_future_status == 'RIGHT_LC' \
-            and self.lateral_position_buffer[id] > self.conf.lane_change_tol + lateral_position:
+                and self.lateral_position_buffer[id] > self.conf.lane_change_tol + lateral_position:
             lc_status = 'RIGHT_LC_STARTED'
         elif lc_future_status == 'LEFT_LC' \
-            and self.lateral_position_buffer[id] < -self.conf.lane_change_tol + lateral_position:
+                and self.lateral_position_buffer[id] < -self.conf.lane_change_tol + lateral_position:
             lc_status = 'LEFT_LC_STARTED'
         else:
             lc_status = 'NO_LC'
