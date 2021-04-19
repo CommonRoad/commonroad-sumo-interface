@@ -5,6 +5,7 @@ import os
 import re
 from copy import deepcopy
 from pathlib import Path
+import numpy as np
 
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.common.solution import CommonRoadSolutionReader
@@ -35,7 +36,7 @@ resource_path_sumo = os.path.join(resource_root("sumo_scenarios"))
 resource_path_interactive_scenarios= os.path.join(resource_root("interactive_scenarios"))
 output_path = output_root("__pycache__")
 
-exception_whitelist = (ScenarioException,EgoCollisionError)
+exception_whitelist = (ScenarioException)
 
 
 def collect_trajectory_based_scenarios(root_path: str):
@@ -139,6 +140,8 @@ def test_simulate_map_with_ego(sumo_scenario_rel_path):
                 # own implementation for testing - ego vehicle just stays in the initial position
                 next_state = deepcopy(current_state)
                 next_state.time_step = 1
+                next_state.position = current_state.position + np.array([np.cos(current_state.orientation) * current_state.velocity * config.dt,
+                                                                         np.sin(current_state.orientation) * current_state.velocity * config.dt])
 
                 ego_vehicle.set_planned_trajectory([next_state])
 
