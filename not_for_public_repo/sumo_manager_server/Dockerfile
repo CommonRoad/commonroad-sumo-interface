@@ -141,7 +141,7 @@ RUN apt-get update
 # Install dependencies
 RUN apt-get -qq install \
     cmake \
-    make \
+    make\
     g++ \
     git \
     libeigen3-dev \
@@ -187,7 +187,7 @@ WORKDIR /
 
 COPY --from=intermediate /commonroad-drivability-checker  /tmp/commonroad-drivability-checker
 WORKDIR /tmp/commonroad-drivability-checker
-RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer -i -j 7 --no-root
+RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer -i -j $(nproc) --no-root
 # WORKAROUND The place of the pycrcc library has been changed with the new crcc version, but thic change is not followed by pycrccosy
 RUN cp ./commonroad_dc/pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so ./pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so
 RUN cp ./commonroad_dc/libcrcc.a ./libcrcc.a
@@ -214,7 +214,7 @@ RUN cmake \
     -DADD_PYTHON_BINDINGS=True \
     -DCMAKE_BUILD_TYPE=Release \
     ..
-RUN make -j 7
+RUN make -j $(nproc)
 WORKDIR ..
 RUN python -m pip install .
 WORKDIR /
@@ -233,9 +233,9 @@ WORKDIR /tmp/sumo-interface
 RUN python -m pip install .
 WORKDIR /
 
-ADD sumo_manager_server       /sumo_manager_server
+ADD ./not_for_public_repo/sumo_manager_server       /sumo_manager_server
 WORKDIR /sumo_manager_server
-RUN python -m pip install --requirement requirements.txt
+RUN pwd && ls -l && python -m pip install --requirement requirements.txt
 WORKDIR /
 
 # ---------------------------------------------
@@ -250,7 +250,7 @@ ENTRYPOINT python -u /sumo_manager_server/sumo_server.py --log_level ${rpc_serve
 # # Clean the image
 RUN apt-get -qq remove --purge \
     cmake \
-    make \
+    make\
     g++ \
     git
 

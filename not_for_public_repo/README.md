@@ -93,7 +93,7 @@ The file `example_scripts/minimal_example.py` gives an example how the interface
 
 
 # Use the SUMO-Manager
-The [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository provides user interface for the simulation of CommonRoad scenarios using SUMO. 
+The [commonroad-sumo-manager](https://gitlab.lrz.de/cps/commonroad-sumo-manager) repository provides user interface for the simulation of CommonRoad scenarios using SUMO.
 It uses the docker image of this repository. To build the docker image, folow the steps in the module [`sumo_manager_server`](sumo_manager_server)
 
 
