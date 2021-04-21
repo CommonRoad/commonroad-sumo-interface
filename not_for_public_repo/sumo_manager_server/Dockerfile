@@ -84,7 +84,7 @@ WORKDIR /
 RUN git clone git@gitlab.lrz.de:cps/commonroad-io.git
 WORKDIR commonroad-io
 RUN git fetch
-RUN git checkout b773a70df0c5e304352ef96fa3816bbcba6e2116
+RUN git checkout develop
 WORKDIR /
 
 # ------- CommonRoad Drivability Checker --------
@@ -108,7 +108,7 @@ WORKDIR /
 RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
 WORKDIR commonroad-map-tool
 RUN git fetch
-RUN git checkout 7ec71353a6d2a327b96bb2b31e01e2097bdb36ef
+RUN git checkout develop
 WORKDIR /
 
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -230,6 +230,13 @@ WORKDIR /
 
 ADD .       /tmp/sumo-interface
 WORKDIR /tmp/sumo-interface
+RUN python -m pip install .
+WORKDIR /
+
+# ------- CommonRoad-IO --------
+
+COPY --from=intermediate /commonroad-io  /tmp/commonroad-io
+WORKDIR /tmp/commonroad-io
 RUN python -m pip install .
 WORKDIR /
 

@@ -7,6 +7,7 @@ from functools import lru_cache
 from typing import Dict, Union, Type
 
 import numpy as np
+import sumocr
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.common.util import Interval
@@ -28,6 +29,10 @@ try:
     from traci._simulation import SimulationDomain
     from traci._route import RouteDomain
 except ModuleNotFoundError as exp:
+    PersonDomain = "traci._person"
+    VehicleDomain = "traci._vehicle"
+    SimulationDomain = "traci._simulation"
+    RouteDomain = "traci._route"
     warnings.warn("Traci not found, you will be unable to use SUMO directly!")
 
 __author__ = "Moritz Klischat, Mostafa Eissa, Maximilian Frühauf"
@@ -100,6 +105,8 @@ class SumoSimulation:
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
         self.delta_steps = self.conf.delta_steps
+
+        assert sumocr.sumo_installed, "SUMO not installed or environment variable SUMO_HOME not set."
 
         if self.conf.with_sumo_gui:
             self.logger.warning(
@@ -430,9 +437,17 @@ class SumoSimulation:
 
         return True
 
-    def _set_veh_params(self, domain: Union[PersonDomain, VehicleDomain],
+    def _set_veh_params(self, domain,
                         veh_id: int,
                         vehicle_class: ObstacleType) -> Rectangle:
+        """
+
+        :param domain: traci domain for which the parameter should be set
+        :type domain: Union[PersonDomain, VehicleDomain]
+        :param veh_id: vehicle ID
+        :param vehicle_class: vehicle class
+        :return:
+        """
 
         def sample(val: Union[Interval, float]) -> float:
             if isinstance(val, Interval):
@@ -462,11 +477,12 @@ class SumoSimulation:
         finally:
             return Rectangle(length, width)
 
-    def _get_current_state_from_sumo(self, domain: Union[PersonDomain, VehicleDomain], veh_id: str,
+    def _get_current_state_from_sumo(self, domain, veh_id: str,
                                      sumo_prefix: str) -> State:
         """
         Gets the current state from sumo.
-
+        :param domain
+        :type: Union[PersonDomain, VehicleDomain]
         :param veh_id: the id of the vehicle, whose state will be returned from SUMO.
 
         :return: the state of the given vehicle

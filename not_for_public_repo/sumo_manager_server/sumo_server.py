@@ -22,7 +22,7 @@ from sumocr.rpc.messaging import save_chunks_to_file, zip_directory, zip_file, \
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Integration"
