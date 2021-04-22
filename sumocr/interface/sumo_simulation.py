@@ -169,7 +169,7 @@ class SumoSimulation:
         return logger
 
     def init_ego_vehicles_from_planning_problem(
-        self, planning_problem_set: PlanningProblemSet) -> None:
+            self, planning_problem_set: PlanningProblemSet) -> None:
         """
         Initializes the ego vehicles according to planning problem set.
 
@@ -187,8 +187,11 @@ class SumoSimulation:
 
         # create ego vehicles if planning problem is given
         if planning_problem_set is not None:
+            list_ids_ego_used = []
             for planning_problem in planning_problem_set.planning_problem_dict.values():
-                sumo_id = EGO_ID_START + self._create_sumo_id()
+                new_id = self._create_sumo_id(list_ids_ego_used)
+                list_ids_ego_used.append(new_id)
+                sumo_id = EGO_ID_START + str(new_id)
                 cr_id = self._create_cr_id(type='egoVehicle', sumo_id=sumo_id, sumo_prefix=EGO_ID_START)
                 self.vehicledomain.add(sumo_id, generic_route_id, typeID="DEFAULT_VEHTYPE",
                                        depart=None,
@@ -498,9 +501,9 @@ class SumoSimulation:
             length = domain.getLength(veh_id)
 
         if self.conf.compute_orientation \
-            and self.current_time_step > 1 \
-            and velocity > 0.5 \
-            and unique_id in self.cached_position:
+                and self.current_time_step > 1 \
+                and velocity > 0.5 \
+                and unique_id in self.cached_position:
             delta_pos = position - self.cached_position[unique_id]
             orientation = math.atan2(delta_pos[1], delta_pos[0])
         else:
@@ -701,19 +704,19 @@ class SumoSimulation:
         """
         return self.ids_cr2sumo[EGO_ID_START]
 
-    def _create_sumo_id(self) -> str:
+    def _create_sumo_id(self, list_ids_ego_used: List[int]) -> int:
         """
         Generates a new unused id for SUMO
         :return:
         """
         id_list = self.vehicledomain.getIDList()
-        id = int(len(id_list))
+        new_id = int(len(id_list))
         i = 0
         while i < 1000:
-            if str(id) not in id_list:
-                return str(id)
+            if str(new_id) not in id_list and new_id not in list_ids_ego_used:
+                return new_id
             else:
-                id += 1
+                new_id += 1
                 i += 1
 
     def _create_cr_id(self, type: str, sumo_id: str, sumo_prefix: str) -> int:
@@ -752,8 +755,8 @@ class SumoSimulation:
 
     # Ego sync functions
     def check_lanelets_future_change(
-        self, current_state: State,
-        planned_traj: List[State]) -> Tuple[str, int]:
+            self, current_state: State,
+            planned_traj: List[State]) -> Tuple[str, int]:
         """
         Checks the lanelet changes of the ego vehicle in the future time_window.
 
