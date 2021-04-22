@@ -104,7 +104,7 @@ RUN git checkout 0f21a760e8afa76fa62332c8556902d9122fc4f4
 WORKDIR /
 
 # ----------- Commonroad-map-tool -------------
-
+RUN pip install git+https://github.com/SciTools/cartopy.git --no-binary cartopy
 RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
 WORKDIR commonroad-map-tool
 RUN git fetch
