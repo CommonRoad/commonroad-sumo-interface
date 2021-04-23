@@ -343,9 +343,11 @@ class SumoSimulation:
 
         """
         vehicle_ids = self.vehicledomain.getIDList()
-        self.check_ego_collisions(raise_error=True)
         if not vehicle_ids:
             return
+
+        if not self.dummy_ego_simulation:
+            self.check_ego_collisions(raise_error=True)
 
         for veh_id in vehicle_ids:
             state = self._get_current_state_from_sumo(self.vehicledomain, str(veh_id), SUMO_VEHICLE_PREFIX)

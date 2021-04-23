@@ -1,7 +1,9 @@
 from tests.common.marker import *
-from commonroad_sumo_manager.crsumo.rpc import SumoRPCClient
+
+from sumocr.sumo_config import DefaultConfig
+from commonroad_sumo_manager.crsumo.rpc.sumo_client import SumoRPCClient
 from commonroad.scenario.scenario import Scenario
-from commonroad_sumo_manager.sumo_config import SumoCommonRoadConfig
+# from commonroad_sumo_manager.crsumo import SumoCommonRoadConfig
 
 import pytest
 
@@ -18,7 +20,7 @@ __status__ = "Integration"
                          [None,
                           SumoRPCClient.RequestProvider._EMPTY_MESSAGE,
                           "Message", Scenario(0.1, "test"),
-                          SumoCommonRoadConfig()])
+                          DefaultConfig()])
 @unit_test
 @functional
 def test_rpc_pack_unpack(obj_to_pack: object):
