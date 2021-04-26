@@ -11,4 +11,4 @@ docker>=4.2.0
 packaging>=20.3
 ffmpeg==1.4
 matplotlib>=3.3.3
-
+ipython
