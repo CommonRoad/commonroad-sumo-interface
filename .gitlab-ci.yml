@@ -5,8 +5,8 @@ stages:
 
 
 before_script:
-  - echo "$DOCKER_REGISTRY_PASS" | docker login $CI_REGISTRY -u ${DOCKER_REGISTRY_USER:-gitlab-ci-token} -p ${DOCKER_REGISTRY_PASS:-$CI_BUILD_TOKEN}
-  - docker info
+  # - echo "$DOCKER_REGISTRY_PASS" | docker login $CI_REGISTRY -u ${DOCKER_REGISTRY_USER:-gitlab-ci-token} -p ${DOCKER_REGISTRY_PASS:-$CI_BUILD_TOKEN}
+  # - docker info
   - source activate commonroad-py37
   - pip install tox coverage
   - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
@@ -24,5 +24,5 @@ test:
   stage: test
   script:
     - source activate commonroad-py37
-    - pytest tests
+    - pytest tests --ignore=./tests/sumo_manager
     - coverage report -m || true
