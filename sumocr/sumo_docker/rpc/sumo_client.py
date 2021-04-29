@@ -20,14 +20,14 @@ from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.sumo_config import DefaultConfig
 
-from sumocr.rpc.messaging import get_data_chunks, save_chunks_to_file, \
+from sumocr.sumo_docker.rpc.messaging import get_data_chunks, save_chunks_to_file, \
     unzip_file
 
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.7.1"
+__version__ = "0.7.2"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Integration"

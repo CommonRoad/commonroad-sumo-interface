@@ -23,7 +23,7 @@ __maintainer__ = "Peter Kocsis"
 __email__ = "peter.kocsis@tum.de"
 __status__ = "Integration"
 
-from tests.common.path import reference_root, output_root
+# from tests.common.path import reference_root, output_root
 
 
 @pytest.mark.parametrize("num_of_simulations", [1, 2, 8])

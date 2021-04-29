@@ -1,5 +1,5 @@
-from commonroad_sumo_manager.crsumo.rpc.sumo_client import SumoRPCClient
-from commonroad_sumo_manager.crsumo.utils.docker_runner import DockerRunner
+from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
+from sumocr.sumo_docker.utils.docker_runner import DockerRunner
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"

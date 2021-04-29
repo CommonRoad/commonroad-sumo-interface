@@ -1,8 +1,8 @@
 '''
 Module tests of the module crsumo
 '''
-from commonroad_sumo_manager.crsumo.interface.sumo_interface import SumoInterface
-from commonroad_sumo_manager.crsumo.rpc.sumo_client import SumoRPCClient
+from sumocr.sumo_docker.interface.sumo_interface import SumoInterface
+from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
 from tests.common.marker import *
 import pytest
 import docker.errors

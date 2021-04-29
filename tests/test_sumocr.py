@@ -7,9 +7,12 @@ from copy import deepcopy
 from pathlib import Path
 
 from commonroad.common.file_reader import CommonRoadFileReader
+from commonroad.common.solution import CommonRoadSolutionReader
+from commonroad.scenario.scenario import Scenario
 from crdesigner.conversion.sumo_map.errors import ScenarioException
 
 from example_scripts.simulate_on_commonroad_map import simulate_cr_map
+from simulation.simulations import simulate_without_ego, simulate_with_solution
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.interface.util import EgoCollisionError
 
@@ -29,6 +32,7 @@ __status__ = "Integration"
 
 resource_path_cr = os.path.join(resource_root("cr_maps"))
 resource_path_sumo = os.path.join(resource_root("sumo_scenarios"))
+resource_path_interactive_scenarios= os.path.join(resource_root("interactive_scenarios"))
 output_path = output_root("__pycache__")
 
 exception_whitelist = (ScenarioException,EgoCollisionError)
@@ -45,6 +49,27 @@ def collect_sumo_scenarios(root_path: str):
     all_folders = [x[0] for x in os.walk(root_path)]
     pattern = re.compile(r".+\d+_\d+_I-\d")
     return next(os.walk(root_path))[1]
+
+
+@pytest.mark.timeout(300)
+@pytest.mark.parametrize(
+    "scenario_rel_path", [
+        "USA_US101-26_2_I-1-1",
+    ],
+)
+@module_test
+@functional
+def test_compatibility_interactive_scenarios(scenario_rel_path):
+    scenario_path = os.path.join(resource_path_interactive_scenarios, scenario_rel_path)
+    scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
+    path_solutions = os.path.join(scenario_path, "solution.xml")
+    solution = CommonRoadSolutionReader.open(path_solutions)
+
+    scenario, pp, egos = simulate_with_solution(interactive_scenario_path=scenario_path,
+                                       solution=solution,
+                                       create_GIF=False,
+                                       use_sumo_manager=False)
+    assert isinstance(scenario, Scenario)
 
 
 @pytest.mark.timeout(300)

@@ -1,9 +1,9 @@
 from tests.common.marker import *
 
 from sumocr.sumo_config import DefaultConfig
-from commonroad_sumo_manager.crsumo.rpc.sumo_client import SumoRPCClient
+from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
 from commonroad.scenario.scenario import Scenario
-# from commonroad_sumo_manager.crsumo import SumoCommonRoadConfig
+# from sumocr.sumo_docker import SumoCommonRoadConfig
 
 import pytest
 
