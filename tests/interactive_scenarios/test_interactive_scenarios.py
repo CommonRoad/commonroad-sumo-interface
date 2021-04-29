@@ -17,6 +17,7 @@ __maintainer__ = "Peter Kocsis"
 __email__ = "peter.kocsis@tum.de"
 __status__ = "Integration"
 
+USE_DOCKER_INTERFACE = False
 
 @pytest.mark.parametrize("num_of_simulations", [1, 2, 8])
 @integration_test
@@ -25,7 +26,8 @@ def test_simulate_scenario(num_of_simulations):
     scenario_name = "DEU_Muehlhausen-1_1_I-1-1"
     mp_pool = multiprocessing.Pool(num_of_simulations)
     interactive_scenario_path = os.path.join(os.path.dirname(__file__), "resources", scenario_name)
-    res = mp_pool.starmap(simulate_without_ego, [(interactive_scenario_path, None, False, True) for _ in range(num_of_simulations)])
+    res = mp_pool.starmap(simulate_without_ego, [(interactive_scenario_path, None, False, USE_DOCKER_INTERFACE)
+                                                 for _ in range(num_of_simulations)])
     print(res)
     # for process in processes:
     #     process.daemon = True
@@ -44,7 +46,7 @@ def test_simulate_scenario_time():
     start = time.time()
     simulated_scenario_without_ego, planning_problem_set = simulate_without_ego(interactive_scenario_path,
                                                                                 output_folder_path=None,
-                                                                                use_sumo_manager = True)
+                                                                                use_sumo_manager = USE_DOCKER_INTERFACE)
 
     end = time.time()
     elapsed_time_sec = end - start
@@ -93,4 +95,4 @@ def test_simulate_complex_scenario():
     start = time.time()
     simulate_without_ego(os.path.join(os.path.dirname(__file__), "resources", scenario_name),
                          create_GIF=False,
-                         use_sumo_manager=True)
+                         use_sumo_manager=USE_DOCKER_INTERFACE)
