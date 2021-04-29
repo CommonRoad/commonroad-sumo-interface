@@ -11,7 +11,7 @@ from commonroad.common.solution import CommonRoadSolutionReader
 from commonroad.scenario.scenario import Scenario
 from crdesigner.conversion.sumo_map.errors import ScenarioException
 
-from example_scripts.simulate_on_commonroad_map import simulate_cr_map
+# from example_scripts.simulate_on_commonroad_map import simulate_cr_map
 from simulation.simulations import simulate_without_ego, simulate_with_solution
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.interface.util import EgoCollisionError
@@ -72,30 +72,30 @@ def test_compatibility_interactive_scenarios(scenario_rel_path):
     assert isinstance(scenario, Scenario)
 
 
-@pytest.mark.timeout(300)
-@pytest.mark.parametrize(
-    "scenario_rel_path", [
-        "DEU_Test-1_1_T-1.xml",
-        "DEU_Test-2_1_T-1.xml",
-        "USA_US101-12_3_T-1.xml",
-    ],
-)
-@module_test
-@functional
-def test_simulate_map(scenario_rel_path):
-    scenario_path = os.path.join(resource_path_cr, scenario_rel_path)
-    scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
-
-    try:
-        simulate_cr_map(cr_scenario_file=scenario_path,
-                        output_folder_path=scenario_output_folder,
-                        creating_video=False)
-    except Exception as exp:
-        if not isinstance(exp, exception_whitelist):
-            raise exp
-        else:
-            pytest.skip(str(exp))
-            return
+# @pytest.mark.timeout(300)
+# @pytest.mark.parametrize(
+#     "scenario_rel_path", [
+#         "DEU_Test-1_1_T-1.xml",
+#         "DEU_Test-2_1_T-1.xml",
+#         "USA_US101-12_3_T-1.xml",
+#     ],
+# )
+# @module_test
+# @functional
+# def test_simulate_map(scenario_rel_path):
+#     scenario_path = os.path.join(resource_path_cr, scenario_rel_path)
+#     scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
+#
+#     try:
+#         simulate_cr_map(cr_scenario_file=scenario_path,
+#                         output_folder_path=scenario_output_folder,
+#                         creating_video=False)
+#     except Exception as exp:
+#         if not isinstance(exp, exception_whitelist):
+#             raise exp
+#         else:
+#             pytest.skip(str(exp))
+#             return
 
 
 @pytest.mark.timeout(300)

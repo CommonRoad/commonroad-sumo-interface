@@ -127,7 +127,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         :return:total length of all lanes, conversion_possible
         """
         if cr_map_converter_installed is False:
-            raise EnvironmentError('This function requires the crmapconverter which is yet to be released.')
+            raise EnvironmentError('This function requires map converter from the package'
+                                   'crdesigner which is yet to be released.')
 
         scenario_name = get_scenario_name_from_crfile(cr_file)
         out_folder = os.path.join(conf.scenarios_path, scenario_name)
