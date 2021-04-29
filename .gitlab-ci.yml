@@ -1,4 +1,4 @@
-image: $CI_REGISTRY/cps/sumo-interface/ci:0.1
+image: gitlab.lrz.de:5005/cps/sumo-interface/ci:0.1
 
 stages:
 - test
