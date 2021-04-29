@@ -1,6 +1,5 @@
 numpy>=1.13
 lxml>=4.2.2
-networkx>=2.2
 Pillow>=7.0.0
 commonroad-io>=2021.1
 # docker_sumo
