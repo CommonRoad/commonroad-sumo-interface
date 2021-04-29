@@ -118,7 +118,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
     @classmethod
     def init_from_cr_file(
-        cls, cr_file,
+        cls, cr_file: str,
         conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
         """
         Convert CommonRoad xml to sumo net file and return Scenario Wrapper.

@@ -12,6 +12,7 @@ from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.common.util import Interval
 from commonroad.prediction.prediction import TrajectoryPrediction
+from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.scenario.obstacle import DynamicObstacle, SignalState
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State, Trajectory
@@ -62,13 +63,14 @@ class SumoSimulation:
         self.routedomain: RouteDomain = RouteDomain()
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(ID_DICT)
+        self._max_cr_id = 0 # keep track of all IDs in CR scenario
 
         # veh_id -> List[SignalState]
         self.signal_states: Dict[int, List[SignalState]] = defaultdict(list)
         self.obstacle_shapes: Dict[int, Rectangle] = dict()
         self.obstacle_types: Dict[int, ObstacleType] = dict()
         self.cached_position = {}  # caches position for orientation computation
-        self.scenarios: AbstractScenarioWrapper = None
+        self._scenarios: AbstractScenarioWrapper = None
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = DefaultConfig()
         self._silent = False
@@ -81,6 +83,26 @@ class SumoSimulation:
         self.lateral_position_buffer = dict()  # stores lateral position [ego_vehicle_id,float]
         self.logger: logging.Logger = None
         self.initialized = False
+
+    @property
+    def scenarios(self):
+        return self._scenarios
+
+    @scenarios.setter
+    def scenarios(self, scenarios: AbstractScenarioWrapper):
+        def max_lanelet_network_id(lanelet_network: LaneletNetwork) -> int:
+            max_lanelet = np.max([l.lanelet_id for l in lanelet_network.lanelets]) \
+                if lanelet_network.lanelets else 0
+            max_intersection = np.max([i.intersection_id for i in lanelet_network.intersections]) \
+                if lanelet_network.intersections else 0
+            max_traffic_light = np.max([t.traffic_light_id for t in lanelet_network.traffic_lights]) \
+                if lanelet_network.traffic_lights else 0
+            max_traffic_sign = np.max([t.traffic_sign_id for t in lanelet_network.traffic_signs]) \
+                if lanelet_network.traffic_signs else 0
+            return np.max([max_lanelet, max_intersection, max_traffic_light, max_traffic_sign]).item()
+
+        self._max_cr_id = max_lanelet_network_id(scenarios.lanelet_network)
+        self._scenarios = scenarios
 
     def initialize(self, conf: DefaultConfig,
                    scenario_wrapper: AbstractScenarioWrapper) -> None:
@@ -101,7 +123,6 @@ class SumoSimulation:
         # assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
         #     f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
         self.scenarios = scenario_wrapper
-
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
         self.delta_steps = self.conf.delta_steps
@@ -731,13 +752,13 @@ class SumoSimulation:
 
         :return: cr_id as int
         """
-        cr_id = generate_cr_id(type, sumo_id, sumo_prefix, self.ids_sumo2cr,
-                               {cr_ids for type in self.ids_sumo2cr.values() for cr_ids in type})
+        cr_id = generate_cr_id(type, sumo_id, sumo_prefix, self.ids_sumo2cr, self._max_cr_id)
         self.ids_sumo2cr[type][sumo_id] = cr_id
         self.ids_sumo2cr[sumo_prefix][sumo_id] = cr_id
         self.ids_cr2sumo[type][cr_id] = sumo_id
         self.ids_cr2sumo[sumo_prefix][cr_id] = sumo_id
 
+        self._max_cr_id = max(self._max_cr_id, cr_id)
         return cr_id
 
     @property

@@ -25,7 +25,7 @@ USE_DOCKER_INTERFACE = False
 def test_simulate_scenario(num_of_simulations):
     scenario_name = "DEU_Muehlhausen-1_1_I-1-1"
     mp_pool = multiprocessing.Pool(num_of_simulations)
-    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "resources", scenario_name)
+    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios", scenario_name)
     res = mp_pool.starmap(simulate_without_ego, [(interactive_scenario_path, None, False, USE_DOCKER_INTERFACE)
                                                  for _ in range(num_of_simulations)])
     print(res)
@@ -42,7 +42,7 @@ def test_simulate_scenario(num_of_simulations):
 @integration_test
 @nonfunctional
 def test_simulate_scenario_time():
-    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "resources/DEU_Ibbenbueren-4_1_I-1-1")
+    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios/DEU_Ibbenbueren-4_1_I-1-1")
     start = time.time()
     simulated_scenario_without_ego, planning_problem_set = simulate_without_ego(interactive_scenario_path,
                                                                                 output_folder_path=None,
@@ -93,6 +93,6 @@ def test_simulate_scenario_time():
 def test_simulate_complex_scenario():
     scenario_name = "DEU_Muehlhausen-1_1_I-1-1"
     start = time.time()
-    simulate_without_ego(os.path.join(os.path.dirname(__file__), "resources", scenario_name),
+    simulate_without_ego(os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios", scenario_name),
                          create_GIF=False,
                          use_sumo_manager=USE_DOCKER_INTERFACE)

@@ -171,3 +171,42 @@ def test_ego_simulate_step(initial_state, expected_next_state):
     np.testing.assert_equal(expected_next_state.position, out_next_state.position)
     np.testing.assert_equal(expected_next_state.orientation, out_next_state.orientation)
     np.testing.assert_equal(expected_next_state.velocity, out_next_state.velocity)
+
+
+# @unit_test
+# @functional
+# def test_ego_simulate_step():
+#     scenario_name = "DEU_A9-2_1_T-1"
+#     initial_state = State(position=np.array([0,0]), orientation=0.2, velocity=5, acceleration=0, time_step=0)
+#     # Simulation
+#     scenario_file_path = os.path.join(resource_path, scenario_name, f"{scenario_name}.cr.xml")
+#     conf = DefaultConfig()
+#     scenario_wrapper = ScenarioWrapper()
+#     scenario_wrapper.init_from_cr_file(os.path.join(os.path.dirname(__file__),
+#                                                     "../../resources/cr_maps/ZAM_8de235fe-ee7b-4038-bb85-05fd0a5fee62-1_1_T-1.xml"),
+#                                        conf)
+#
+#     config = DefaultConfig()
+#     config.scenario_name = scenario_name
+#     config.scenarios_path = resource_path
+#
+#     sumo_sim = SumoSimulation()
+#     sumo_sim.initialize(config, scenario_wrapper)
+#
+#     ego_id = 4444
+#     ego_current = EgoVehicle(id=ego_id,
+#                              initial_state=initial_state,
+#                              delta_steps=config.delta_steps,
+#                              width=config.ego_veh_width,
+#                              length=config.ego_veh_length)
+#     sumo_sim._add_ego_vehicle(ego_current)
+#
+#     ego_trajectory = [expected_next_state]
+#     ego_current.set_planned_trajectory(ego_trajectory)
+#
+#     sumo_sim.simulate_step()
+#
+#     # Next state
+#     ego_next = sumo_sim.ego_vehicles[ego_id]
+#     out_next_state = ego_next.current_state
+#     sumo_sim.stop()
