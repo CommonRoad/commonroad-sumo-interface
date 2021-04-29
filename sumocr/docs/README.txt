@@ -20,16 +20,12 @@ Sphinx and ReST is used to write the documentation. All source files are in the 
 Dependency installation:
 
 '''
-conda install -c astropy sphinx-automodapi
-conda install sphinx-autodoc-typehints
-conda install ipython
-conda install sphinx_rtd_theme
+pip install -r requirements_doc.txt
 '''
 
-To build the documentation, just do:
+To build the documentation, execute:
 
 '''
-mkdir build
 make html
 '''
 

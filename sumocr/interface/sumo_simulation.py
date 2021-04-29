@@ -7,10 +7,12 @@ from functools import lru_cache
 from typing import Dict, Union, Type
 
 import numpy as np
+import sumocr
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.common.util import Interval
 from commonroad.prediction.prediction import TrajectoryPrediction
+from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.scenario.obstacle import DynamicObstacle, SignalState
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State, Trajectory
@@ -28,9 +30,12 @@ try:
     from traci._simulation import SimulationDomain
     from traci._route import RouteDomain
 except ModuleNotFoundError as exp:
-    warnings.warn("Traci not found, you will be unable to use SUMO directly!")
+    PersonDomain = DummyClass
+    VehicleDomain = DummyClass
+    SimulationDomain = DummyClass
+    RouteDomain = DummyClass
 
-__author__ = "Moritz Klischat, Mostafa Eissa, Maximilian Frühauf"
+__author__ = "Moritz Klischat, Maximilian Frühauf"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
 __version__ = "1.0.0"
@@ -52,19 +57,20 @@ class SumoSimulation:
         self.planning_problem_set = None
         # {time_step: {obstacle_id: state}}
         self.obstacle_states: Dict[int, Dict[int, State]] = defaultdict(lambda: dict())
-        self.simulationdomain: SimulationDomain = traci._simulation.SimulationDomain()
-        self.vehicledomain: VehicleDomain = traci._vehicle.VehicleDomain()
-        self.persondomain: PersonDomain = traci._person.PersonDomain()
-        self.routedomain: RouteDomain = traci._route.RouteDomain()
+        self.simulationdomain: SimulationDomain = SimulationDomain()
+        self.vehicledomain: VehicleDomain = VehicleDomain()
+        self.persondomain: PersonDomain = PersonDomain()
+        self.routedomain: RouteDomain = RouteDomain()
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(ID_DICT)
+        self._max_cr_id = 0 # keep track of all IDs in CR scenario
 
         # veh_id -> List[SignalState]
         self.signal_states: Dict[int, List[SignalState]] = defaultdict(list)
         self.obstacle_shapes: Dict[int, Rectangle] = dict()
         self.obstacle_types: Dict[int, ObstacleType] = dict()
         self.cached_position = {}  # caches position for orientation computation
-        self.scenarios: AbstractScenarioWrapper = None
+        self._scenarios: AbstractScenarioWrapper = None
         self.ego_vehicles: Dict[int, EgoVehicle] = dict()
         self.conf = DefaultConfig()
         self._silent = False
@@ -78,6 +84,26 @@ class SumoSimulation:
         self.logger: logging.Logger = None
         self.initialized = False
 
+    @property
+    def scenarios(self):
+        return self._scenarios
+
+    @scenarios.setter
+    def scenarios(self, scenarios: AbstractScenarioWrapper):
+        def max_lanelet_network_id(lanelet_network: LaneletNetwork) -> int:
+            max_lanelet = np.max([l.lanelet_id for l in lanelet_network.lanelets]) \
+                if lanelet_network.lanelets else 0
+            max_intersection = np.max([i.intersection_id for i in lanelet_network.intersections]) \
+                if lanelet_network.intersections else 0
+            max_traffic_light = np.max([t.traffic_light_id for t in lanelet_network.traffic_lights]) \
+                if lanelet_network.traffic_lights else 0
+            max_traffic_sign = np.max([t.traffic_sign_id for t in lanelet_network.traffic_signs]) \
+                if lanelet_network.traffic_signs else 0
+            return np.max([max_lanelet, max_intersection, max_traffic_light, max_traffic_sign]).item()
+
+        self._max_cr_id = max_lanelet_network_id(scenarios.lanelet_network)
+        self._scenarios = scenarios
+
     def initialize(self, conf: DefaultConfig,
                    scenario_wrapper: AbstractScenarioWrapper) -> None:
         """
@@ -85,8 +111,9 @@ class SumoSimulation:
 
         :param conf: configuration object. If None, use default configuration.
         :param scenario_wrapper: handles all files required for simulation. If None it is initialized with files
-        folder conf.scenarios_path + conf.scenario_name
+            folder conf.scenarios_path + conf.scenario_name
         :param start_logging: if logging was initialized before, set False
+
         """
         if conf is not None:
             self.conf = conf
@@ -96,10 +123,11 @@ class SumoSimulation:
         # assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
         #     f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
         self.scenarios = scenario_wrapper
-
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
         self.delta_steps = self.conf.delta_steps
+
+        assert sumocr.sumo_installed, "SUMO not installed or environment variable SUMO_HOME not set."
 
         if self.conf.with_sumo_gui:
             self.logger.warning(
@@ -161,52 +189,8 @@ class SumoSimulation:
 
         return logger
 
-    # only for cr_scenario automatic generation tool
-    def _initialize_new(self, conf: Type[DefaultConfig] = None, sumo_scenario_folder: str = None) -> None:
-        # only for cr_scenario automatic generation tool
-        """
-        Read scenario files, start traci simulation, initialize vehicles, conduct pre-simulation.
-        :param conf: scenario configuraion
-        :param sumo_scenario_folder: scenario_directory of sumo intermediate files
-        """
-        if conf is not None:
-            self.conf = conf
-        self.scenarios = AbstractScenarioWrapper.init_from_scenario(
-            conf, self.conf.scenario_name)
-
-        self.dt = self.conf.dt
-        self.dt_sumo = self.conf.dt / self.conf.delta_steps
-        self.delta_steps = self.conf.delta_steps
-
-        if self.conf.with_sumo_gui:
-            warnings.warn('Continuous lane change currently not implemented')
-            traci.start([
-                SUMO_GUI_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
-                "--lateral-resolution", self.conf.lateral_resolution
-            ])
-        else:
-            traci.start([
-                SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file,
-                "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
-                "--lateral-resolution", self.conf.lateral_resolution
-            ])
-
-        # simulate until ego_time_start
-        self.__presimulation_silent(self.conf.presimulation_steps)
-
-        # initializes vehicle positions (and ego vehicles, if defined in .rou file)
-        # TODO: when planning problem is known, init ego_vehicles also from there
-        if self.planning_problem_set is not None:
-            if len(self.ego_vehicles) > 0:
-                warnings.warn('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined '
-                              'through .rou file and planning problem. Is that intended?')
-            self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
-
     def init_ego_vehicles_from_planning_problem(
-        self, planning_problem_set: PlanningProblemSet) -> None:
+            self, planning_problem_set: PlanningProblemSet) -> None:
         """
         Initializes the ego vehicles according to planning problem set.
 
@@ -224,8 +208,11 @@ class SumoSimulation:
 
         # create ego vehicles if planning problem is given
         if planning_problem_set is not None:
+            list_ids_ego_used = []
             for planning_problem in planning_problem_set.planning_problem_dict.values():
-                sumo_id = EGO_ID_START + self._create_sumo_id()
+                new_id = self._create_sumo_id(list_ids_ego_used)
+                list_ids_ego_used.append(new_id)
+                sumo_id = EGO_ID_START + str(new_id)
                 cr_id = self._create_cr_id(type='egoVehicle', sumo_id=sumo_id, sumo_prefix=EGO_ID_START)
                 self.vehicledomain.add(sumo_id, generic_route_id, typeID="DEFAULT_VEHTYPE",
                                        depart=None,
@@ -294,20 +281,6 @@ class SumoSimulation:
         Time step should not be set manually.
         """
         raise (ValueError('Time step should not be set manually'))
-
-    def print_lanelet_net(self, with_lane_id=True, with_succ_pred=False, with_adj=False, with_speed=False):
-        """
-        Plots commonroad road network without vehicles or obstacles.
-
-        :param with_lane_id: if set to true, the lane id will also be printed.
-        :param with_succ_pred: if set to true, the successor and predecessor lanelets will be printed.
-        :param with_adj: if set to true, adjacant lanelets will be printed.
-        :param with_speed: if set to true, the speed limit will be printed.
-        """
-        self.scenarios.print_lanelet_net(with_lane_id=with_lane_id,
-                                         with_succ_pred=with_succ_pred,
-                                         with_adj=with_adj,
-                                         with_speed=with_speed)
 
     def commonroad_scenario_at_time_step(self, time_step: int, add_ego=False, start_0=True) -> Scenario:
         """
@@ -391,9 +364,12 @@ class SumoSimulation:
 
         """
         vehicle_ids = self.vehicledomain.getIDList()
-
         if not vehicle_ids:
             return
+
+        if not self.dummy_ego_simulation:
+            self.check_ego_collisions(raise_error=True)
+
         for veh_id in vehicle_ids:
             state = self._get_current_state_from_sumo(self.vehicledomain, str(veh_id), SUMO_VEHICLE_PREFIX)
 
@@ -471,9 +447,33 @@ class SumoSimulation:
                 # get obstacle vehicle state
                 self.obstacle_states[time_step][self.ids_sumo2cr[obstacle_type][ped_id]] = state
 
-    def _set_veh_params(self, domain: Union[PersonDomain, VehicleDomain],
+    def check_ego_collisions(self, raise_error=True):
+        """
+        Checks if the ego vehicle is colliding in the current time step of the simulation.
+        :param raise_error: raise EgoCollisionError, other return False
+        :return: False if collision occurs, True otherwise
+        """
+        colliding_vehicle_ids = self.simulationdomain.getCollidingVehiclesIDList()
+        for id_ in colliding_vehicle_ids:
+            if EGO_ID_START in id_:
+                if raise_error:
+                    raise EgoCollisionError(self.current_time_step)
+                else:
+                    return False
+
+        return True
+
+    def _set_veh_params(self, domain,
                         veh_id: int,
                         vehicle_class: ObstacleType) -> Rectangle:
+        """
+
+        :param domain: traci domain for which the parameter should be set
+        :type domain: Union[PersonDomain, VehicleDomain]
+        :param veh_id: vehicle ID
+        :param vehicle_class: vehicle class
+        :return:
+        """
 
         def sample(val: Union[Interval, float]) -> float:
             if isinstance(val, Interval):
@@ -503,11 +503,12 @@ class SumoSimulation:
         finally:
             return Rectangle(length, width)
 
-    def _get_current_state_from_sumo(self, domain: Union[PersonDomain, VehicleDomain], veh_id: str,
+    def _get_current_state_from_sumo(self, domain, veh_id: str,
                                      sumo_prefix: str) -> State:
         """
         Gets the current state from sumo.
-
+        :param domain
+        :type: Union[PersonDomain, VehicleDomain]
         :param veh_id: the id of the vehicle, whose state will be returned from SUMO.
 
         :return: the state of the given vehicle
@@ -523,9 +524,9 @@ class SumoSimulation:
             length = domain.getLength(veh_id)
 
         if self.conf.compute_orientation \
-            and self.current_time_step > 1 \
-            and velocity > 0.5 \
-            and unique_id in self.cached_position:
+                and self.current_time_step > 1 \
+                and velocity > 0.5 \
+                and unique_id in self.cached_position:
             delta_pos = position - self.cached_position[unique_id]
             orientation = math.atan2(delta_pos[1], delta_pos[0])
         else:
@@ -726,19 +727,19 @@ class SumoSimulation:
         """
         return self.ids_cr2sumo[EGO_ID_START]
 
-    def _create_sumo_id(self) -> str:
+    def _create_sumo_id(self, list_ids_ego_used: List[int]) -> int:
         """
         Generates a new unused id for SUMO
         :return:
         """
         id_list = self.vehicledomain.getIDList()
-        id = int(len(id_list))
+        new_id = int(len(id_list))
         i = 0
         while i < 1000:
-            if str(id) not in id_list:
-                return str(id)
+            if str(new_id) not in id_list and new_id not in list_ids_ego_used:
+                return new_id
             else:
-                id += 1
+                new_id += 1
                 i += 1
 
     def _create_cr_id(self, type: str, sumo_id: str, sumo_prefix: str) -> int:
@@ -751,13 +752,13 @@ class SumoSimulation:
 
         :return: cr_id as int
         """
-        cr_id = generate_cr_id(type, sumo_id, sumo_prefix, self.ids_sumo2cr,
-                               {cr_ids for type in self.ids_sumo2cr.values() for cr_ids in type})
+        cr_id = generate_cr_id(type, sumo_id, sumo_prefix, self.ids_sumo2cr, self._max_cr_id)
         self.ids_sumo2cr[type][sumo_id] = cr_id
         self.ids_sumo2cr[sumo_prefix][sumo_id] = cr_id
         self.ids_cr2sumo[type][cr_id] = sumo_id
         self.ids_cr2sumo[sumo_prefix][cr_id] = sumo_id
 
+        self._max_cr_id = max(self._max_cr_id, cr_id)
         return cr_id
 
     @property
@@ -777,8 +778,8 @@ class SumoSimulation:
 
     # Ego sync functions
     def check_lanelets_future_change(
-        self, current_state: State,
-        planned_traj: List[State]) -> Tuple[str, int]:
+            self, current_state: State,
+            planned_traj: List[State]) -> Tuple[str, int]:
         """
         Checks the lanelet changes of the ego vehicle in the future time_window.
 

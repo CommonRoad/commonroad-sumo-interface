@@ -10,11 +10,11 @@ from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.common.file_writer import CommonRoadFileWriter
 
 from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.visualization.video import create_video
 
 from scenarios.garching.scenario_config import Conf
 
-from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -34,8 +34,8 @@ output_folder = os.path.dirname(cr_file)
 print("Reading file:", cr_file, " Outputing to folder:", output_folder)
 
 scenario, _ = CommonRoadFileReader(cr_file).open()
-wrapper = CR2SumoMapConverter(scenario.lanelet_network, config)
-wrapper.convert_to_net_file(os.path.dirname(cr_file))
+wrapper = ScenarioWrapper.init_from_scenario(config, cr_map_file=cr_file)
+
 
 ##
 ## SIMULATION

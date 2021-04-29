@@ -96,7 +96,7 @@ def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     return sumo2cr, cr2sumo
 
 
-def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str, ids_sumo2cr: dict, cr_ids: Set[int]) -> int:
+def generate_cr_id(type: str, sumo_id: str, sumo_prefix: str, ids_sumo2cr: dict, max_cr_id: int) -> int:
     """
     Generates a new commonroad ID without adding it to any ID dictionary.
 
@@ -119,16 +119,9 @@ def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str, ids_sumo2cr: dict,
             'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'
                 .format(sumo_id))
 
-    if len(ids_sumo2cr[type]) > 0:
-        counter = int(str(max(list(ids_sumo2cr[type].values())))[1:]) + 1
-    else:
-        counter = 0
-
-    # prevent ids that taken for lanelets
-    cr_id = int(str(ID_DICT[type]) + str(counter))
-    while cr_id in cr_ids:
-        counter += 1
-        cr_id = int(str(ID_DICT[type]) + str(counter))
+    cr_id = max_cr_id + 1
+    if int(str(cr_id)[0]) != ID_DICT[type]:
+        cr_id = int(str(ID_DICT[type]) + "0" * len(str(cr_id)))
 
     return cr_id
 
@@ -177,6 +170,12 @@ def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
                       )
     return None
     # raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
+
+
+class DummyClass:
+    """Dummy class used if SUMO is not installed and traci cannot be imported"""
+    def __init__(self):
+        pass
 
 
 class SumoSignalIndices(enum.Enum):
@@ -248,3 +247,19 @@ class RouteError(Exception):
 
     def __str__(self):
         return repr('There is no route-file.')
+
+
+class EgoCollisionError(Exception):
+    """
+    Exception raised if the ego vehicle collides with another vehicle
+
+    """
+    def __init__(self, time_step=None):
+        super().__init__()
+        self.time_step = time_step
+
+    def __str__(self):
+        if self.time_step is not None:
+            return repr(f'Ego vehicle collides at current simulation step = {self.time_step}!')
+        else:
+            return repr(f'Ego vehicle collides at current simulation step!')

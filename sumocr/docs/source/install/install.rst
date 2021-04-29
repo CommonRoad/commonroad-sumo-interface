@@ -11,38 +11,27 @@ This interface couples the framework for motion planning of automated vehicles b
 .. _SUMO: https://sumo.dlr.de
 
 Prerequisites
-==============
+=============
 
-The package is written in Python 3.6 and tested on Linux.
-Install required packages:
-
-.. code-block:: console
-
-  cd sumo-interface
-  pip install -r requirements.txt
-  sudo apt-get install ffmpeg
-
-And add the absolute path of `commonroad-sumo-interface` to your Python interpreter.
-
-
-Install SUMO
-==============
-
-Clone a customized version of SUMO for smooth lane changes from https://github.com/octavdragoi/sumo and check out branch `smooth-lane-change`.
-For installation we recommend building with:
+The package is written in Python 3.8 and tested on Ubuntu. Install either via
 
 .. code-block:: console
 
-  sudo apt-get install cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig
-  cd sumo
-  export SUMO_HOME="$PWD/sumo"
-  mkdir build && cd build
-  cmake ..
-  make -j8
+  pip install sumocr
 
-More options on the installation can be found here: https://sumo.dlr.de/wiki/Installing/Linux_Build .
+or clone from our gitlab
 
-Configure SUMO and local environment
-========================================
+.. code-block:: console
 
-Copy the file `pathConfig_DEFAULT.py` and rename it to `pathConfig.py`. Add local paths, if required.
+  git clone https://gitlab.lrz.de/tum-cps/commonroad-sumo-interface.git
+  pip install .
+
+.. _installation:
+
+Install SUMO or use dockerized SUMO interface
+=============================================
+
+There are two options for interfacing with Sumo:
+
+1) Install Sumo locally as described here: https://sumo.dlr.de/docs/Installing/index.html
+2) Use the integrated dockerized version of Sumo. More details can be found here.

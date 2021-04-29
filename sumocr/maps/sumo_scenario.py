@@ -13,15 +13,13 @@ from sumocr.sumo_config import DefaultConfig
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file
 
-map_converter_available = True
 try:
-    import crmapconverter
+    from crdesigner.conversion.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crdesigner.conversion.sumo_map.config import SumoConfig
+    from crdesigner.conversion.sumo_map.sumo2cr import convert_net_to_cr
+    cr_map_converter_installed = True
 except ImportError:
-    map_converter_available = False
-
-from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
-from crmapconverter.sumo_map.config import SumoConfig
-from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
+    cr_map_converter_installed = False
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -83,12 +81,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
         obj = cls()
         sumo_cfg_file = os.path.join(config.scenarios_path,
-                                     config.scenario_name,
                                      config.scenario_name + '.sumo.cfg')
         if cr_map_file is None:
-            cr_map_file = os.path.join(os.path.dirname(__file__),
-                                       config.scenarios_path,
-                                       config.scenario_name,
+            cr_map_file = os.path.join(config.scenarios_path,
                                        config.scenario_name + '.cr.xml')
 
         obj.initialize(config.scenario_name, sumo_cfg_file, cr_map_file,
@@ -123,7 +118,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
     @classmethod
     def init_from_cr_file(
-        cls, cr_file,
+        cls, cr_file: str,
         conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
         """
         Convert CommonRoad xml to sumo net file and return Scenario Wrapper.
@@ -131,7 +126,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         :param conf: configuration file
         :return:total length of all lanes, conversion_possible
         """
-        assert map_converter_available, "crmapconverter not installed!"
+        if cr_map_converter_installed is False:
+            raise EnvironmentError('This function requires map converter from the package'
+                                   'crdesigner which is yet to be released.')
 
         scenario_name = get_scenario_name_from_crfile(cr_file)
         out_folder = os.path.join(conf.scenarios_path, scenario_name)
@@ -169,8 +166,6 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         :param conf: configuration file for additional parameters
      
         """
-        assert map_converter_available, "crmapconverter not installed!"
-
         assert len(conf.ego_ids) <= conf.n_ego_vehicles, "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}"\
             .format(len(conf.ego_ids),conf.n_ego_vehicles)
         assert conf.n_ego_vehicles <= conf.n_vehicles_max
@@ -182,6 +177,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
         # create files
         if cr_map_path is None:
+            if cr_map_converter_installed is False:
+                raise EnvironmentError('This function requires the crmapconverter which is yet to be released,'
+                                       'please provide a path to a CommonRoadMap using cr_map_path.')
             cr_map_path = convert_net_to_cr(net_file, out_folder)
 
         lanelet_network = CommonRoadFileReader(

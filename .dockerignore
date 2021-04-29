@@ -3,7 +3,7 @@
 
 # Allow files and directories
 !/sumocr/**
-!/sumo_manager_server/**
+!/not_for_public_repo/sumo_manager_server/**
 !/setup.py
 !/MANIFEST.in
 !/LICENSE.txt

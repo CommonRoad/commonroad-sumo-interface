@@ -1,5 +1,4 @@
 from setuptools import setup, find_packages
-from os import path
 
 # read the README file
 from os import path
@@ -9,10 +8,10 @@ with open(path.join(this_directory, 'README.md'), 'r', encoding='utf-8') as f:
 
 setup(
     name='sumocr',
-    version='2020.2',
+    version='2021.1',
     description='Python tool to interface with the SUMO traffic simulator',
     keywords='autonomous automated vehicles driving motion planning',
-    url='https://commonroad.in.tum.de/',
+    url='https://commonroad.in.tum.de/sumo-interface',
     project_urls={
         'Documentation':
         'https://commonroad.in.tum.de/static/docs/commonroad-io/index.html',
@@ -22,14 +21,22 @@ setup(
     author='Cyber-Physical Systems Group, Technical University of Munich',
     author_email='commonroad-i06@in.tum.de',
     license="GNU General Public License v3.0",
-    packages=find_packages(exclude=['crmapconverter','example_scripts', 'scenarios','tests', 'docs', 'sumo_manager_server']),
+    packages=find_packages(exclude=['ci','dist','example_scripts','not_for_public_repo','sumocr/docs','tests']),
     install_requires=[
+#    	'decorator==5.0',
         'numpy>=1.13',
-        'Shapely>=1.6.4',
-        'matplotlib>=3.0.0',
         'lxml>=4.2.2',
-        'networkx>=2.2',
-        'Pillow>=7.0.0'
+        'Pillow>=7.0.0',
+        'commonroad-io>=2021.1',
+         # docker_sumo
+        'shapely==1.7.0',
+        'opendrive2lanelet==1.1.0',
+        'grpcio==1.27.2',
+        'docker>=4.2.0',
+        'packaging>=20.3',
+        'ffmpeg==1.4',
+        'matplotlib>=3.3.3',
+        'ipython',
     ],
     extras_require={
         'doc': [
@@ -41,7 +48,6 @@ setup(
             'lxml>=4.2.5',
             'pytest>=3.8.0',
         ],
-        'tutorials': ['cvxpy==0.4.9', 'jupyter>=1.0.0'],
     },
     long_description_content_type='text/Markdown',
     long_description=readme,

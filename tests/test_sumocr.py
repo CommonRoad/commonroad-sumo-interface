@@ -5,12 +5,18 @@ import os
 import re
 from copy import deepcopy
 from pathlib import Path
+import numpy as np
 
 from commonroad.common.file_reader import CommonRoadFileReader
-from crmapconverter.sumo_map.errors import ScenarioException
+from commonroad.common.solution import CommonRoadSolutionReader
+from commonroad.scenario.scenario import Scenario
+from crdesigner.conversion.sumo_map.errors import ScenarioException
 
-from example_scripts.simulate_on_commonroad_map import simulate_cr_map
+# from example_scripts.simulate_on_commonroad_map import simulate_cr_map
+from simulation.simulations import simulate_without_ego, simulate_with_solution
 from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.interface.util import EgoCollisionError
+
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile
 from sumocr.sumo_config import DefaultConfig
@@ -27,9 +33,10 @@ __status__ = "Integration"
 
 resource_path_cr = os.path.join(resource_root("cr_maps"))
 resource_path_sumo = os.path.join(resource_root("sumo_scenarios"))
+resource_path_interactive_scenarios= os.path.join(resource_root("interactive_scenarios"))
 output_path = output_root("__pycache__")
 
-exception_whitelist = (ScenarioException,)
+exception_whitelist = (ScenarioException)
 
 
 def collect_trajectory_based_scenarios(root_path: str):
@@ -48,27 +55,48 @@ def collect_sumo_scenarios(root_path: str):
 @pytest.mark.timeout(300)
 @pytest.mark.parametrize(
     "scenario_rel_path", [
-        "DEU_Test-1_1_T-1.xml",
-        "DEU_Test-2_1_T-1.xml",
-        "USA_US101-12_3_T-1.xml",
+        "USA_US101-26_2_I-1-1",
     ],
 )
 @module_test
 @functional
-def test_simulate_map(scenario_rel_path):
-    scenario_path = os.path.join(resource_path_cr, scenario_rel_path)
+def test_compatibility_interactive_scenarios(scenario_rel_path):
+    scenario_path = os.path.join(resource_path_interactive_scenarios, scenario_rel_path)
     scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
+    path_solutions = os.path.join(scenario_path, "solution.xml")
+    solution = CommonRoadSolutionReader.open(path_solutions)
 
-    try:
-        simulate_cr_map(cr_scenario_file=scenario_path,
-                        output_folder_path=scenario_output_folder,
-                        creating_video=False)
-    except Exception as exp:
-        if not isinstance(exp, exception_whitelist):
-            raise exp
-        else:
-            pytest.skip(str(exp))
-            return
+    scenario, pp, egos = simulate_with_solution(interactive_scenario_path=scenario_path,
+                                       solution=solution,
+                                       create_GIF=False,
+                                       use_sumo_manager=False)
+    assert isinstance(scenario, Scenario)
+
+
+# @pytest.mark.timeout(300)
+# @pytest.mark.parametrize(
+#     "scenario_rel_path", [
+#         "DEU_Test-1_1_T-1.xml",
+#         "DEU_Test-2_1_T-1.xml",
+#         "USA_US101-12_3_T-1.xml",
+#     ],
+# )
+# @module_test
+# @functional
+# def test_simulate_map(scenario_rel_path):
+#     scenario_path = os.path.join(resource_path_cr, scenario_rel_path)
+#     scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
+#
+#     try:
+#         simulate_cr_map(cr_scenario_file=scenario_path,
+#                         output_folder_path=scenario_output_folder,
+#                         creating_video=False)
+#     except Exception as exp:
+#         if not isinstance(exp, exception_whitelist):
+#             raise exp
+#         else:
+#             pytest.skip(str(exp))
+#             return
 
 
 @pytest.mark.timeout(300)
@@ -80,6 +108,7 @@ def test_simulate_map(scenario_rel_path):
 def test_simulate_map_with_ego(sumo_scenario_rel_path):
     cr_scenario_path = os.path.join(resource_path_sumo, sumo_scenario_rel_path, sumo_scenario_rel_path + ".cr.xml")
     scenario_output_folder = os.path.join(output_path, os.path.dirname(sumo_scenario_rel_path))
+    scenario_path_sumo = os.path.join(resource_path_sumo, sumo_scenario_rel_path)
 
     # Expected scenario
     _, cr_planning_problem_set = CommonRoadFileReader(cr_scenario_path).open()
@@ -89,7 +118,7 @@ def test_simulate_map_with_ego(sumo_scenario_rel_path):
         scenario_name = sumo_scenario_rel_path
         config = DefaultConfig()
         config.scenario_name = scenario_name
-        config.scenarios_path = resource_path_sumo
+        config.scenarios_path = scenario_path_sumo
 
         # convert commonroad xml to sumo net file, then generate add file + rou file + cfg file
         scenario_wrapper = ScenarioWrapper.init_from_scenario(config)
@@ -111,6 +140,8 @@ def test_simulate_map_with_ego(sumo_scenario_rel_path):
                 # own implementation for testing - ego vehicle just stays in the initial position
                 next_state = deepcopy(current_state)
                 next_state.time_step = 1
+                next_state.position = current_state.position + np.array([np.cos(current_state.orientation) * current_state.velocity * config.dt,
+                                                                         np.sin(current_state.orientation) * current_state.velocity * config.dt])
 
                 ego_vehicle.set_planned_trajectory([next_state])
 
