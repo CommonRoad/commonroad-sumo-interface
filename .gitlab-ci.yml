@@ -24,5 +24,5 @@ test:
   stage: test
   script:
     - source activate commonroad-py37
-    - pytest tests --ignore=./tests/sumo_manager
+    - pytest tests --ignore=./tests/sumocr/sumo_docker
     - coverage report -m || true
