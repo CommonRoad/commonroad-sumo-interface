@@ -40,24 +40,3 @@ Helper Functions
 .. autofunction:: generate_cr_id
 .. autofunction:: cr2sumo
 .. autofunction:: sumo2cr
-
-
-``NetError`` class
-^^^^^^^^^^^^^^^^^^^^^^^^
-.. autoclass:: NetError
-   :members:
-   :member-order: bysource
-
-
-``RouteError`` class
-^^^^^^^^^^^^^^^^^^^^^^^^
-.. autoclass:: RouteError
-   :members:
-   :member-order: bysource
-
-
-``OutOfLanelet`` class
-^^^^^^^^^^^^^^^^^^^^^^^^
-.. autoclass:: OutOfLanelet
-   :members:
-   :member-order: bysource

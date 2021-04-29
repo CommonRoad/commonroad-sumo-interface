@@ -2,7 +2,7 @@ from tests.common.marker import *
 
 from sumocr.sumo_config import DefaultConfig
 from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
-from commonroad.scenario.scenario import Scenario
+from commonroad.scenario.scenario import Scenario, ScenarioID
 # from sumocr.sumo_docker import SumoCommonRoadConfig
 
 import pytest
@@ -19,7 +19,7 @@ __status__ = "Integration"
 @pytest.mark.parametrize("obj_to_pack",
                          [None,
                           SumoRPCClient.RequestProvider._EMPTY_MESSAGE,
-                          "Message", Scenario(0.1, "test"),
+                          "Message", Scenario(0.1, ScenarioID()),
                           DefaultConfig()])
 @unit_test
 @functional

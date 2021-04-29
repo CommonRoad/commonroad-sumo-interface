@@ -179,6 +179,12 @@ def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
     # raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
 
 
+class DummyClass:
+    """Dummy class used if SUMO is not installed and traci cannot be imported"""
+    def __init__(self):
+        pass
+
+
 class SumoSignalIndices(enum.Enum):
     """All interpretations with their respective bit indices
     ref.: https://sumo.dlr.de/docs/TraCI/Vehicle_Signalling.html"""

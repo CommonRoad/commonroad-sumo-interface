@@ -9,3 +9,5 @@ if 'SUMO_HOME' in os.environ:
         sys.path.append(tools)
 else:
     sumo_installed = False
+
+DOCKER_REGISTRY = "gitlab.lrz.de:5005/cps/sumo-interface/sumo_docker"

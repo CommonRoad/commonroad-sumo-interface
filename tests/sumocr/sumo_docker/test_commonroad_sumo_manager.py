@@ -1,17 +1,11 @@
 '''
 Integration tests of the CommonRoad-SUMO-Manager repository
 '''
-# from example.simulate_scenario import *
-# from example.convert_scenario import *
-from config import CONFIG_TYPE
-# from not_for_public_repo.scenario_converter.convert_scenarios import convert_scenario
 from simulation.simulations import simulate_scenario, SimulationOption, simulate_without_ego
-from sumocr.sumo_config import DefaultConfig
 from tests.common.marker import *
 from tests.common.path import *
-from multiprocessing import Process
+import multiprocessing
 import pytest
-import filecmp
 import time
 import os
 
@@ -23,35 +17,30 @@ __maintainer__ = "Peter Kocsis"
 __email__ = "peter.kocsis@tum.de"
 __status__ = "Integration"
 
-# from tests.common.path import reference_root, output_root
-
 
 @pytest.mark.parametrize("num_of_simulations", [1, 2, 8])
 @integration_test
 @functional
 def test_simulate_scenario(num_of_simulations):
     scenario_name = "DEU_Muehlhausen-1_1_I-1-1"
-    processes = list()
-    for _ in range(num_of_simulations):
-        processes.append(Process(target=simulate_without_ego,
-                                 kwargs={"interactive_scenario_path": os.path.join(os.path.dirname(__file__),
-                                                                                   "resources", scenario_name),
-                                         "use_sumo_manager": True}))
+    mp_pool = multiprocessing.Pool(num_of_simulations)
+    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "resources", scenario_name)
+    res = mp_pool.starmap(simulate_without_ego, [(interactive_scenario_path, None, False, True) for _ in range(num_of_simulations)])
+    print(res)
+    # for process in processes:
+    #     process.daemon = True
+    #     process.start()
+    #
+    # for process in processes:
+    #     process.join()
 
-    for process in processes:
-        process.daemon = True
-        process.start()
-
-    for process in processes:
-        process.join()
-
-    assert any([process.exitcode == 0 for process in processes])
+    # assert any([process.exitcode == 0 for process in processes])
 
 
 @integration_test
 @nonfunctional
 def test_simulate_scenario_time():
-    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "../sumo_manager/resources/DEU_Ibbenbueren-4_1_I-1-1")
+    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "resources/DEU_Ibbenbueren-4_1_I-1-1")
     start = time.time()
     simulated_scenario_without_ego, planning_problem_set = simulate_without_ego(interactive_scenario_path,
                                                                                 output_folder_path=None,

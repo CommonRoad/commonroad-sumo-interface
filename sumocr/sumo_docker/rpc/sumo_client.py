@@ -129,7 +129,8 @@ class SumoRPCClient:
     def _create_variable_requests(self):
         # ---------------------------------------------------------------------------
         # ---------------------- SIMULATION VARIABLE REQUESTS -----------------------
-
+        n1 = inspect.getmembers(SumoSimulation, lambda a:not(inspect.isroutine(a)))
+        n2 = inspect.getmembers(SumoSimulation(), lambda a: not(inspect.isroutine(a)))
         sumo_interface_public_variables = [attr for attr in vars(SumoSimulation()) if
                                            not attr.startswith("_")]
         for sumo_interface_public_variable in sumo_interface_public_variables:

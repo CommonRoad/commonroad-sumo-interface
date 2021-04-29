@@ -29,13 +29,12 @@ try:
     from traci._simulation import SimulationDomain
     from traci._route import RouteDomain
 except ModuleNotFoundError as exp:
-    PersonDomain = "traci._person"
-    VehicleDomain = "traci._vehicle"
-    SimulationDomain = "traci._simulation"
-    RouteDomain = "traci._route"
-    warnings.warn("Traci not found, you will be unable to use SUMO directly!")
+    PersonDomain = DummyClass
+    VehicleDomain = DummyClass
+    SimulationDomain = DummyClass
+    RouteDomain = DummyClass
 
-__author__ = "Moritz Klischat, Mostafa Eissa, Maximilian Frühauf"
+__author__ = "Moritz Klischat, Maximilian Frühauf"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
 __version__ = "1.0.0"
@@ -57,10 +56,10 @@ class SumoSimulation:
         self.planning_problem_set = None
         # {time_step: {obstacle_id: state}}
         self.obstacle_states: Dict[int, Dict[int, State]] = defaultdict(lambda: dict())
-        self.simulationdomain: SimulationDomain = traci._simulation.SimulationDomain()
-        self.vehicledomain: VehicleDomain = traci._vehicle.VehicleDomain()
-        self.persondomain: PersonDomain = traci._person.PersonDomain()
-        self.routedomain: RouteDomain = traci._route.RouteDomain()
+        self.simulationdomain: SimulationDomain = SimulationDomain()
+        self.vehicledomain: VehicleDomain = VehicleDomain()
+        self.persondomain: PersonDomain = PersonDomain()
+        self.routedomain: RouteDomain = RouteDomain()
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(ID_DICT)
 
@@ -90,8 +89,9 @@ class SumoSimulation:
 
         :param conf: configuration object. If None, use default configuration.
         :param scenario_wrapper: handles all files required for simulation. If None it is initialized with files
-        folder conf.scenarios_path + conf.scenario_name
+            folder conf.scenarios_path + conf.scenario_name
         :param start_logging: if logging was initialized before, set False
+
         """
         if conf is not None:
             self.conf = conf

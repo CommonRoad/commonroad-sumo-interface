@@ -1,7 +1,8 @@
 '''
 Module tests of the module crsumo
 '''
-from sumocr.sumo_docker.interface.sumo_interface import SumoInterface
+from sumocr import DOCKER_REGISTRY
+from sumocr.sumo_docker.interface.docker_interface import SumoInterface
 from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
 from tests.common.marker import *
 import pytest
@@ -57,7 +58,7 @@ def test_auto_remove(grace_stop):
 def test_exposed_port():
     sumo_interface = SumoInterface()
     sumo_interface.start_simulator()
-    sumo_interface._sumo_container.prepare_docker("gitlab.lrz.de:5005/cps/commonroad-sumo-manager",
+    sumo_interface._sumo_container.prepare_docker(DOCKER_REGISTRY,
                                         "ver{}".format(SumoRPCClient.__version__),
                                         server_log_level='debug',
                                         docker_registry_address='gitlab.lrz.de:5005')

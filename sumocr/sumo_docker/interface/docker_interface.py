@@ -1,3 +1,4 @@
+from sumocr import DOCKER_REGISTRY
 from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
 from sumocr.sumo_docker.utils.docker_runner import DockerRunner
 
@@ -11,7 +12,7 @@ __status__ = "Testing"
 
 
 class SumoInterface:
-    """Class for interfacing between the CommonRoad and SUMO."""
+    """Class for interfacing between CommonRoad and SUMO."""
 
     def __init__(self, use_docker: bool = True):
         """Init empty object"""
@@ -24,11 +25,11 @@ class SumoInterface:
 
     def start_simulator(self) -> SumoRPCClient:
         """
-        Starting SUMO and connecting to it
+        Starting SUMO in docker container and create client for connecting with it.
         :return: Client which can communicate with SUMO
         """
         if self.use_docker:
-            self._sumo_container.prepare_docker("gitlab.lrz.de:5005/cps/commonroad-sumo-manager",
+            self._sumo_container.prepare_docker(DOCKER_REGISTRY,
                                                 "ver{}".format(SumoRPCClient.__version__),
                                                 server_log_level='info',
                                                 docker_registry_address='gitlab.lrz.de:5005')
@@ -55,7 +56,7 @@ class SumoInterface:
         if self._sumo_container is not None:
             self._sumo_container.stop()
 
-    def chech_docker_health(self) -> bool:
+    def check_docker_health(self) -> bool:
         """
         Checks the health of the docker container
         :return: True if the container is up and running
