@@ -13,7 +13,7 @@ ARG COMMONROAD_PTH="/usr/lib/python${PYTHON_VERSION}/site-packages/commonroad.pt
 # xxxxxxxxxxxx Intermediate layer xxxxxxxxxxxxx
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-FROM ubuntu:18.04 as intermediate
+FROM python:3.7-slim as intermediate
 LABEL Description="Intermediate layer of Dockerised Simulation of Urban MObility(SUMO) with Smooth-Lane-Change Option for CommonRoad"
 
 # Turn off interactive install
@@ -53,7 +53,7 @@ RUN ssh-keyscan gitlab.lrz.de >> /root/.ssh/known_hosts
 
 RUN apt-get -qq install \
     git \
-    python${PYTHON_VERSION} \
+#    python${PYTHON_VERSION} \
     wget \
     curl\
     g++ \
@@ -84,7 +84,7 @@ WORKDIR /
 RUN git clone git@gitlab.lrz.de:cps/commonroad-io.git
 WORKDIR commonroad-io
 RUN git fetch
-RUN git checkout b773a70df0c5e304352ef96fa3816bbcba6e2116
+RUN git checkout develop
 WORKDIR /
 
 # ------- CommonRoad Drivability Checker --------
@@ -104,11 +104,11 @@ RUN git checkout 0f21a760e8afa76fa62332c8556902d9122fc4f4
 WORKDIR /
 
 # ----------- Commonroad-map-tool -------------
-
+pip install git+https://github.com/SciTools/cartopy.git --no-binary cartopy
 RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
 WORKDIR commonroad-map-tool
 RUN git fetch
-RUN git checkout 7ec71353a6d2a327b96bb2b31e01e2097bdb36ef
+RUN git checkout develop
 WORKDIR /
 
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -141,7 +141,7 @@ RUN apt-get update
 # Install dependencies
 RUN apt-get -qq install \
     cmake \
-    make \
+    make\
     g++ \
     git \
     libeigen3-dev \
@@ -187,7 +187,7 @@ WORKDIR /
 
 COPY --from=intermediate /commonroad-drivability-checker  /tmp/commonroad-drivability-checker
 WORKDIR /tmp/commonroad-drivability-checker
-RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer -i -j 7 --no-root
+RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer -i -j $(nproc) --no-root
 # WORKAROUND The place of the pycrcc library has been changed with the new crcc version, but thic change is not followed by pycrccosy
 RUN cp ./commonroad_dc/pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so ./pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so
 RUN cp ./commonroad_dc/libcrcc.a ./libcrcc.a
@@ -214,7 +214,7 @@ RUN cmake \
     -DADD_PYTHON_BINDINGS=True \
     -DCMAKE_BUILD_TYPE=Release \
     ..
-RUN make -j 7
+RUN make -j $(nproc)
 WORKDIR ..
 RUN python -m pip install .
 WORKDIR /
@@ -233,9 +233,16 @@ WORKDIR /tmp/sumo-interface
 RUN python -m pip install .
 WORKDIR /
 
-ADD sumo_manager_server       /sumo_manager_server
+# ------- CommonRoad-IO --------
+
+COPY --from=intermediate /commonroad-io  /tmp/commonroad-io
+WORKDIR /tmp/commonroad-io
+RUN python -m pip install .
+WORKDIR /
+
+ADD ./not_for_public_repo/sumo_manager_server       /sumo_manager_server
 WORKDIR /sumo_manager_server
-RUN python -m pip install --requirement requirements.txt
+RUN pwd && ls -l && python -m pip install --requirement requirements.txt
 WORKDIR /
 
 # ---------------------------------------------
@@ -250,7 +257,7 @@ ENTRYPOINT python -u /sumo_manager_server/sumo_server.py --log_level ${rpc_serve
 # # Clean the image
 RUN apt-get -qq remove --purge \
     cmake \
-    make \
+    make\
     g++ \
     git
 

@@ -1,0 +1,156 @@
+# based on from Dockerfile for cr-designer
+FROM docker:20.10-dind
+
+# Install miniconda3
+## Copied from https://hub.docker.cocomm/r/continuumio/miniconda3/dockerfile
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
+ENV PATH /opt/conda/bin:$PATH
+
+# RUN apk update && \
+#     apk add wget bzip2 ca-certificates curl git bash && \
+#     rm -rf /var/lib/apk/lists/*
+
+RUN apk --update add \
+    bash \
+    curl \
+    wget \
+    ca-certificates \
+    libstdc++ \
+    glib \
+    && wget -q -O /etc/apk/keys/sgerrand.rsa.pub https://raw.githubusercontent.com/sgerrand/alpine-pkg-node-bower/master/sgerrand.rsa.pub \
+    && curl -L "https://github.com/sgerrand/alpine-pkg-glibc/releases/download/2.23-r3/glibc-2.23-r3.apk" -o glibc.apk \
+    && apk add glibc.apk \
+    && curl -L "https://github.com/sgerrand/alpine-pkg-glibc/releases/download/2.23-r3/glibc-bin-2.23-r3.apk" -o glibc-bin.apk \
+    && apk add glibc-bin.apk \
+    && curl -L "https://github.com/andyshinn/alpine-pkg-glibc/releases/download/2.25-r0/glibc-i18n-2.25-r0.apk" -o glibc-i18n.apk \
+    && apk add --allow-untrusted glibc-i18n.apk \
+    && /usr/glibc-compat/bin/localedef -i en_US -f UTF-8 en_US.UTF-8 \
+    && /usr/glibc-compat/sbin/ldconfig /lib /usr/glibc/usr/lib \
+    && rm -rf glibc*apk /var/cache/apk/*
+
+RUN wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh && \
+    /bin/bash ~/miniconda.sh -b -p /opt/conda && \
+    rm ~/miniconda.sh && \
+    /opt/conda/bin/conda clean -tipsy && \
+    ln -s /opt/conda/etc/profile.d/conda.sh /etc/profile.d/conda.sh && \
+    echo ". /opt/conda/etc/profile.d/conda.sh" >> ~/.bashrc && \
+	conda update -n base -c defaults conda
+    # echo "conda activate base" >> ~/.bashrc
+
+ENV TINI_VERSION v0.16.1
+ADD https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini /usr/bin/tini
+RUN chmod +x /usr/bin/tini
+
+
+## the following two lines are required to make tzdata configuration non-interactive
+ENV TZ=Europe/Berlin
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+# Run all commands as cruser
+RUN apk update && apk add sudo
+# RUN adduser -S cruser
+# RUN adduser cruser --shell /bin/bash cruser
+# RUN adduser --create-home --shell /bin/bash cruser sudoers
+RUN adduser -S cruser \
+        && echo "cruser ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/cruser \
+        && chmod 0440 /etc/sudoers.d/cruser
+RUN echo '%sudoers ALL=(ALL) ALL' > /etc/sudoers.d/sudoers
+# RUN addgroup sudoers
+USER cruser
+ENV HOME="/home/cruser"
+ARG PROFILE="$HOME/.profile"
+ARG BASHRC="$HOME/.bashrc"
+ENV PYENV_ROOT="$HOME/pyenv"
+WORKDIR $HOME
+# ENV PATH="$PYENV_ROOT/shims:$PYENV_ROOT/bin:${PATH}"
+
+RUN sudo apk update \
+	&& sudo apk upgrade \
+	&& sudo apk add git gcc g++ cmake make
+
+SHELL ["/bin/bash", "-c"]
+
+# activate conda environment
+RUN conda create --name commonroad-py37 python=3.7
+# RUN conda create --name commonroad-py38 python=3.8
+# RUN conda create --name commonroad-py39 python=3.9
+# setup conda env
+# RUN echo "source activate commonroad-py39" > ~/.bashrc
+# ENV PATH /opt/conda/envs/commonroad-py39/bin:$PATH
+
+# ADD requirements.txt test_requirements.txt $HOME/
+
+# Install cartopy
+RUN source activate commonroad-py37 \
+	&& echo "Successfully installed Python version:" \
+	&& python --version \
+ 	&& conda install -c conda-forge cartopy \
+ 	&& grep -v "git" requirements.txt | pip install -r /dev/stdin \
+ 	&& grep -v "git" test_requirements.txt | pip install -r /dev/stdin
+# RUN source activate commonroad-py38 \
+# 	&& echo "Successfully installed Python version:" \
+# 	&& python --version \
+#  	&& conda install -c conda-forge cartopy \
+#  	&& grep -v "git" requirements.txt | pip install -r /dev/stdin \
+#  	&& grep -v "git" test_requirements.txt | pip install -r /dev/stdin
+# RUN source activate commonroad-py39 \
+# 	&& echo "Successfully installed Python version:" \
+# 	&& python --version \
+#  	&& conda install -c conda-forge cartopy \
+#  	&& grep -v "git" requirements.txt | pip install -r /dev/stdin \
+#  	&& grep -v "git" test_requirements.txt | pip install -r /dev/stdin
+
+# update path to include packages installed by conda
+ENV PATH $HOME/.local/bin:$PATH
+
+
+
+# install SUMO
+## add environment variables / update $PATH
+# ENV SUMO_HOME=$HOME/sumo
+ENV SUMO_HOME=/usr/share/sumo
+ENV PATH=$PATH:$SUMO_HOME/bin
+# RUN sudo apk add ffmpeg \
+# 	&& git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/eclipse/sumo \
+# 	&& cd sumo \
+# #	&& git checkout smooth-lane-change \
+# 	&& sudo apk add cmake python g++ libxerces-c-dev libfox-1.6-dev libgdal-dev libproj-dev libgl2ps-dev swig \
+# 	&& export SUMO_HOME="$(pwd)" \
+# 	&& echo "export SUMO_HOME=$(pwd)" >> ~/.bashrc \
+# 	&& cd build \
+# 	&& cmake .. \
+# 	&& make -j$(nproc)
+
+# RUN sudo apk update && sudo apk add ffmpeg
+# RUN sudo apk add sumo sumo-tools sumo-doc --repository=https://download.opensuse.org/repositories/home:/behrisch/openSUSE_Leap_42.2/x86_64/ \
+# 	&& echo "export SUMO_HOME=/usr/share/sumo" >> ~/.bashrc
+
+
+# #install curvilinear coordinate system
+# RUN sudo apk update \
+# 	&& sudo apk add libboost-all-dev libomp-dev
+
+# RUN git clone 
+
+
+# install docker (required for running sumo-manager)
+# RUN curl -sSL https://get.docker.com/ | sh
+# RUN sudo sh -eux <<EOF
+# RUN sudo apk add uidmap systemd docker-ce-rootless-extras
+# RUN systemctl enable docker
+# RUN sudo /etc/init.d/docker start
+# RUN dockerd-rootless-setuptool.sh install
+# # RUN bash service docker start
+# RUN sudo usermod -aG docker cruser
+# RUN docker login gitlab.lrz.de:5005 -u ga63hoj -p yHhMJEnwsy33-NRf68DQ
+
+
+# install usefull tools
+RUN sudo apk add vim nano
+
+# install Tkinter
+RUN sudo apk add tk-dev
+
+RUN sudo apk del gcc g++ cmake make
+ENTRYPOINT [ "/usr/bin/tini", "--" ]
+CMD [ "/bin/bash" ]
+

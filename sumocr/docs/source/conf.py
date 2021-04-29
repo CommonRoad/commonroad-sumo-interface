@@ -32,11 +32,11 @@ sys.path.append(os.path.join(os.path.dirname(__file__), '../../visualization'))
 # -- Project information -----------------------------------------------------
 
 project = 'sumo_interface'
-copyright = '2019, Moritz Klischat'
+copyright = '2021, Moritz Klischat'
 author = 'Moritz Klischat'
 
 # The full version, including alpha/beta/rc tags
-release = '1.0.0'
+release = '2021.1'
 
 
 # -- General configuration ---------------------------------------------------
@@ -67,10 +67,10 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 project = 'commonroad-sumo-interface'
-copyright = '2019, Moritz Klischat'
+copyright = '2021, Moritz Klischat, Peter Kocsis'
 author = 'Moritz Klischat'
-version = '2019a'
-release = '2019a'
+version = '2021.1'
+release = '2021.1'
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
@@ -106,7 +106,7 @@ html_logo = 'img/commonroad_white150.png'
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']
+#html_static_path = ['_static']
 
 # Output file base name for HTML help builder.
 htmlhelp_basename = 'commonroad-sumo-interfacedoc'

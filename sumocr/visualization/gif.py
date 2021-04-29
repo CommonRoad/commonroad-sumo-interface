@@ -26,16 +26,17 @@ __status__ = "Integration"
 
 
 def create_gif(scenario: Scenario, output_path: str,
-               planning_problem: PlanningProblem = None,
-               trajectory: Trajectory = None,
+               planning_problems: List[PlanningProblem] = None,
+               trajectories: List[Trajectory] = None,
                secondary_scenario: Scenario = None,
                follow_ego: bool = False,
                suffix: str = "") -> None:
-    frame_count_padding = int(
-        1 / scenario.dt
-    )  # add short padding to create a short break before the loop (1sec)
+    # add short padding to create a short break before the loop (1sec)
+    frame_count_padding = int(1 / scenario.dt)
+    frame_count = max([obstacle.prediction.final_time_step for obstacle in scenario.obstacles]) + frame_count_padding
+    dynamic_obstacles_ego = []
 
-    if trajectory is not None:
+    for trajectory in trajectories:
         frame_count = len(trajectory.state_list) + frame_count_padding
         # create the ego vehicle prediction using the trajectory and the shape of the obstacle
         dynamic_obstacle_initial_state = trajectory.state_list[0]
@@ -51,15 +52,12 @@ def create_gif(scenario: Scenario, output_path: str,
                                                dynamic_obstacle_shape,
                                                dynamic_obstacle_initial_state,
                                                dynamic_obstacle_prediction)
-    else:
-        frame_count = max(
-            [obstacle.prediction.final_time_step for obstacle in scenario.obstacles]) + frame_count_padding
-        ego_dynamic_obstacle = None
+        dynamic_obstacles_ego.append(ego_dynamic_obstacle)
 
     if follow_ego:
-        if trajectory is not None:
+        if trajectories:
             # a dictionary that holds the plot limits at each time step
-            dict_plot_limits = get_dynamic_plot_limits(trajectory, frame_count)
+            dict_plot_limits = get_dynamic_plot_limits(trajectories, frame_count)
         else:
             # warnings.warn("Unable to follow the ego vehicle as no trajectory is provided!")
             dict_plot_limits = get_plot_limits(scenario, frame_count)
@@ -102,15 +100,16 @@ def create_gif(scenario: Scenario, output_path: str,
         if secondary_scenario is not None:
             draw_object(secondary_scenario, plot_limits=dict_plot_limits[0], ax=ax_secondary,
                         handles=secondary_scenario_handle)
-            if planning_problem is not None:
-                draw_object(planning_problem, plot_limits=dict_plot_limits[0], ax=ax_secondary,
+            if planning_problems is not None:
+                draw_object(planning_problems, plot_limits=dict_plot_limits[0], ax=ax_secondary,
                             handles=secondary_scenario_handle)
 
         draw_object(scenario, plot_limits=dict_plot_limits[0], ax=ax_main, handles=main_scenario_handle)
-        if planning_problem is not None:
-            draw_object(planning_problem, plot_limits=dict_plot_limits[0], ax=ax_main, handles=main_scenario_handle)
-        if ego_dynamic_obstacle is not None:
-            draw_object(ego_dynamic_obstacle, plot_limits=dict_plot_limits[0], ax=ax_main,
+        if planning_problems is not None:
+            draw_object(planning_problems, plot_limits=dict_plot_limits[0], ax=ax_main, handles=main_scenario_handle)
+
+        if dynamic_obstacles_ego is not None:
+            draw_object(dynamic_obstacles_ego, plot_limits=dict_plot_limits[0], ax=ax_main,
                         handles=ego_dyn_obstacle_handle,
                         draw_params={'time_begin': 0,
                                      'dynamic_obstacle': {'shape': {'facecolor': 'green'}}})
@@ -132,8 +131,9 @@ def create_gif(scenario: Scenario, output_path: str,
                                  ax=ax_main,
                                  figure_handle=fig,
                                  draw_params={'time_begin': frame}, draw=False)
-        if ego_dynamic_obstacle is not None:
-            redraw_dynamic_obstacles([ego_dynamic_obstacle],
+
+        if dynamic_obstacles_ego is not None:
+            redraw_dynamic_obstacles(dynamic_obstacles_ego,
                                      handles=ego_dyn_obstacle_handle,
                                      plot_limits=dict_plot_limits[frame],
                                      ax=ax_main,
@@ -144,8 +144,6 @@ def create_gif(scenario: Scenario, output_path: str,
         return (ln,)
 
     anim = FuncAnimation(fig, animate_plot, frames=frame_count, init_func=init_plot, blit=True, interval=interval)
-
-
 
     file_name = str(scenario.scenario_id) + suffix + os.extsep + 'gif'
     print(f"Saving {file_name}...")
@@ -174,25 +172,41 @@ def get_plot_limits(scenario: Scenario, frame_count):
     return dict_plot_limits
 
 
-def get_dynamic_plot_limits(trajectory: Trajectory, frame_count, area_size=30):
+def get_dynamic_plot_limits(trajectories: List[Trajectory], frame_count, area_size=30):
     """
-    The plot limits track the center of the ego vehicle.
+    The plot limits track the center of the ego vehicles.
     """
-    num_time_step_trajectory = len(trajectory.state_list)
+    num_time_step_trajectories_max = max([len(trajectory.state_list) for trajectory in trajectories])
 
     dict_plot_limits = list()
     for i in range(frame_count):
-        if i < num_time_step_trajectory:
-            state = trajectory.state_list[i]
+        if i < num_time_step_trajectories_max:
+            list_states_vehicles = get_state_list_of_trajectories(i, trajectories)
         else:
-            state = trajectory.state_list[num_time_step_trajectory - 1]
+            list_states_vehicles = get_state_list_of_trajectories(num_time_step_trajectories_max - 1, trajectories)
 
-        dict_plot_limits.append([state.position[0] - area_size,
-                                 state.position[0] + area_size,
-                                 state.position[1] - area_size,
-                                 state.position[1] + area_size])
+        x_min = min([state.position[0] for state in list_states_vehicles]) - area_size
+        x_max = max([state.position[0] for state in list_states_vehicles]) + area_size
+        y_min = min([state.position[1] for state in list_states_vehicles]) - area_size
+        y_max = max([state.position[1] for state in list_states_vehicles]) + area_size
+
+        dict_plot_limits.append([x_min, x_max, y_min, y_max])
 
     return dict_plot_limits
+
+
+def get_state_list_of_trajectories(time_step: int, trajectories: List[Trajectory]):
+    """
+    Returns the list of states of trajectories at the specified time step.
+    """
+    list_states = []
+    for trajectory in trajectories:
+        try:
+            list_states.append(trajectory.state_list[time_step])
+        except IndexError:
+            pass
+
+    return list_states
 
 
 def redraw_dynamic_obstacles(dyn_obst_list: List[DynamicObstacle],
@@ -211,6 +225,7 @@ def redraw_dynamic_obstacles(dyn_obst_list: List[DynamicObstacle],
     :param draw_params:
     :param plot_limits: axis limits for plot [x_min, x_max, y_min, y_max]
     :param figure_handle: figure handle of current plot
+    :param ax:
     :param draw: if True, updates are displayed directly in figure
     :return: None
     """

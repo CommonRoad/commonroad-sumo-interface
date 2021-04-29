@@ -1,20 +1,29 @@
-image: rasaford/commonroad-map-tool:v0.3
+image: gitlab.lrz.de:5005/cps/sumo-interface/ci:0.1
 
 stages:
 - test
 
+
 before_script:
-- pip install tox coverage
-- git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
-- git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
-- pip install -r ./requirements.txt
-- pip install pyproj
-- pip install $HOME/commonroad-map-tool
-- pip install -e .[tests]
-- pip install -r ./test_requirements.txt
+  # - echo "$DOCKER_REGISTRY_PASS" | docker login $CI_REGISTRY -u ${DOCKER_REGISTRY_USER:-gitlab-ci-token} -p ${DOCKER_REGISTRY_PASS:-$CI_BUILD_TOKEN}
+  # - docker info
+  - source activate commonroad-py37
+  - pip install tox coverage
+  - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
+  - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
+  - git clone --branch integrate-sumo-manager git@gitlab.lrz.de:cps/commonroad-interactive-scenarios.git $HOME/commonroad-interactive-scenarios
+  - pip install pyproj
+  - pip install decorator==4.3 # fix dependency mismactch
+  - pip install .
+  - grep -v "git" requirements.txt | pip install -r /dev/stdin
+  - pip install -e $HOME/commonroad-map-tool
+  - export PYTHONPATH="${PYTHONPATH}:$HOME/commonroad-interactive-scenarios"
+  - pip install -e .[tests]
+  - pip install -r ./test_requirements.txt
 
 test:
   stage: test
-  script: 
-    - pytest tests
+  script:
+    - source activate commonroad-py37
+    - pytest tests --ignore=./tests/sumocr/sumo_docker
     - coverage report -m || true

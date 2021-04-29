@@ -1,7 +1,7 @@
 .. _api-index:
 
 ######################################
-Sumo2cr API
+sumocr API
 ######################################
 
 ========
@@ -10,7 +10,7 @@ Modules
 
 .. toctree::
     :maxdepth: 2
-   
+
     interface.rst
-    maps.rst
+    sumo_docker.rst
     visualization.rst

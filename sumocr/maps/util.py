@@ -5,7 +5,11 @@ from typing import List
 from xml.dom import minidom
 from xml.etree import ElementTree as et
 
-import sumolib
+import sumocr
+
+if sumocr.sumo_installed:
+    import sumolib
+
 import numpy as np
 import warnings
 

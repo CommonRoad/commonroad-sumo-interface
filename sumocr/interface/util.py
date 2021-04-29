@@ -96,7 +96,7 @@ def initialize_id_dicts(id_convention: dict) -> Tuple[dict, dict]:
     return sumo2cr, cr2sumo
 
 
-def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str, ids_sumo2cr: dict, cr_ids: Set[int]) -> int:
+def generate_cr_id(type: str, sumo_id: str, sumo_prefix: str, ids_sumo2cr: dict, max_cr_id: int) -> int:
     """
     Generates a new commonroad ID without adding it to any ID dictionary.
 
@@ -119,16 +119,9 @@ def generate_cr_id(type: str, sumo_id: int, sumo_prefix: str, ids_sumo2cr: dict,
             'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'
                 .format(sumo_id))
 
-    if len(ids_sumo2cr[type]) > 0:
-        counter = int(str(max(list(ids_sumo2cr[type].values())))[1:]) + 1
-    else:
-        counter = 0
-
-    # prevent ids that taken for lanelets
-    cr_id = int(str(ID_DICT[type]) + str(counter))
-    while cr_id in cr_ids:
-        counter += 1
-        cr_id = int(str(ID_DICT[type]) + str(counter))
+    cr_id = max_cr_id + 1
+    if int(str(cr_id)[0]) != ID_DICT[type]:
+        cr_id = int(str(ID_DICT[type]) + "0" * len(str(cr_id)))
 
     return cr_id
 
@@ -179,6 +172,12 @@ def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
     # raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
 
 
+class DummyClass:
+    """Dummy class used if SUMO is not installed and traci cannot be imported"""
+    def __init__(self):
+        pass
+
+
 class SumoSignalIndices(enum.Enum):
     """All interpretations with their respective bit indices
     ref.: https://sumo.dlr.de/docs/TraCI/Vehicle_Signalling.html"""
@@ -211,14 +210,13 @@ def get_signal_state(state: int, time_step: int) -> SignalState:
     """
     Computes the CR Signal state from the sumo signals
     """
-    bit_string = list(bin(state)[2:])
+    binary = list(reversed(bin(state)[2:]))
+    max_signal_index: int = max([s.value for s in SumoSignalIndices])
+    bit_string: List[bool] = [binary[i] == "1" if i < len(binary) else False
+                              for i in range(max_signal_index + 1)]
 
-    def get_bit(index: int) -> bool:
-        if index < 0 or index >= len(bit_string):
-            return False
-        return bool(bit_string[index])
-
-    args = {cr_name: get_bit(sumo_name.value) for sumo_name, cr_name in _defined_signals.items()}
+    args = {cr_name: bit_string[sumo_name.value]
+            for sumo_name, cr_name in _defined_signals.items()}
     return SignalState(**{**args,
                           # the following are not modelled by sumo, so have to be inserted manually
                           **{"horn": False, "hazard_warning_lights": False},

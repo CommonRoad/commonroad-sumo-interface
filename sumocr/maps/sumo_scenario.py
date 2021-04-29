@@ -14,9 +14,9 @@ from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file
 
 try:
-    from crmapconverter.sumo_map.cr2sumo import CR2SumoMapConverter
-    from crmapconverter.sumo_map.config import SumoConfig
-    from crmapconverter.sumo_map.sumo2cr import convert_net_to_cr
+    from crdesigner.conversion.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crdesigner.conversion.sumo_map.config import SumoConfig
+    from crdesigner.conversion.sumo_map.sumo2cr import convert_net_to_cr
     cr_map_converter_installed = True
 except ImportError:
     cr_map_converter_installed = False
@@ -118,7 +118,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
     @classmethod
     def init_from_cr_file(
-        cls, cr_file,
+        cls, cr_file: str,
         conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
         """
         Convert CommonRoad xml to sumo net file and return Scenario Wrapper.
@@ -127,7 +127,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         :return:total length of all lanes, conversion_possible
         """
         if cr_map_converter_installed is False:
-            raise EnvironmentError('This function requires the crmapconverter which is yet to be released.')
+            raise EnvironmentError('This function requires map converter from the package'
+                                   'crdesigner which is yet to be released.')
 
         scenario_name = get_scenario_name_from_crfile(cr_file)
         out_folder = os.path.join(conf.scenarios_path, scenario_name)
