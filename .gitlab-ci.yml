@@ -12,8 +12,7 @@ before_script:
   - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
   - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
   - git clone --branch integrate-sumo-manager git@gitlab.lrz.de:cps/commonroad-interactive-scenarios.git $HOME/commonroad-interactive-scenarios
-  - pip install -r ./requirements.txt
-  - pip install pyproj
+  - python setup.py install
   - grep -v "git" requirements.txt | pip install -r /dev/stdin
   - pip install -e $HOME/commonroad-map-tool
   - export PYTHONPATH="${PYTHONPATH}:$HOME/commonroad-interactive-scenarios"
