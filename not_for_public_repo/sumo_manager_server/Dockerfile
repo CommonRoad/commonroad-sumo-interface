@@ -5,6 +5,7 @@
 # Define Python version
 ARG PYTHON_ENVIRONMENT="/usr"
 ARG PYTHON_VERSION=3.7
+ARG NCORE=8
 
 # PythonPath file
 ARG COMMONROAD_PTH="/usr/lib/python${PYTHON_VERSION}/site-packages/commonroad.pth"
@@ -13,7 +14,7 @@ ARG COMMONROAD_PTH="/usr/lib/python${PYTHON_VERSION}/site-packages/commonroad.pt
 # xxxxxxxxxxxx Intermediate layer xxxxxxxxxxxxx
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-FROM python:3.7-slim as intermediate
+FROM ubuntu:18.04 as intermediate
 LABEL Description="Intermediate layer of Dockerised Simulation of Urban MObility(SUMO) with Smooth-Lane-Change Option for CommonRoad"
 
 # Turn off interactive install
@@ -30,6 +31,8 @@ ARG PYTHON_ENVIRONMENT
 ARG PYTHON_VERSION
 ENV PYTHON_ENVIRONMENT=$PYTHON_ENVIRONMENT
 ENV PYTHON_VERSION=$PYTHON_VERSION
+ARG NCORE
+ENV NCORE=$NCORE
 
 # PythonPath file
 ARG COMMONROAD_PTH
@@ -67,44 +70,40 @@ RUN apt-get -qq install \
     libgl2ps-dev
 
 # Checkout SUMO
-RUN git clone --recursive https://github.com/mo-kli/sumo
+RUN git clone --recursive https://github.com/eclipse/sumo
 WORKDIR /sumo
-RUN git fetch
-RUN git checkout smooth_lane_change_merge
+RUN rm -rf ./.git
 
 # Build SUMO
 RUN mkdir /sumo/build/cmake-build
 WORKDIR /sumo/build/cmake-build
 RUN cmake ../..
-RUN make -j $(nproc)
+RUN make -j $NCORE
 WORKDIR /
 
 # ------- CommonRoad-IO --------
 
-RUN git clone git@gitlab.lrz.de:cps/commonroad-io.git
-WORKDIR commonroad-io
-RUN git fetch
-RUN git checkout develop
-WORKDIR /
+#RUN git clone git@gitlab.lrz.de:cps/commonroad-io.git
+#WORKDIR commonroad-io
+#RUN git fetch
+#RUN git checkout develop
+#WORKDIR /
 
 # ------- CommonRoad Drivability Checker --------
 
-RUN git clone git@gitlab.lrz.de:tum-cps/commonroad-drivability-checker.git
-WORKDIR commonroad-drivability-checker
-RUN git fetch
-RUN git checkout 28686ef451daa91f801f8e6e74959ac21deeced2
-WORKDIR /
+#RUN git clone git@gitlab.lrz.de:tum-cps/commonroad-drivability-checker.git
+#WORKDIR commonroad-drivability-checker
+#WORKDIR /
 
 # -- CommonRoad Curvilinear Coordinate System --
 
-RUN git clone git@gitlab.lrz.de:cps/commonroad-curvilinear-coordinate-system.git
-WORKDIR commonroad-curvilinear-coordinate-system
-RUN git fetch
-RUN git checkout 0f21a760e8afa76fa62332c8556902d9122fc4f4
-WORKDIR /
+# RUN git clone git@gitlab.lrz.de:cps/commonroad-curvilinear-coordinate-system.git
+# WORKDIR commonroad-curvilinear-coordinate-system
+# RUN git fetch
+# RUN git checkout 0f21a760e8afa76fa62332c8556902d9122fc4f4
+# WORKDIR /
 
 # ----------- Commonroad-map-tool -------------
-pip install git+https://github.com/SciTools/cartopy.git --no-binary cartopy
 RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
 WORKDIR commonroad-map-tool
 RUN git fetch
@@ -116,13 +115,15 @@ WORKDIR /
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 FROM ubuntu:18.04
-LABEL Description="Dockerised Simulation of Urban MObility(SUMO) with Smooth-Lane-Change Option for CommonRoad"
+LABEL Description="Dockerised Simulation of Urban MObility(SUMO)"
 
 # Define Python version
 ARG PYTHON_ENVIRONMENT
 ARG PYTHON_VERSION
+ARG NCORE
 ENV PYTHON_ENVIRONMENT=$PYTHON_ENVIRONMENT
 ENV PYTHON_VERSION=$PYTHON_VERSION
+ENV NCORE=$NCORE
 
 # PythonPath file
 ARG COMMONROAD_PTH
@@ -178,49 +179,50 @@ ENV PATH=$PATH:/sumo/bin
 
 # ------- CommonRoad-IO --------
 
-COPY --from=intermediate /commonroad-io  /tmp/commonroad-io
-WORKDIR /tmp/commonroad-io
-RUN python -m pip install .
-WORKDIR /
+#COPY --from=intermediate /commonroad-io  /tmp/commonroad-io
+#WORKDIR /tmp/commonroad-io
+#RUN python -m pip install .
+#WORKDIR /
+#pip install commonroad-io==2021.1
 
 # ------- CommonRoad Drivability Checker --------
 
-COPY --from=intermediate /commonroad-drivability-checker  /tmp/commonroad-drivability-checker
-WORKDIR /tmp/commonroad-drivability-checker
-RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer -i -j $(nproc) --no-root
-# WORKAROUND The place of the pycrcc library has been changed with the new crcc version, but thic change is not followed by pycrccosy
-RUN cp ./commonroad_dc/pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so ./pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so
-RUN cp ./commonroad_dc/libcrcc.a ./libcrcc.a
-RUN python -m pip install .
-WORKDIR /
+#COPY --from=intermediate /commonroad-drivability-checker  /tmp/commonroad-drivability-checker
+#WORKDIR /tmp/commonroad-drivability-checker
+#RUN bash build.sh -e $PYTHON_ENVIRONMENT -v $PYTHON_VERSION --cgal --serializer -i --no-root -j $NCORE
+## WORKAROUND The place of the pycrcc library has been changed with the new crcc version, but thic change is not followed by pycrccosy
+#RUN cp ./commonroad_dc/pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so ./pycrcc.cpython-$(echo "$PYTHON_VERSION" | sed 's/\.//g')m-x86_64-linux-gnu.so
+#RUN cp ./commonroad_dc/libcrcc.a ./libcrcc.a
+#RUN python -m pip install .
+#WORKDIR /
 
 # -- CommonRoad Curvilinear Coordinate System --
 
-COPY --from=intermediate /commonroad-curvilinear-coordinate-system  /tmp/commonroad-curvilinear-coordinate-system
-WORKDIR /tmp/commonroad-curvilinear-coordinate-system
-RUN apt-get -qq install \
-    libcgal-dev \
-    libgmp-dev \
-    libglu1-mesa-dev
+# COPY --from=intermediate /commonroad-curvilinear-coordinate-system  /tmp/commonroad-curvilinear-coordinate-system
+# WORKDIR /tmp/commonroad-curvilinear-coordinate-system
+# RUN apt-get -qq install \
+#     libcgal-dev \
+#     libgmp-dev \
+#     libglu1-mesa-dev
 
-RUN python -m pip install pyclipper
-RUN mkdir -p build
-WORKDIR build
-RUN cmake \
-    -DPYTHON_INCLUDE_DIR="${PYTHON_ENVIRONMENT}/include/python${PYTHON_VERSION}m" \
-    -DPYTHON_LIBRARY="${PYTHON_ENVIRONMENT}/lib/libpython${PYTHON_VERSION}m.so" \
-    -DPYTHON_EXECUTABLE="${PYTHON_ENVIRONMENT}/bin/python${PYTHON_VERSION}m" \
-    -DADD_TESTS=False \
-    -DADD_PYTHON_BINDINGS=True \
-    -DCMAKE_BUILD_TYPE=Release \
-    ..
-RUN make -j $(nproc)
-WORKDIR ..
-RUN python -m pip install .
-WORKDIR /
+# RUN python -m pip install pyclipper
+# RUN mkdir -p build
+# WORKDIR build
+# RUN cmake \
+#     -DPYTHON_INCLUDE_DIR="${PYTHON_ENVIRONMENT}/include/python${PYTHON_VERSION}m" \
+#     -DPYTHON_LIBRARY="${PYTHON_ENVIRONMENT}/lib/libpython${PYTHON_VERSION}m.so" \
+#     -DPYTHON_EXECUTABLE="${PYTHON_ENVIRONMENT}/bin/python${PYTHON_VERSION}m" \
+#     -DADD_TESTS=False \
+#     -DADD_PYTHON_BINDINGS=True \
+#     -DCMAKE_BUILD_TYPE=Release \
+#     ..
+#RUN make -j $NCORE
+#WORKDIR ..
+#RUN python -m pip install .
+#WORKDIR /
 
 # ----------- Commonroad-map-tool -------------
-
+RUN pip install git+https://github.com/SciTools/cartopy.git --no-binary cartopy
 COPY --from=intermediate /commonroad-map-tool     /tmp/commonroad-map-tool
 WORKDIR /tmp/commonroad-map-tool
 RUN python -m pip install .
@@ -234,11 +236,6 @@ RUN python -m pip install .
 WORKDIR /
 
 # ------- CommonRoad-IO --------
-
-COPY --from=intermediate /commonroad-io  /tmp/commonroad-io
-WORKDIR /tmp/commonroad-io
-RUN python -m pip install .
-WORKDIR /
 
 ADD ./not_for_public_repo/sumo_manager_server       /sumo_manager_server
 WORKDIR /sumo_manager_server
