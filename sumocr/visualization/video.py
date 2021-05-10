@@ -3,7 +3,10 @@ import os
 import time
 from copy import deepcopy
 
-from commonroad.visualization.draw_dispatch_cr import draw_object
+from commonroad.geometry.shape import Rectangle
+from commonroad.prediction.prediction import TrajectoryPrediction
+from commonroad.scenario.trajectory import Trajectory, State
+from commonroad.visualization.mp_renderer import MPRenderer
 from matplotlib import pyplot as plt, animation as manimation
 
 from sumocr.sumo_config import draw_params_obstacle, draw_params_ego
@@ -12,13 +15,13 @@ from sumocr.interface.sumo_simulation import SumoSimulation
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "1.0.0"
+__version__ = "2021.1"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
 
 
-def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str) -> None:
+def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str) -> str:
     """
     Creates a video from the simulated scenario.
 
@@ -26,10 +29,12 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
     :param video_start: initial time step of the video
     :param video_end: final step of the video
     :param out_folder: folder for video output
+    :returns path of generated video file
 
     """
     if video_start < 1 or video_end > sumo_sim.current_time_step:
-        warnings.warn('<create_video>: Requesting time interval [{},{}] that has not been simulated yet. Choose from interval [1,{}]'
+        warnings.warn('<create_video>: Requesting time interval [{},{}] that has not been simulated yet.'
+                      'Choose from interval [1,{}]'
                       .format(video_start,video_end,sumo_sim.current_time_step),stacklevel=2)
         return
 
@@ -37,30 +42,33 @@ def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_f
         raise ValueError('out_folder {} does not exist.'.format(out_folder))
 
     timestamp = time.strftime("%Y-%m-%d-%H%M%S")
-    video_file_name = os.path.join(out_folder, str(sumo_sim.scenarios.scenario_name) +'_' + timestamp + '.mp4')
-    plot_dir = os.path.join(out_folder,timestamp)
-    os.makedirs(plot_dir)
+    video_file_name = os.path.join(out_folder, str(sumo_sim.scenarios.scenario_name) + '_' + timestamp + '.mp4')
 
     frames_per_second = 1/(sumo_sim.dt)
 
     FFMpegWriter = manimation.writers['ffmpeg']
     writer = FFMpegWriter(fps=frames_per_second)
 
-    fig = plt.figure(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
     plt.tight_layout()
     plt.ioff()
 
-    with writer.saving(fig, video_file_name, 100):
+    rnd = MPRenderer(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
+    with writer.saving(rnd.f, video_file_name, 100):
         for t in range (video_start, video_end):
             if sumo_sim.conf.logging_level in ('DEBUG','CRITICAL','WARN'):
                 _printProgressBar(t + 1 - video_start, video_end - video_start + 1, prefix ='Writing video:',
                                   suffix ='Complete')
-            plt.cla()
-            draw_plot(sumo_sim, t)
+            rnd.remove_dynamic()
+            draw_plot(sumo_sim, renderer=rnd, time_step=t)
             writer.grab_frame()
+            rnd.clear()
+
+    return video_file_name
 
 
-def draw_plot(sumo_sim: SumoSimulation, time_step:int = None, _draw_params_ego = None, _draw_params_obstacle = None) -> None:
+def draw_plot(sumo_sim: SumoSimulation, renderer: MPRenderer,
+              time_step:int = None, _draw_params_ego = None, _draw_params_obstacle = None)\
+        -> None:
     """
     create a plot of the current simulation
 
@@ -68,7 +76,7 @@ def draw_plot(sumo_sim: SumoSimulation, time_step:int = None, _draw_params_ego =
     :param time_step: the time step of the plot
     :param _draw_params_ego: drawing parameters for ego vehicles
     :param _draw_params_obstacle: drawing parameters for obstacles
-    
+
     """
     if time_step is None:
         time_step = sumo_sim.current_time_step
@@ -76,29 +84,36 @@ def draw_plot(sumo_sim: SumoSimulation, time_step:int = None, _draw_params_ego =
     # add time interval to params
     if _draw_params_ego is None:
         _draw_params_ego = draw_params_ego
-        _draw_params_ego.update({'time_begin': 0, 'time_end': sumo_sim.conf.video_end - sumo_sim.conf.video_start})
+
+        _draw_params_ego.update({'time_begin': 0, 'time_end': sumo_sim.conf.video_end - sumo_sim.conf.video_start,
+                                 'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
+                                     "facecolor": "green"}}}}}})
+
     if _draw_params_obstacle is None:
         _draw_params_obstacle = draw_params_obstacle
         _draw_params_obstacle.update({'time_begin': 0, 'time_end': sumo_sim.conf.video_end - sumo_sim.conf.video_start})
 
     ego_veh = sumo_sim.get_ego_obstacles(time_step)
     scenario = sumo_sim.commonroad_scenario_at_time_step(time_step)
+    for obs in scenario.obstacles:
+        obs.prediction = TrajectoryPrediction(trajectory=Trajectory(initial_time_step=0, state_list=[State(position=np.array())]),
+        shape=Rectangle(length=0.0,width=0.0))
 
     # set plot limits
     if (sumo_sim.conf.plot_auto == False):
         if sumo_sim.conf.center_ego_vehicle is True and len(ego_veh) > 0:
             scenario = deepcopy(scenario)
             pos = ego_veh[0].initial_state.position
-            ori = sumo_sim.ego_vehicles[ego_veh[0].obstacle_id].initial_state.orientation # - np.deg2rad(90)
+            ori = sumo_sim.ego_vehicles[ego_veh[0].obstacle_id].initial_state.orientation  # - np.deg2rad(90)
             # ori=0
 
             plot_limits = [-sumo_sim.conf.window_width / 2 + pos[0], sumo_sim.conf.window_width / 2 + pos[0],
                            -sumo_sim.conf.window_height / 2 + pos[1], sumo_sim.conf.window_height / 2 + pos[1]]
             for ego_veh_i in ego_veh:
-                ego_veh_i.translate_rotate(-pos,-ori)
+                ego_veh_i.translate_rotate(-pos, -ori)
                 ego_veh_i.translate_rotate(pos, 0)
 
-            scenario.translate_rotate(-pos,-ori)
+            scenario.translate_rotate(-pos, -ori)
             scenario.translate_rotate(pos, 0)
         else:
             plot_limits = [sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2,
@@ -107,8 +122,9 @@ def draw_plot(sumo_sim: SumoSimulation, time_step:int = None, _draw_params_ego =
         plot_limits = None
 
     # draw scenario and ego vehicles
-    draw_object(scenario, draw_params=_draw_params_obstacle, plot_limits=plot_limits)
-    draw_object(ego_veh, draw_params=_draw_params_ego)
+    scenario.draw(renderer, draw_params=_draw_params_obstacle)
+    renderer.draw_list(ego_veh, draw_params=_draw_params_ego)
+    renderer.render()
 
     # add title and timestep to movie
     plt.title("t = {:.2f} s".format(float(time_step) * sumo_sim.dt),

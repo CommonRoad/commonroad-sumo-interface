@@ -10,7 +10,7 @@ before_script:
   - pip install tox coverage
   - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
   - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
-  - git clone --branch integrate-sumo-manager git@gitlab.lrz.de:cps/commonroad-interactive-scenarios.git $HOME/commonroad-interactive-scenarios
+  - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-interactive-scenarios.git $HOME/commonroad-interactive-scenarios
   - pip install pyproj
   - pip install decorator==4.3 # fix dependency mismactch
   - pip install .

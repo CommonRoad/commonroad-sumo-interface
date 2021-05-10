@@ -24,7 +24,7 @@ except ImportError:
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "1.0.0"
+__version__ = "2021.1"
 __maintainer__ = "Moritz Klischat"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Released"
@@ -66,11 +66,13 @@ class ScenarioWrapper(AbstractScenarioWrapper):
     @classmethod
     def init_from_scenario(cls,
                            config: DefaultConfig,
+                           scenario_path=str,
                            ego_start_time: int = None,
                            cr_map_file=None) -> 'ScenarioWrapper':
         """
         Initializes the ScenarioWrapper according to the given scenario_name/ego_start_time and returns the ScenarioWrapper.
         :param config: config file for the initialization, contain scenario_name.
+        :param scenario_path: path to the scenario folder
         :param ego_start_time: the start time of the ego vehicle.
         :param cr_map_file: path to commonroad map, if not in scenario folder
 
@@ -80,10 +82,11 @@ class ScenarioWrapper(AbstractScenarioWrapper):
             DefaultConfig), f'Expected type DefaultConfig, got {type(config)}'
 
         obj = cls()
-        sumo_cfg_file = os.path.join(config.scenarios_path,
+        scenario_path = config.scenarios_path if config.scenarios_path is not None else scenario_path
+        sumo_cfg_file = os.path.join(scenario_path,
                                      config.scenario_name + '.sumo.cfg')
         if cr_map_file is None:
-            cr_map_file = os.path.join(config.scenarios_path,
+            cr_map_file = os.path.join(scenario_path,
                                        config.scenario_name + '.cr.xml')
 
         obj.initialize(config.scenario_name, sumo_cfg_file, cr_map_file,

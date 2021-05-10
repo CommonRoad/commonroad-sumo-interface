@@ -37,12 +37,11 @@ def test_simulate_scenario(num_of_simulations):
     #     process.join()
 
     # assert any([process.exitcode == 0 for process in processes])
-
-
+@pytest.mark.parametrize("scenario_name", ["DEU_Ibbenbueren-4_1_I-1-1", "DEU_Muc-7_1_I-1-1"])
 @integration_test
 @nonfunctional
-def test_simulate_scenario_time():
-    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios/DEU_Ibbenbueren-4_1_I-1-1")
+def test_simulate_scenario_time(scenario_name):
+    interactive_scenario_path = os.path.join(os.path.dirname(__file__), f"../../resources/interactive_scenarios/{scenario_name}")
     start = time.time()
     simulated_scenario_without_ego, planning_problem_set = simulate_without_ego(interactive_scenario_path,
                                                                                 output_folder_path=None,

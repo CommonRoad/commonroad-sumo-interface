@@ -34,4 +34,6 @@ Install SUMO or use dockerized SUMO interface
 There are two options for interfacing with Sumo:
 
 1) Install Sumo locally as described here: https://sumo.dlr.de/docs/Installing/index.html
-2) Use the integrated dockerized version of Sumo. More details can be found here.
+2) Use the integrated dockerized version of Sumo. To use dockerized sumo simulation, you have to install `docker <https://docs.docker.com/engine/install/ubuntu/>`_ and follow the `postinstall instructions <https://docs.docker.com/engine/install/linux-postinstall/>`_ as well, to ensure that **you can use the Docker without root privileges**.
+
+More details on the both options can be found under :ref:`example-index`.

@@ -4,16 +4,13 @@ Script which evaluates a solution trajectory for an interactive scenario
 import os
 from typing import Union, List, Dict
 
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.trajectory import Trajectory
-from commonroad.visualization.draw_dispatch_cr import draw_object
+from commonroad.visualization.mp_renderer import MPRenderer
 from matplotlib.animation import FuncAnimation
 
 __author__ = "Peter Kocsis, Daniel Tar, Edmond Irani Liu"
@@ -24,40 +21,45 @@ __maintainer__ = "Moritz Klischat"
 __email__ = "moritz.klischat@tum.de"
 __status__ = "Integration"
 
+from sumocr.interface.ego_vehicle import EgoVehicle
 
-def create_gif(scenario: Scenario, output_path: str,
+
+def create_gif(scenario: Scenario,
+               output_path: str,
                planning_problems: List[PlanningProblem] = None,
-               trajectories: List[Trajectory] = None,
-               secondary_scenario: Scenario = None,
+               trajectory_pred: Union[Dict[int, EgoVehicle], List[TrajectoryPrediction]] = None,
                follow_ego: bool = False,
-               suffix: str = "") -> None:
+               suffix: str = "") -> str:
     # add short padding to create a short break before the loop (1sec)
     frame_count_padding = int(1 / scenario.dt)
     frame_count = max([obstacle.prediction.final_time_step for obstacle in scenario.obstacles]) + frame_count_padding
     dynamic_obstacles_ego = []
 
-    for trajectory in trajectories:
-        frame_count = len(trajectory.state_list) + frame_count_padding
-        # create the ego vehicle prediction using the trajectory and the shape of the obstacle
-        dynamic_obstacle_initial_state = trajectory.state_list[0]
+    if isinstance(list(trajectory_pred.values())[0], EgoVehicle):
+        trajectories_tmp = []
+        for _, e in trajectory_pred.items():
+            trajectories_tmp.append(e.driven_trajectory)
+        trajectory_pred = trajectories_tmp
 
-        dynamic_obstacle_shape = Rectangle(width=1.8, length=4.3)
-        dynamic_obstacle_prediction = TrajectoryPrediction(trajectory, dynamic_obstacle_shape)
+    for prediction in trajectory_pred:
+        frame_count = len(prediction.trajectory.state_list) + frame_count_padding
+        # create the ego vehicle prediction using the trajectory and the shape of the obstacle
+        dynamic_obstacle_initial_state = prediction.trajectory.state_list[0]
 
         # generate the dynamic obstacle according to the specification
         dynamic_obstacle_id = scenario.generate_object_id()
         dynamic_obstacle_type = ObstacleType.CAR
         ego_dynamic_obstacle = DynamicObstacle(dynamic_obstacle_id,
                                                dynamic_obstacle_type,
-                                               dynamic_obstacle_shape,
+                                               prediction.shape,
                                                dynamic_obstacle_initial_state,
-                                               dynamic_obstacle_prediction)
+                                               prediction)
         dynamic_obstacles_ego.append(ego_dynamic_obstacle)
 
     if follow_ego:
-        if trajectories:
+        if trajectory_pred:
             # a dictionary that holds the plot limits at each time step
-            dict_plot_limits = get_dynamic_plot_limits(trajectories, frame_count)
+            dict_plot_limits = get_dynamic_plot_limits(trajectory_pred, frame_count)
         else:
             # warnings.warn("Unable to follow the ego vehicle as no trajectory is provided!")
             dict_plot_limits = get_plot_limits(scenario, frame_count)
@@ -71,85 +73,50 @@ def create_gif(scenario: Scenario, output_path: str,
     )  # delay between frames in milliseconds, 1 second * dt to get actual time in ms
 
     dpi = 150
-    if secondary_scenario is not None:
-        figsize = (10, 5)
-    else:
-        figsize = (5, 5)
-    fig = plt.figure(fig_num, dpi=dpi, figsize=figsize)
-
-    if secondary_scenario is not None:
-        ax_main = fig.add_subplot(121)
-        ax_secondary = fig.add_subplot(122)
-        ax_main.axis('equal')
-        ax_secondary.axis('equal')
-
-        ax_main.set_title('Main')
-        ax_secondary.set_title('Secondary')
-    else:
-        ax_main = fig.gca()
-        ax_main.axis('equal')
+    figsize = (5, 5)
+    rnd = MPRenderer(figsize=figsize)
 
     (ln,) = plt.plot([], [], animated=True)
 
-    main_scenario_handle = {}
-    secondary_scenario_handle = {}
-    ego_dyn_obstacle_handle = {}
-
     def init_plot():
-        fig.suptitle(str(scenario.scenario_id))
-        if secondary_scenario is not None:
-            draw_object(secondary_scenario, plot_limits=dict_plot_limits[0], ax=ax_secondary,
-                        handles=secondary_scenario_handle)
-            if planning_problems is not None:
-                draw_object(planning_problems, plot_limits=dict_plot_limits[0], ax=ax_secondary,
-                            handles=secondary_scenario_handle)
-
-        draw_object(scenario, plot_limits=dict_plot_limits[0], ax=ax_main, handles=main_scenario_handle)
+        plt.cla()
         if planning_problems is not None:
-            draw_object(planning_problems, plot_limits=dict_plot_limits[0], ax=ax_main, handles=main_scenario_handle)
+            rnd.draw_list(planning_problems)
 
         if dynamic_obstacles_ego is not None:
-            draw_object(dynamic_obstacles_ego, plot_limits=dict_plot_limits[0], ax=ax_main,
-                        handles=ego_dyn_obstacle_handle,
-                        draw_params={'time_begin': 0,
-                                     'dynamic_obstacle': {'shape': {'facecolor': 'green'}}})
-        fig.tight_layout()
+            rnd.draw_list(dynamic_obstacles_ego, draw_params={'time_begin': 5, 'time_end': 5,
+                                          'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
+                                              "facecolor": "green"}}}}}})
+        scenario.draw(renderer=rnd, draw_params={'time_begin': 0, 'time_end': 0})
+        rnd.plot_limits = dict_plot_limits[0]
+        rnd.render()
+        plt.draw()
+        rnd.f.tight_layout()
         return (ln,)
 
     def animate_plot(frame):
-        if secondary_scenario is not None:
-            redraw_dynamic_obstacles(secondary_scenario.dynamic_obstacles,
-                                     handles=secondary_scenario_handle,
-                                     plot_limits=dict_plot_limits[frame],
-                                     ax=ax_secondary,
-                                     figure_handle=fig,
-                                     draw_params={'time_begin': frame}, draw=False)
-
-        redraw_dynamic_obstacles(scenario.dynamic_obstacles,
-                                 handles=main_scenario_handle,
-                                 plot_limits=dict_plot_limits[frame],
-                                 ax=ax_main,
-                                 figure_handle=fig,
-                                 draw_params={'time_begin': frame}, draw=False)
+        # rnd.remove_dynamic()
+        rnd.clear(keep_static_artists=True)
+        rnd.draw_list(scenario.dynamic_obstacles,
+                     draw_params={'time_begin': frame, 'time_end': frame})
 
         if dynamic_obstacles_ego is not None:
-            redraw_dynamic_obstacles(dynamic_obstacles_ego,
-                                     handles=ego_dyn_obstacle_handle,
-                                     plot_limits=dict_plot_limits[frame],
-                                     ax=ax_main,
-                                     figure_handle=fig,
-                                     draw_params={'time_begin': frame,
-                                                  'dynamic_obstacle': {'shape': {'facecolor': 'green'}}}, draw=False)
+            rnd.draw_list(dynamic_obstacles_ego, draw_params={'time_begin': frame, 'time_end': frame,
+                                          'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
+                                              "facecolor": "green"}}}}}})
+        scenario.lanelet_network.draw(renderer=rnd, draw_params={'time_begin': 0, 'time_end': 0})
 
+        rnd.plot_limits = dict_plot_limits[frame]
+        rnd.f.tight_layout()
+        rnd.render()
         return (ln,)
 
-    anim = FuncAnimation(fig, animate_plot, frames=frame_count, init_func=init_plot, blit=True, interval=interval)
+    anim = FuncAnimation(rnd.f, animate_plot, frames=frame_count, init_func=init_plot, blit=True, interval=interval)
 
-    file_name = str(scenario.scenario_id) + suffix + os.extsep + 'gif'
-    print(f"Saving {file_name}...")
+    file_name = str(scenario.scenario_id) + suffix + os.extsep + 'mp4'
     anim.save(os.path.join(output_path, file_name), dpi=dpi, writer="ffmpeg")
-    plt.close(fig)
-    print(f"\t{file_name} saved.")
+    plt.close(rnd.f)
+    return file_name
 
 
 def get_plot_limits(scenario: Scenario, frame_count):
@@ -172,11 +139,12 @@ def get_plot_limits(scenario: Scenario, frame_count):
     return dict_plot_limits
 
 
-def get_dynamic_plot_limits(trajectories: List[Trajectory], frame_count, area_size=30):
+def get_dynamic_plot_limits(trajectories: List[TrajectoryPrediction], frame_count, area_size=30):
     """
     The plot limits track the center of the ego vehicles.
     """
-    num_time_step_trajectories_max = max([len(trajectory.state_list) for trajectory in trajectories])
+    # trajectories = trajectories.tra
+    num_time_step_trajectories_max = max([len(trajectory.trajectory.state_list) for trajectory in trajectories])
 
     dict_plot_limits = list()
     for i in range(frame_count):
@@ -195,70 +163,16 @@ def get_dynamic_plot_limits(trajectories: List[Trajectory], frame_count, area_si
     return dict_plot_limits
 
 
-def get_state_list_of_trajectories(time_step: int, trajectories: List[Trajectory]):
+def get_state_list_of_trajectories(time_step: int, trajectories: List[TrajectoryPrediction]):
     """
     Returns the list of states of trajectories at the specified time step.
     """
     list_states = []
     for trajectory in trajectories:
         try:
-            list_states.append(trajectory.state_list[time_step])
+            list_states.append(trajectory.trajectory.state_list[time_step])
         except IndexError:
             pass
 
     return list_states
 
-
-def redraw_dynamic_obstacles(dyn_obst_list: List[DynamicObstacle],
-                             handles: Dict[int, List[mpl.patches.Patch]],
-                             figure_handle: mpl.figure.Figure,
-                             ax: Union[None, mpl.axes.Axes] = None,
-                             draw_params=None, plot_limits: Union[List[Union[int, float]], None] = None,
-                             draw: bool = True) -> None:
-    """
-    This function is used for fast updating dynamic obstacles of an already drawn plot. Saves on average about 80% time
-    compared to a complete plot.
-    Deletes all dynamic obstacles which are specified in handles and draws dynamic obstacles of a scenario.
-
-    :param dyn_obst_list: dynamic obstacles
-    :param handles: dict of obstacle_ids and corresponding patch handles (generated by draw_object function)
-    :param draw_params:
-    :param plot_limits: axis limits for plot [x_min, x_max, y_min, y_max]
-    :param figure_handle: figure handle of current plot
-    :param ax:
-    :param draw: if True, updates are displayed directly in figure
-    :return: None
-    """
-    if ax is None:
-        ax = figure_handle.gca()
-    # remove dynamic obstacle from current plot
-    for handles_i in handles.values():
-        for handle in handles_i:
-            if handle is not None:
-                handle.remove()
-    handles.clear()
-
-    # redraw dynamic obstacles
-    draw_object(dyn_obst_list, draw_params=draw_params, plot_limits=plot_limits, ax=ax, handles=handles)
-
-    # update plot
-    if draw is True:
-        for handles_i in handles.values():
-            for handle in handles_i:
-                if handle is not None:
-                    ax.draw_artist(handle)
-
-        if mpl.get_backend() == 'TkAgg':
-            figure_handle.canvas.draw()
-
-        elif mpl.get_backend() == 'Qt5Agg':
-            figure_handle.canvas.update()
-        else:
-            try:
-                figure_handle.canvas.update()
-            except:
-                raise Exception(
-                    '<plot_helper/redraw_dynamic_obstacles> Backend for matplotlib needs to be \'Qt5Agg\' or \'TkAgg\' but is'
-                    '\'%s\'' % mpl.get_backend())
-
-        figure_handle.canvas.flush_events()
