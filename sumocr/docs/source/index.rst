@@ -19,7 +19,6 @@ Moritz Klischat, Octav Dragoi, Mostafa Eissa, and Matthias Althoff, *Coupling SU
 
 
 
-
 User manual
 =============================================
 
@@ -28,6 +27,7 @@ User manual
    :caption: Contents:
 
    install/install.rst
+   install/interactive_scenarios.rst
    install/example.rst
    api/index.rst
 

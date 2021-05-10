@@ -27,7 +27,7 @@ from sumocr.sumo_docker.rpc.messaging import get_data_chunks, save_chunks_to_fil
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.7.2"
+__version__ = "0.7.3"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Integration"
@@ -107,6 +107,7 @@ class SumoRPCClient:
 
         self._create_request("upload_scenario", SumoRPCClient.RequestTypes.CLIENT_STREAMING)
         self._create_request("download_scenario", SumoRPCClient.RequestTypes.SERVER_STREAMING)
+        self._create_request("reset_simulation", SumoRPCClient.RequestTypes.DIRECT)
 
         # ---------------------------- HELPER REQUESTS ------------------------------
         # ---------------------------------------------------------------------------
@@ -400,6 +401,13 @@ class SumoRPCClient:
             yield from get_data_chunks(source_abs_path)
 
         self._request["upload_scenario"](upload_data())
+
+    @Decorators.log_call(level=logging.NOTSET)
+    def reset_simulation(self):
+        """
+        Resets SumoSimulation.
+        """
+        self._request["reset_simulation"]()
 
     # ---------------------------- HELPER METHODS -------------------------------
     # ---------------------------------------------------------------------------

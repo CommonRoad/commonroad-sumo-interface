@@ -30,7 +30,6 @@ __status__ = "Integration"
 
 class SumoSimulationSession(SumoSimulation):
     '''Class for simulation session'''
-
     def generate_maps_from_cr_file(self, scenario_name: str):
         """
         Convert commonroad scenario to necessary formats
@@ -100,7 +99,7 @@ class SumoRPCServer:
     def __init__(self, logging_level: int = logging.INFO):
         """Init empty object"""
         logging.basicConfig()
-        self.logger.setLevel(log_level)
+        self.logger.setLevel(logging_level)
         self._stop_event = threading.Event()
         signal.signal(signal.SIGINT, self.handle_signal)
         signal.signal(signal.SIGTERM, self.handle_signal)
@@ -108,6 +107,10 @@ class SumoRPCServer:
         self._port = 50051
         self._address = "{}:{}".format(self._ip, self._port)
         self._request_handler = SumoRPCServer.RequestHandler()
+
+    def reset_request_handler(self):
+        """ Resets handler to initial state (i.e. resets simulation) """
+        self._request_handler.reset()
 
     def __del__(self):
         """ Destruct the object """
@@ -174,7 +177,10 @@ class SumoRPCServer:
                     obj_to_bind=self._request_handler.session),
             'generate_maps_from_cr_file': self._request_handler.create_request_handler(
                 SumoSimulationSession.generate_maps_from_cr_file, log_call=True,
-                obj_to_bind=self._request_handler.session)}
+                obj_to_bind=self._request_handler.session),
+            'reset_simulation': self._request_handler.create_request_handler(
+                self._request_handler.reset, log_call=True)
+        }
 
         generic_handler = grpc.method_handlers_generic_handler(
             self.__rpc_module, rpc_method_handlers)
@@ -291,6 +297,11 @@ class SumoRPCServer:
 
         def __init__(self):
             self.session = SumoSimulationSession()
+            self.session.conf.scenarios_path = os.path.normpath(
+                os.path.join(os.path.dirname(__file__), '../scenarios/'))
+
+        def reset(self):
+            self.session.__init__()
             self.session.conf.scenarios_path = os.path.normpath(
                 os.path.join(os.path.dirname(__file__), '../scenarios/'))
 

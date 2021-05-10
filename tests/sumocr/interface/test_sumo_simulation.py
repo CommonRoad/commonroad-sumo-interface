@@ -1,17 +1,23 @@
 """
 Module tests of the module scenario_generator
 """
+import copy
 import os
+from typing import List
+
 import numpy as np
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.common.file_writer import CommonRoadFileWriter, OverwriteExistingFile
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.scenario.trajectory import State
+from simulation.simulations import load_sumo_configuration, simulate_with_planner
 
 from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.sumo_config import DefaultConfig
+from sumocr.visualization.gif import create_gif
+from sumocr.visualization.video import create_video
 from tests.common.evaluation import deep_compare
 from tests.common.marker import *
 from tests.common.path import resource_root, output_root, reference_root
@@ -173,40 +179,42 @@ def test_ego_simulate_step(initial_state, expected_next_state):
     np.testing.assert_equal(expected_next_state.velocity, out_next_state.velocity)
 
 
-# @unit_test
-# @functional
-# def test_ego_simulate_step():
-#     scenario_name = "DEU_A9-2_1_T-1"
-#     initial_state = State(position=np.array([0,0]), orientation=0.2, velocity=5, acceleration=0, time_step=0)
-#     # Simulation
-#     scenario_file_path = os.path.join(resource_path, scenario_name, f"{scenario_name}.cr.xml")
-#     conf = DefaultConfig()
-#     scenario_wrapper = ScenarioWrapper()
-#     scenario_wrapper.init_from_cr_file(os.path.join(os.path.dirname(__file__),
-#                                                     "../../resources/cr_maps/ZAM_8de235fe-ee7b-4038-bb85-05fd0a5fee62-1_1_T-1.xml"),
-#                                        conf)
-#
-#     config = DefaultConfig()
-#     config.scenario_name = scenario_name
-#     config.scenarios_path = resource_path
-#
-#     sumo_sim = SumoSimulation()
-#     sumo_sim.initialize(config, scenario_wrapper)
-#
-#     ego_id = 4444
-#     ego_current = EgoVehicle(id=ego_id,
-#                              initial_state=initial_state,
-#                              delta_steps=config.delta_steps,
-#                              width=config.ego_veh_width,
-#                              length=config.ego_veh_length)
-#     sumo_sim._add_ego_vehicle(ego_current)
-#
-#     ego_trajectory = [expected_next_state]
-#     ego_current.set_planned_trajectory(ego_trajectory)
-#
-#     sumo_sim.simulate_step()
-#
-#     # Next state
-#     ego_next = sumo_sim.ego_vehicles[ego_id]
-#     out_next_state = ego_next.current_state
-#     sumo_sim.stop()
+@pytest.mark.parametrize("scenario_name", ["DEU_Muc-7_1_I-1-1"])
+
+@unit_test
+@functional
+def test_video(scenario_name):
+    # Expected scenario
+    scenario_path = os.path.join(os.path.dirname(__file__), f"../../resources/interactive_scenarios/{scenario_name}")
+    conf = load_sumo_configuration(scenario_path)
+
+    # Simulation
+    # scenario_file_path = os.path.join(resource_path, scenario_name, f"{scenario_name}.cr.xml")
+    out_path_video = os.path.join(os.path.dirname(__file__), f"../../outputs/test_video/")
+    os.makedirs(os.path.dirname(out_path_video), exist_ok=True)
+
+    scenario_wrapper = ScenarioWrapper.init_from_scenario(conf, scenario_path)
+    sumo_sim = SumoSimulation()
+    _, sumo_sim.planning_problem_set = CommonRoadFileReader(scenario_wrapper.cr_map_file).open()
+    sumo_sim.initialize(conf, scenario_wrapper)
+
+    for _ in range(min(50, conf.simulation_steps)):
+        ego_vehicles = sumo_sim.ego_vehicles
+        for id, ego_vehicle in ego_vehicles.items():
+            current_state = ego_vehicle.current_state
+
+            # plug in a trajectory planner here, currently staying on initial state
+            next_state = copy.deepcopy(current_state)
+            next_state.time_step = 1
+            ego_trajectory: List[State] = [next_state]
+
+            ego_vehicle.set_planned_trajectory(ego_trajectory)
+
+        sumo_sim.simulate_step()
+
+    # Generated scenario
+    sumo_sim.stop()
+    file = create_gif(sumo_sim.commonroad_scenarios_all_time_steps(),
+               out_path_video, trajectory_pred=sumo_sim.ego_vehicles, follow_ego=True)
+    os.path.isfile(file)
+    # os.remove(file)

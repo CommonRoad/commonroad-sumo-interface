@@ -1,34 +1,22 @@
 .. _example-index:
 
-===================
-Using the interface
-===================
+========================================
+Minimal examples for using the interface
+========================================
 
+The following code snippets demonstrate how to use the Sumo interface using minimal example. To run a motion planner on
+*interactive scenarios* from the CommonRoad database, please start with the scripts provided in
+`this repository <https://gitlab.lrz.de/tum-cps/commonroad-interactive-scenarios>`_.
 There are two options for using the Sumo interface:
 
   - :ref:`howto_local_sumo`.
   - :ref:`howto_docker_sumo`.
 
-Configuration of scenarios
-==========================
-
-- All scenarios are stored in `/scenarios`. All files for each scenario must be named consistently with the same scenario name as the folder.
-- The default config file with all options for the simulation can be found in `/config/default.py`.
-
-
-Create .rou.xml files
-=========================
-
-.rou.xml files specify all vehicles for the simulation. An introduction can be found here: https://sumo.dlr.de/wiki/Tutorials/quick_start#Traffic_demand.
-To use the interface for planning with ego vehicles, the vehicle ID in the .rou.xml file needs to start with the prefix `egoVehicle`.
-A simple script to create .rou.xml files using https://sumo.dlr.de/wiki/Tools/Trip is implemented in the function
-`ScenarioWrapper.recreate_route_file()`. See `example_scripts/create_scenario_files.py` for an example.
-
 Simulation Configuration
 =========================
 
-Further options for the interface can be found in the sumo-interface config file `sumo-interface/config/default.py`.
-
+Further options for the interface can be found in the sumo-interface config file `sumocr/sumo_config/default.py`.
+When creating your own configuration files for simulations, they need to be derived from this class.
 
 .. _howto_local_sumo:
 
@@ -64,6 +52,9 @@ Plug in a trajectory planner and run:
     sumo_sim.simulate_step()
 
   sumo_sim.stop()
+  # obtain the complete scenario
+  scenario = sumo_sim.commonroad_scenarios_all_time_steps()
+  # create a video
   create_video(sumo_sim, conf.video_start, conf.video_end, output_folder)
 
 .. _howto_docker_sumo:
@@ -73,7 +64,6 @@ Option 2: Interface with dockerized installation of SUMO
 
 The SUMO simulator runs inside a docker container and is interfaced through a gRPC interface.
 The docker image and gRPC communication is completely managed by this package.
-
 
 Usage
 -----

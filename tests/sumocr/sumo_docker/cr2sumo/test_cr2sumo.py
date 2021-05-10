@@ -2,6 +2,7 @@
 Module tests of the module crsumo
 '''
 from sumocr import DOCKER_REGISTRY
+from sumocr.sumo_config import DefaultConfig
 from sumocr.sumo_docker.interface.docker_interface import SumoInterface
 from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
 from tests.common.marker import *
@@ -24,6 +25,20 @@ def test_rpc_connection():
     """Tests whether RPC connection can be established or not"""
     sumo_interface = SumoInterface()
     sumo_interface.start_simulator()
+    sumo_interface.stop_simulator()
+
+
+@module_test
+@functional
+def test_resetter():
+    """Tests whether RPC connection can be established or not"""
+    sumo_interface = SumoInterface()
+    client = sumo_interface.start_simulator()
+    client.conf = DefaultConfig
+    client.conf.scenarios_path = "prev"
+    assert client.conf.scenarios_path == "prev"
+    client.reset_simulation()
+    assert client.conf.scenarios_path != "prev", client.conf.scenarios_path
     sumo_interface.stop_simulator()
 
 
