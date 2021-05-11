@@ -49,7 +49,7 @@ setup(
             'pytest>=3.8.0',
         ],
     },
-    long_description_content_type='text/Markdown',
+    long_description_content_type='text/markdown',
     long_description=readme,
     classifiers=[
         "Programming Language :: Python :: 3.6",
