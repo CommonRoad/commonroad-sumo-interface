@@ -1,7 +1,8 @@
-Interface
+interface
 ==========
 
-This module includes the interface for sumo simulation and ego vehicle.
+This module provides an interace between a local Sumo
+installation and an ego vehicle steered by a motion planner.
 
 
 .. automodule:: interface.sumo_simulation

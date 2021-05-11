@@ -21,8 +21,8 @@ __status__ = "Released"
 class EgoVehicle:
     """
     Interface object for ego vehicle.
-    Intended use: Get current state with EgoVehicle.current_state() and set planned trajectory with
-    EgoVehicle.set_planned_trajectory(planned_trajectory).
+    How to use: After each simulation step, get current state with EgoVehicle.current_state()
+    and set planned trajectory with EgoVehicle.set_planned_trajectory(planned_trajectory).
     """
 
     def __init__(self, id, initial_state: State, delta_steps: int, width: float = 2.0, length: float = 5.0,
@@ -41,6 +41,13 @@ class EgoVehicle:
         if planning_problem is not None:
             assert self.initial_state == planning_problem.initial_state, '<sumo_simulation/ego_vehicle> planning problem\' initial_state must equal initial_state'
             self.planning_problem = planning_problem
+
+    @property
+    def pp_id(self) -> int:
+        """
+        :returns: associated planning problem id
+        """
+        return self.planning_problem.planning_problem_id if self.planning_problem is not None else None
 
     def set_planned_trajectory(self, planned_state_list: List[State]) -> None:
         """
@@ -66,7 +73,7 @@ class EgoVehicle:
 
     def get_dynamic_obstacle(self, time_step: Union[int, None] = None) -> DynamicObstacle:
         """
-        If time step is false, adds complete driven trajectory and returns the dynamic obstacles.
+        If time step is None, adds complete driven trajectory and returns the dynamic obstacles.
         If time step is int: starts from given step and adds planned trajectory and returns the dynamic obstacles.
 
         :param time_step: initial time step of vehicle
