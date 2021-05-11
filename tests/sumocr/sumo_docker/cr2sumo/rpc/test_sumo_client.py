@@ -12,7 +12,7 @@ __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = [""]
 __version__ = "0.1.0"
 __maintainer__ = "Peter Kocsis"
-__email__ = "commonroad-i06@in.tum.de"
+__email__ = "commonroad@lists.lrz.de"
 __status__ = "Integration"
 
 
