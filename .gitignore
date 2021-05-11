@@ -1,5 +1,11 @@
-pathConfig.py
-scenarios/*
+
+build/
+dist/
+
+.vscode
+
+## Video files
+*.mp4
 
 ## Core latex/pdflatex auxiliary files:
 *.aux
@@ -208,7 +214,7 @@ TSWLatexianTemp*
 # build files doc
 tools/Python/commonroad/doc/build/*
 
-# auto folder when using emacs and auctex 
+# auto folder when using emacs and auctex
 /auto/*
 
 # python
@@ -217,3 +223,8 @@ tools/Python/commonroad/doc/build/*
 *pytest_cache/
 *.egg-info
 
+# PyCharm
+*.idea/
+
+tests/outputs/
+src/

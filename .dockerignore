@@ -1,0 +1,17 @@
+# Ignore everything
+**
+
+# Allow files and directories
+!/sumocr/**
+!/not_for_public_repo/sumo_manager_server/**
+!/setup.py
+!/MANIFEST.in
+!/LICENSE.txt
+!/README.md
+
+# Ignore unnecessary files inside allowed directories
+# This should go after the allowed directories
+**/*~
+**/*.log
+**/.__pycache__
+**/.idea

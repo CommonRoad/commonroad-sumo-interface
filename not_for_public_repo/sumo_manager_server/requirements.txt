@@ -1,0 +1,3 @@
+commonroad-io>=2021.1
+opendrive2lanelet==1.1.0
+grpcio==1.27.2
