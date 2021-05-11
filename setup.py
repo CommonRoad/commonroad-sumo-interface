@@ -14,7 +14,7 @@ setup(
     url='https://commonroad.in.tum.de/sumo-interface',
     project_urls={
         'Documentation':
-        'https://commonroad.in.tum.de/static/docs/commonroad-io/index.html',
+        'https://commonroad.in.tum.de/sumo-interface',
         'Forum': 'https://commonroad.in.tum.de/forum/c/commonroad-io',
         'Source': 'https://gitlab.lrz.de/tum-cps/commonroad_io',
     },
