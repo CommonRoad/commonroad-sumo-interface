@@ -12,7 +12,7 @@ __status__ = "Testing"
 
 
 class SumoInterface:
-    """Class for interfacing between CommonRoad and SUMO."""
+    """Class for setting up a simulation with a dockerized Sumo installation."""
 
     def __init__(self, use_docker: bool = True):
         """Init empty object"""
@@ -25,8 +25,8 @@ class SumoInterface:
 
     def start_simulator(self) -> SumoRPCClient:
         """
-        Starting SUMO in docker container and create client for connecting with it.
-        :return: Client which can communicate with SUMO
+        Starting SUMO in docker container and return a client for connecting with it.
+        :return: SumoRPCClient which can communicate with SUMO
         """
         if self.use_docker:
             self._sumo_container.prepare_docker(DOCKER_REGISTRY,
@@ -46,8 +46,8 @@ class SumoInterface:
 
     def stop_simulator(self) -> None:
         """
-        Starting SUMO and connecting to it
-        :return: Client which can communicate with SUMO
+        Stop the sumo simulation and stop the docker container.
+        :return: None
         """
         self.sumo_client.stop_server()
         if self.sumo_client is not None:

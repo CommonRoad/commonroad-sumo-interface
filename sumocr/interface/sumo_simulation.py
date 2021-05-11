@@ -4,7 +4,7 @@ import math
 import sys
 from collections import defaultdict
 from functools import lru_cache
-from typing import Dict, Union, Type
+from typing import Dict, Union
 
 import numpy as np
 import sumocr
@@ -13,7 +13,7 @@ from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.common.util import Interval
 from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.lanelet import LaneletNetwork
-from commonroad.scenario.obstacle import DynamicObstacle, SignalState
+from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State, Trajectory
 
@@ -54,7 +54,7 @@ class SumoSimulation:
         self.dt = None
         self.dt_sumo = None
         self.delta_steps = None
-        self.planning_problem_set = None
+        self.planning_problem_set: PlanningProblemSet = None
         # {time_step: {obstacle_id: state}}
         self.obstacle_states: Dict[int, Dict[int, State]] = defaultdict(lambda: dict())
         self.simulationdomain: SimulationDomain = SimulationDomain()
@@ -101,18 +101,25 @@ class SumoSimulation:
                 if lanelet_network.traffic_signs else 0
             return np.max([max_lanelet, max_intersection, max_traffic_light, max_traffic_sign]).item()
 
-        self._max_cr_id = max_lanelet_network_id(scenarios.lanelet_network)
+        if self.planning_problem_set is not None:
+            max_pp= max(list(self.planning_problem_set.planning_problem_dict.keys()))
+        else:
+            max_pp = 0
+
+        self._max_cr_id = max(max_pp,
+                              max_lanelet_network_id(scenarios.lanelet_network))
         self._scenarios = scenarios
 
     def initialize(self, conf: DefaultConfig,
-                   scenario_wrapper: AbstractScenarioWrapper) -> None:
+                   scenario_wrapper: AbstractScenarioWrapper,
+                   planning_problem_set: PlanningProblemSet = None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
 
         :param conf: configuration object. If None, use default configuration.
         :param scenario_wrapper: handles all files required for simulation. If None it is initialized with files
             folder conf.scenarios_path + conf.scenario_name
-        :param start_logging: if logging was initialized before, set False
+        :param planning_problem_set: initialize initial state of ego vehicles
 
         """
         if conf is not None:
@@ -126,6 +133,7 @@ class SumoSimulation:
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
         self.delta_steps = self.conf.delta_steps
+        self.planning_problem_set = planning_problem_set
 
         assert sumocr.sumo_installed, "SUMO not installed or environment variable SUMO_HOME not set."
 
@@ -166,8 +174,8 @@ class SumoSimulation:
         # initializes vehicle positions (and ego vehicles, if defined in .rou file)
         if self.planning_problem_set is not None:
             if len(self.ego_vehicles) > 0:
-                self.logger.warning('<SumoSimulation/init_ego_vehicles> Ego vehicles are defined through .rou'
-                                    'file and planning problem. Is that intended?')
+                self.logger.warning('<SumoSimulation/init_ego_vehicles> Ego vehicles are already defined through .rou'
+                                    'file and planning problem!')
             self.init_ego_vehicles_from_planning_problem(self.planning_problem_set)
         else:
             self.dummy_ego_simulation = True
@@ -742,7 +750,7 @@ class SumoSimulation:
                 new_id += 1
                 i += 1
 
-    def _create_cr_id(self, type: str, sumo_id: str, sumo_prefix: str) -> int:
+    def _create_cr_id(self, type: str, sumo_id: str, sumo_prefix: str, cr_id: int = None) -> int:
         """
         Generates a new cr ID and adds it to ID dictionaries
 
@@ -753,6 +761,7 @@ class SumoSimulation:
         :return: cr_id as int
         """
         cr_id = generate_cr_id(type, sumo_id, sumo_prefix, self.ids_sumo2cr, self._max_cr_id)
+
         self.ids_sumo2cr[type][sumo_id] = cr_id
         self.ids_sumo2cr[sumo_prefix][sumo_id] = cr_id
         self.ids_cr2sumo[type][cr_id] = sumo_id

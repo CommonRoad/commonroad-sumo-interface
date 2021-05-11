@@ -1,167 +1,188 @@
-import warnings
 import os
-import time
-from copy import deepcopy
+from typing import Union, List, Dict
 
-from commonroad.geometry.shape import Rectangle
+import matplotlib.pyplot as plt
+import numpy as np
+from commonroad.planning.planning_problem import PlanningProblem, PlanningProblemSet
 from commonroad.prediction.prediction import TrajectoryPrediction
-from commonroad.scenario.trajectory import Trajectory, State
+from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
+from commonroad.scenario.scenario import Scenario
 from commonroad.visualization.mp_renderer import MPRenderer
-from matplotlib import pyplot as plt, animation as manimation
+from matplotlib.animation import FuncAnimation
 
-from sumocr.sumo_config import draw_params_obstacle, draw_params_ego
-from sumocr.interface.sumo_simulation import SumoSimulation
-
-__author__ = "Moritz Klischat"
-__copyright__ = "TUM Cyber-Physical Systems Group"
-__credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "2021.1"
+__author__ = "Peter Kocsis, Daniel Tar, Edmond Irani Liu"
+__copyright__ = "TUM Cyber-Physical System Group"
+__credits__ = []
+__version__ = "0.1"
 __maintainer__ = "Moritz Klischat"
-__email__ = "commonroad-i06@in.tum.de"
-__status__ = "Released"
+__email__ = "moritz.klischat@tum.de"
+__status__ = "Integration"
+
+from sumocr.interface.ego_vehicle import EgoVehicle
 
 
-def create_video(sumo_sim: SumoSimulation, video_start:int, video_end:int, out_folder:str) -> str:
+def create_video(scenario: Scenario,
+                 output_folder: str,
+                 planning_problem_set: PlanningProblemSet = None,
+                 trajectory_pred: Union[Dict[int, EgoVehicle], List[TrajectoryPrediction]] = None,
+                 follow_ego: bool = False,
+                 suffix: str = "",
+                 file_type: str = "mp4") -> str:
     """
-    Creates a video from the simulated scenario.
+    Create video for a simulated scenario and the list of ego vehicles.
 
-    :param sumo_sim: the sumo simulation instance
-    :param video_start: initial time step of the video
-    :param video_end: final step of the video
-    :param out_folder: folder for video output
-    :returns path of generated video file
-
+    :param scenario: Final commonroad scenario
+    :param output_folder: path to output folder
+    :param planning_problem_set: possibility to plot a Commonroad planning problem
+    :param trajectory_pred: list of one or more ego vehicles or their trajectory predictions
+    :param follow_ego: focus video on the ego vehicle(s)
+    :param suffix: possibility to add suffix to file name
+    :param file_type: mp4 or gif files supported
+    :return: 
     """
-    if video_start < 1 or video_end > sumo_sim.current_time_step:
-        warnings.warn('<create_video>: Requesting time interval [{},{}] that has not been simulated yet.'
-                      'Choose from interval [1,{}]'
-                      .format(video_start,video_end,sumo_sim.current_time_step),stacklevel=2)
-        return
+    assert file_type in ("mp4", "gif")
 
-    if not os.path.isdir(out_folder):
-        raise ValueError('out_folder {} does not exist.'.format(out_folder))
+    # add short padding to create a short break before the loop (1sec)
+    frame_count_padding = int(1 / scenario.dt)
+    frame_count = max([obstacle.prediction.final_time_step for obstacle in scenario.obstacles]) + frame_count_padding
+    dynamic_obstacles_ego = []
 
-    timestamp = time.strftime("%Y-%m-%d-%H%M%S")
-    video_file_name = os.path.join(out_folder, str(sumo_sim.scenarios.scenario_name) + '_' + timestamp + '.mp4')
+    if len(trajectory_pred) > 0 and isinstance(list(trajectory_pred.values())[0], EgoVehicle):
+        trajectories_tmp = []
+        for _, e in trajectory_pred.items():
+            trajectories_tmp.append(e.driven_trajectory)
+        trajectory_pred = trajectories_tmp
 
-    frames_per_second = 1/(sumo_sim.dt)
+    for prediction in trajectory_pred:
+        frame_count = len(prediction.trajectory.state_list) + frame_count_padding
+        # create the ego vehicle prediction using the trajectory and the shape of the obstacle
+        dynamic_obstacle_initial_state = prediction.trajectory.state_list[0]
 
-    FFMpegWriter = manimation.writers['ffmpeg']
-    writer = FFMpegWriter(fps=frames_per_second)
+        # generate the dynamic obstacle according to the specification
+        dynamic_obstacle_id = scenario.generate_object_id()
+        dynamic_obstacle_type = ObstacleType.CAR
+        ego_dynamic_obstacle = DynamicObstacle(dynamic_obstacle_id,
+                                               dynamic_obstacle_type,
+                                               prediction.shape,
+                                               dynamic_obstacle_initial_state,
+                                               prediction)
+        dynamic_obstacles_ego.append(ego_dynamic_obstacle)
 
-    plt.tight_layout()
-    plt.ioff()
-
-    rnd = MPRenderer(figsize=(sumo_sim.conf.figsize_x, sumo_sim.conf.figsize_y))
-    with writer.saving(rnd.f, video_file_name, 100):
-        for t in range (video_start, video_end):
-            if sumo_sim.conf.logging_level in ('DEBUG','CRITICAL','WARN'):
-                _printProgressBar(t + 1 - video_start, video_end - video_start + 1, prefix ='Writing video:',
-                                  suffix ='Complete')
-            rnd.remove_dynamic()
-            draw_plot(sumo_sim, renderer=rnd, time_step=t)
-            writer.grab_frame()
-            rnd.clear()
-
-    return video_file_name
-
-
-def draw_plot(sumo_sim: SumoSimulation, renderer: MPRenderer,
-              time_step:int = None, _draw_params_ego = None, _draw_params_obstacle = None)\
-        -> None:
-    """
-    create a plot of the current simulation
-
-    :param sumo_sim: instance of simulation
-    :param time_step: the time step of the plot
-    :param _draw_params_ego: drawing parameters for ego vehicles
-    :param _draw_params_obstacle: drawing parameters for obstacles
-
-    """
-    if time_step is None:
-        time_step = sumo_sim.current_time_step
-
-    # add time interval to params
-    if _draw_params_ego is None:
-        _draw_params_ego = draw_params_ego
-
-        _draw_params_ego.update({'time_begin': 0, 'time_end': sumo_sim.conf.video_end - sumo_sim.conf.video_start,
-                                 'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
-                                     "facecolor": "green"}}}}}})
-
-    if _draw_params_obstacle is None:
-        _draw_params_obstacle = draw_params_obstacle
-        _draw_params_obstacle.update({'time_begin': 0, 'time_end': sumo_sim.conf.video_end - sumo_sim.conf.video_start})
-
-    ego_veh = sumo_sim.get_ego_obstacles(time_step)
-    scenario = sumo_sim.commonroad_scenario_at_time_step(time_step)
-    for obs in scenario.obstacles:
-        obs.prediction = TrajectoryPrediction(trajectory=Trajectory(initial_time_step=0, state_list=[State(position=np.array())]),
-        shape=Rectangle(length=0.0,width=0.0))
-
-    # set plot limits
-    if (sumo_sim.conf.plot_auto == False):
-        if sumo_sim.conf.center_ego_vehicle is True and len(ego_veh) > 0:
-            scenario = deepcopy(scenario)
-            pos = ego_veh[0].initial_state.position
-            ori = sumo_sim.ego_vehicles[ego_veh[0].obstacle_id].initial_state.orientation  # - np.deg2rad(90)
-            # ori=0
-
-            plot_limits = [-sumo_sim.conf.window_width / 2 + pos[0], sumo_sim.conf.window_width / 2 + pos[0],
-                           -sumo_sim.conf.window_height / 2 + pos[1], sumo_sim.conf.window_height / 2 + pos[1]]
-            for ego_veh_i in ego_veh:
-                ego_veh_i.translate_rotate(-pos, -ori)
-                ego_veh_i.translate_rotate(pos, 0)
-
-            scenario.translate_rotate(-pos, -ori)
-            scenario.translate_rotate(pos, 0)
+    if follow_ego:
+        if trajectory_pred:
+            # a dictionary that holds the plot limits at each time step
+            dict_plot_limits = get_dynamic_plot_limits(trajectory_pred, frame_count)
         else:
-            plot_limits = [sumo_sim.conf.plot_x1, sumo_sim.conf.plot_x2,
-                           sumo_sim.conf.plot_y1, sumo_sim.conf.plot_y2]
+            # warnings.warn("Unable to follow the ego vehicle as no trajectory is provided!")
+            dict_plot_limits = get_plot_limits(scenario, frame_count)
     else:
-        plot_limits = None
+        dict_plot_limits = get_plot_limits(scenario, frame_count)
 
-    # draw scenario and ego vehicles
-    scenario.draw(renderer, draw_params=_draw_params_obstacle)
-    renderer.draw_list(ego_veh, draw_params=_draw_params_ego)
-    renderer.render()
+    interval = (
+            1000 * scenario.dt
+    )  # delay between frames in milliseconds, 1 second * dt to get actual time in ms
 
-    # add title and timestep to movie
-    plt.title("t = {:.2f} s".format(float(time_step) * sumo_sim.dt),
-              fontdict=None, loc='center', pad=None)  # **kwargs)
-    plt.gca().set_aspect('equal')
-    plt.xticks([])
-    plt.yticks([])
-    if plot_limits is None:
-        plt.autoscale()
-    else:
-        plt.xlim(plot_limits[0], plot_limits[1])
-        plt.ylim(plot_limits[2], plot_limits[3])
+    dpi = 150
+    figsize = (5, 5)
+    rnd = MPRenderer(figsize=figsize)
 
-    # only for paper
-    plt.draw()
+    (ln,) = plt.plot([], [], animated=True)
 
-# Print iterations progress
-def _printProgressBar (iteration:int, total:int, prefix:str ='', suffix:str ='', decimals:int = 1, length:int = 100,
-                       fill:str ='█') -> None:
+    def init_plot():
+        plt.cla()
+        if planning_problem_set is not None:
+            planning_problem_set.draw(rnd)
+
+        if dynamic_obstacles_ego is not None:
+            rnd.draw_list(dynamic_obstacles_ego, draw_params={'time_begin': 5, 'time_end': 5,
+                                          'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
+                                              "facecolor": "green"}}}}}})
+        scenario.draw(renderer=rnd, draw_params={'time_begin': 0, 'time_end': 0})
+        rnd.plot_limits = dict_plot_limits[0]
+        rnd.render()
+        plt.draw()
+        rnd.f.tight_layout()
+        return (ln,)
+
+    def animate_plot(frame):
+        # rnd.remove_dynamic()
+        rnd.clear(keep_static_artists=True)
+        rnd.draw_list(scenario.dynamic_obstacles,
+                     draw_params={'time_begin': frame, 'time_end': frame})
+
+        if dynamic_obstacles_ego is not None:
+            rnd.draw_list(dynamic_obstacles_ego, draw_params={'time_begin': frame, 'time_end': frame,
+                                          'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
+                                              "facecolor": "green"}}}}}})
+        scenario.lanelet_network.draw(renderer=rnd, draw_params={'time_begin': 0, 'time_end': 0})
+
+        rnd.plot_limits = dict_plot_limits[frame]
+        rnd.f.tight_layout()
+        rnd.render()
+        return (ln,)
+
+    anim = FuncAnimation(rnd.f, animate_plot, frames=frame_count, init_func=init_plot, blit=True, interval=interval)
+
+    file_name = str(scenario.scenario_id) + suffix + os.extsep + file_type
+    anim.save(os.path.join(output_folder, file_name), dpi=dpi, writer="ffmpeg")
+    plt.close(rnd.f)
+    return file_name
+
+
+def get_plot_limits(scenario: Scenario, frame_count):
     """
-    Call in a loop to create terminal progress bar
-
-    :param iteration: Required  : current iteration 
-    :param total:     Required  : total iterations 
-    :param prefix:    Optional  : prefix string 
-    :param suffix:    Optional  : suffix string 
-    :param decimals:  Optional  : positive number of decimals in percent complete 
-    :param length:    Optional  : character length of bar 
-    :param fill:      Optional  : bar fill character 
-
+    The plot limits track the center of the ego vehicle.
     """
 
-    percent = ("{0:." + str(decimals) + "f}").format(100 * (iteration / float(total)))
-    filledLength = int(length * iteration // total)
-    bar = fill * filledLength + '-' * (length - filledLength)
-    print('\r%s |%s| %s%% %s' % (prefix, bar, percent, suffix), end='')
+    def flatten(list_to_flat):
+        return [item for sublist in list_to_flat for item in sublist]
 
-    # Print New Line on Complete
-    if iteration == total:
-        print()
+    center_vertices = np.array(flatten([lanelet.center_vertices for lanelet in scenario.lanelet_network.lanelets]))
+
+    min_coords = np.min(center_vertices, axis=0)
+    max_coords = np.max(center_vertices, axis=0)
+    dict_plot_limits = [[min_coords[0],
+                         max_coords[0],
+                         min_coords[1],
+                         max_coords[1]]] * frame_count
+
+    return dict_plot_limits
+
+
+def get_dynamic_plot_limits(trajectories: List[TrajectoryPrediction], frame_count, area_size=30):
+    """
+    The plot limits track the center of the ego vehicles.
+    """
+    # trajectories = trajectories.tra
+    num_time_step_trajectories_max = max([len(trajectory.trajectory.state_list) for trajectory in trajectories])
+
+    dict_plot_limits = list()
+    for i in range(frame_count):
+        if i < num_time_step_trajectories_max:
+            list_states_vehicles = get_state_list_of_trajectories(i, trajectories)
+        else:
+            list_states_vehicles = get_state_list_of_trajectories(num_time_step_trajectories_max - 1, trajectories)
+
+        x_min = min([state.position[0] for state in list_states_vehicles]) - area_size
+        x_max = max([state.position[0] for state in list_states_vehicles]) + area_size
+        y_min = min([state.position[1] for state in list_states_vehicles]) - area_size
+        y_max = max([state.position[1] for state in list_states_vehicles]) + area_size
+
+        dict_plot_limits.append([x_min, x_max, y_min, y_max])
+
+    return dict_plot_limits
+
+
+def get_state_list_of_trajectories(time_step: int, trajectories: List[TrajectoryPrediction]):
+    """
+    Returns the list of states of trajectories at the specified time step.
+    """
+    list_states = []
+    for trajectory in trajectories:
+        try:
+            list_states.append(trajectory.trajectory.state_list[time_step])
+        except IndexError:
+            pass
+
+    return list_states
+

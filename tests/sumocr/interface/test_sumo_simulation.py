@@ -16,7 +16,6 @@ from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.sumo_config import DefaultConfig
-from sumocr.visualization.gif import create_gif
 from sumocr.visualization.video import create_video
 from tests.common.evaluation import deep_compare
 from tests.common.marker import *
@@ -214,7 +213,8 @@ def test_video(scenario_name):
 
     # Generated scenario
     sumo_sim.stop()
-    file = create_gif(sumo_sim.commonroad_scenarios_all_time_steps(),
+    file = create_video(sumo_sim.commonroad_scenarios_all_time_steps(),
                out_path_video, trajectory_pred=sumo_sim.ego_vehicles, follow_ego=True)
-    os.path.isfile(file)
+    conf.plot_auto  =True
+    # os.path.isfile(file)
     # os.remove(file)

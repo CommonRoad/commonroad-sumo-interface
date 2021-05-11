@@ -18,6 +18,7 @@ from commonroad.scenario.trajectory import State
 from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
+from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.sumo_config import DefaultConfig
 
 from sumocr.sumo_docker.rpc.messaging import get_data_chunks, save_chunks_to_file, \
@@ -27,14 +28,17 @@ from sumocr.sumo_docker.rpc.messaging import get_data_chunks, save_chunks_to_fil
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.7.3"
+__version__ = "0.7.4"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad-i06@in.tum.de"
 __status__ = "Integration"
 
 
 class SumoRPCClient:
-    """RPC client between CommonRoad and SUMO."""
+    """RPC client between CommonRoad and SUMO. This class mirrors all public functions and attributes from
+    the class :class:`~interface.sumo_simulation.SumoSimulation`.
+
+    """
     __version__ = __version__
     __rpc_module = 'sumo_manager_server.sumo_interface'
 
@@ -636,19 +640,19 @@ class SumoRPCClient:
 
     @Decorators.log_call(level=logging.DEBUG)
     def initialize(self, conf: DefaultConfig,
-                   scenario_wrapper: AbstractScenarioWrapper) -> None:
+                   scenario_wrapper: AbstractScenarioWrapper,
+                   planning_problem_set: Union[None, PlanningProblemSet] = None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
 
         :param conf: configuration object. If None, use default configuration.
-        :param scenario_wrapper: handles all files required for simulation. If None it is initialized with files
-        folder conf.scenarios_path + conf.scenario_name
+        :param scenario_wrapper: handles all files required for simulation.
         :param start_logging: if logging was initialized before, set Falseconf
         """
         base_dir = os.path.join("scenarios", conf.scenario_name)
         scenario_wrapper.sumo_cfg_file = os.path.join(base_dir,
                                           os.path.split(scenario_wrapper.sumo_cfg_file)[1])
-        self._request["initialize"](conf, scenario_wrapper)
+        self._request["initialize"](conf, scenario_wrapper, planning_problem_set)
 
     @Decorators.log_call(level=logging.DEBUG)
     def init_ego_vehicles_from_planning_problem(self, planning_problem_set: PlanningProblemSet) -> None:

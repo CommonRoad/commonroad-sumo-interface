@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2021-05-10 16:45:01 by Eclipse SUMO sumo Version 1.9.1
+<!-- generated on 2021-05-11 16:37:34 by Eclipse SUMO sumo Version 1.9.1
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -32,7 +32,7 @@
     </report>
 
     <traci_server>
-        <remote-port value="39417"/>
+        <remote-port value="57865"/>
     </traci_server>
 
     <random_number>
