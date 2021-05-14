@@ -20,7 +20,7 @@ class DefaultConfig(metaclass=ABCMeta):
     logging_level = 'INFO'  # select DEBUG, INFO, WARNING, ERROR, CRITICAL
 
     # default path under which the scenario folder with name SumoCommonRoadConfig.scenario_name are located
-    scenarios_path = os.path.join(os.path.dirname(__file__), '../../scenarios/')
+    scenarios_path = None
 
     # scenario name and also folder name under which all scenario files are stored
     scenario_name = '<scenario_name>'
