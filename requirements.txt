@@ -3,11 +3,11 @@ lxml>=4.2.2
 Pillow>=7.0.0
 commonroad-io>=2021.1
 # docker_sumo
-shapely==1.7.0
+shapely>=1.7.0
 opendrive2lanelet==1.1.0
 grpcio==1.27.2
 docker>=4.2.0
 packaging>=20.3
-ffmpeg==1.4
+ffmpeg>=1.4
 matplotlib>=3.3.3
 ipython
