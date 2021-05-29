@@ -23,19 +23,18 @@ setup(
     license="GNU General Public License v3.0",
     packages=find_packages(exclude=['ci','dist','example_scripts','not_for_public_repo','sumocr/docs','tests']),
     install_requires=[
-#    	'decorator==5.0',
         'numpy>=1.13',
         'lxml>=4.2.2',
         'Pillow>=7.0.0',
         'commonroad-io>=2021.1',
-         # docker_sumo
-        'shapely==1.7.0',
-        'opendrive2lanelet==1.1.0',
+        # docker_sumo
+        'shapely>=1.7.0',
+        'opendrive2lanelet==1.1.0,
         'grpcio==1.27.2',
         'docker>=4.2.0',
-        'packaging>=20.3',
-        'ffmpeg==1.4',
-        'matplotlib>=3.3.3',
+        'packaging>=20.3,
+        'ffmpeg>=1.4'',
+        'matplotlib>=3.3.3,
         'ipython',
     ],
     extras_require={
