@@ -29,12 +29,12 @@ setup(
         'commonroad-io>=2021.1',
         # docker_sumo
         'shapely>=1.7.0',
-        'opendrive2lanelet==1.1.0,
+        'opendrive2lanelet==1.1.0',
         'grpcio==1.27.2',
         'docker>=4.2.0',
-        'packaging>=20.3,
-        'ffmpeg>=1.4'',
-        'matplotlib>=3.3.3,
+        'packaging>=20.3',
+        'ffmpeg>=1.4',
+        'matplotlib>=3.3.3',
         'ipython',
     ],
     extras_require={
