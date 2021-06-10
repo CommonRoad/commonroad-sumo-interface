@@ -102,7 +102,11 @@ class SumoSimulation:
                 if lanelet_network.traffic_lights else 0
             max_traffic_sign = np.max([t.traffic_sign_id for t in lanelet_network.traffic_signs]) \
                 if lanelet_network.traffic_signs else 0
-            return np.max([max_lanelet, max_intersection, max_traffic_light, max_traffic_sign])
+            val = np.max([max_lanelet, max_intersection, max_traffic_light, max_traffic_sign])
+            if isinstance(val, np.generic):
+                return val.item()
+            else:
+                return val
 
         if self.planning_problem_set is not None:
             max_pp= max(list(self.planning_problem_set.planning_problem_dict.keys()))
