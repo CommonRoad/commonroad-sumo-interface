@@ -102,7 +102,7 @@ class SumoSimulation:
                 if lanelet_network.traffic_lights else 0
             max_traffic_sign = np.max([t.traffic_sign_id for t in lanelet_network.traffic_signs]) \
                 if lanelet_network.traffic_signs else 0
-            return np.max([max_lanelet, max_intersection, max_traffic_light, max_traffic_sign]).item()
+            return np.max([max_lanelet, max_intersection, max_traffic_light, max_traffic_sign])
 
         if self.planning_problem_set is not None:
             max_pp= max(list(self.planning_problem_set.planning_problem_dict.keys()))
@@ -433,7 +433,7 @@ class SumoSimulation:
                 for t in range(0, self.conf.delta_steps):
                     state_tmp = copy.deepcopy(state)
                     state_tmp.position = state.position + (t + 1) * state.velocity \
-                                         * self.dt * np.array([np.cos(ori), np.sin(ori)])
+                                         * self.dt * np.array([math.cos(ori), math.sin(ori)])
                     state_tmp.time_step = t + 1
                     state_list.append(state_tmp)
 
@@ -551,7 +551,7 @@ class SumoSimulation:
             orientation = math.radians(-domain.getAngle(veh_id) + 90)
 
         self.cached_position[unique_id] = position
-        position -= 0.5 * length * np.array([np.cos(orientation), np.sin(orientation)])
+        position -= 0.5 * length * np.array([math.cos(orientation), math.sin(orientation)])
 
         try:
             acceleration = domain.getAcceleration(veh_id)
@@ -599,7 +599,12 @@ class SumoSimulation:
                                   for lanelet_id in lanelet_ids}
 
             obstacle_type = self.obstacle_types[veh_id]
-            signal_state = next((s for s in self.signal_states[veh_id] if s.time_step == state.time_step), None)
+            signal_state = next((s for s in self.signal_states[veh_id] if s.time_step == time_step), None)
+            if start_0:
+                signal_state.time_step = 0
+            else:
+                signal_state.time_step = time_step
+
             dynamic_obstacle = DynamicObstacle(
                 obstacle_id=veh_id,
                 obstacle_type=obstacle_type,
