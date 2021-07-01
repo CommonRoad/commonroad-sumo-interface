@@ -429,7 +429,7 @@ class SumoSimulation:
                         state.time_step = time_step
 
                     if self.planning_problem_set is not None:
-                        planning_problem = self.planning_problem_set.planning_problem_dict[veh_id[len(EGO_ID_START):]]
+                        planning_problem = list(self.planning_problem_set.planning_problem_dict.values())[0]
                     else:
                         planning_problem = None
 
