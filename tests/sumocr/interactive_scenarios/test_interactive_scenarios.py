@@ -93,5 +93,5 @@ def test_simulate_complex_scenario():
     scenario_name = "DEU_Muehlhausen-1_1_I-1-1"
     start = time.time()
     simulate_without_ego(os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios", scenario_name),
-                         create_GIF=False,
+                         create_video=False,
                          use_sumo_manager=USE_DOCKER_INTERFACE)
