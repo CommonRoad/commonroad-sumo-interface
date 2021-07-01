@@ -273,7 +273,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
             rou_file = rou_files[0]
 
         rou_path = os.path.join(file_directory, rou_file.attrib['value'])
-        assert os.path.isfile(rou_path)
+        if not os.path.isfile(rou_path):
+            return None
         return rou_path
 
     def print_lanelet_net(self,

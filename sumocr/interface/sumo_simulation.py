@@ -208,6 +208,8 @@ class SumoSimulation:
 
     def _find_ego_vehicles_in_rou_file(self, n_max=1) -> List[str]:
         rou_file = self.scenarios.get_rou_file()
+        if rou_file is None:
+            return []
         with open(rou_file, 'r') as f:
             tree = ET.parse(f)
 
