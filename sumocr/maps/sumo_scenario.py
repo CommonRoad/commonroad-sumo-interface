@@ -1,6 +1,7 @@
 import logging
 import os
 import matplotlib.pyplot as plt
+from commonroad.scenario.scenario import Scenario
 from commonroad.visualization.draw_dispatch_cr import draw_object
 import pathlib
 import xml.etree.ElementTree as et
@@ -14,9 +15,10 @@ from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file
 
 try:
-    from crdesigner.conversion.sumo_map.cr2sumo import CR2SumoMapConverter
+    from crdesigner.conversion.sumo_map.cr2sumo.converter import CR2SumoMapConverter
     from crdesigner.conversion.sumo_map.config import SumoConfig
     from crdesigner.conversion.sumo_map.sumo2cr import convert_net_to_cr
+
     cr_map_converter_installed = True
 except ImportError:
     cr_map_converter_installed = False
@@ -38,8 +40,41 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         self.sumo_cfg_file = None
         self.ego_start_time: int = 0
         self.sumo_net = None
-        self.lanelet_network: LaneletNetwork = None
+        self._lanelet_network: LaneletNetwork = None
+        self._initial_scenario = None
+        self.planning_problem_set = None
         self._route_planner = None
+
+    @property
+    def lanelet_network(self) -> LaneletNetwork:
+        return self._lanelet_network
+
+    @lanelet_network.setter
+    def lanelet_network(self, _):
+        raise RuntimeError("lanelet_network cannot be set, set initial_scenario instead")
+
+    @property
+    def initial_scenario(self) -> Scenario:
+        return self._initial_scenario
+
+    @initial_scenario.setter
+    def initial_scenario(self, initial_scenario):
+        self._initial_scenario = initial_scenario
+        self._lanelet_network = initial_scenario.lanelet_network
+
+    def create_minimal_scenario(self) -> Scenario:
+        sc = Scenario(dt=self.initial_scenario.dt, scenario_id=self.initial_scenario.scenario_id)
+        sc.lanelet_network = self.initial_scenario.lanelet_network
+        return sc
+
+    def create_full_meta_scenario(self) -> Scenario:
+        sc = self.create_minimal_scenario()
+        sc.author = self.initial_scenario.author
+        sc.tags = self.initial_scenario.tags
+        sc.affiliation = self.initial_scenario.affiliation
+        sc.source = self.initial_scenario.source
+        sc.location = self.initial_scenario.location
+        return sc
 
     def initialize(self,
                    scenario_name: str,
@@ -60,8 +95,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         self.net_file = self._get_net_file(self.sumo_cfg_file)
         self.cr_map_file = cr_map_file
         self.ego_start_time = ego_start_time
-        self.lanelet_network = CommonRoadFileReader(
-            self.cr_map_file).open_lanelet_network()
+        self.initial_scenario, self.planning_problem_set = CommonRoadFileReader(self.cr_map_file).open()
 
     @classmethod
     def init_from_scenario(cls,
@@ -121,8 +155,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
     @classmethod
     def init_from_cr_file(
-        cls, cr_file: str,
-        conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
+            cls, cr_file: str,
+            conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
         """
         Convert CommonRoad xml to sumo net file and return Scenario Wrapper.
         :param cr_file: path to the cr map file
@@ -156,10 +190,10 @@ class ScenarioWrapper(AbstractScenarioWrapper):
 
     @classmethod
     def init_from_net_file(
-        cls,
-        net_file: str,
-        cr_map_path: str = None,
-        conf: DefaultConfig = DefaultConfig()
+            cls,
+            net_file: str,
+            cr_map_path: str = None,
+            conf: DefaultConfig = DefaultConfig()
     ) -> 'ScenarioWrapper':
         """
         Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.
@@ -169,8 +203,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         :param conf: configuration file for additional parameters
      
         """
-        assert len(conf.ego_ids) <= conf.n_ego_vehicles, "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}"\
-            .format(len(conf.ego_ids),conf.n_ego_vehicles)
+        assert len(
+            conf.ego_ids) <= conf.n_ego_vehicles, "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}" \
+            .format(len(conf.ego_ids), conf.n_ego_vehicles)
         assert conf.n_ego_vehicles <= conf.n_vehicles_max
 
         sumo_scenario = cls()
@@ -214,6 +249,34 @@ class ScenarioWrapper(AbstractScenarioWrapper):
             raise NetError(len(all_net_files))
         return os.path.join(file_directory, all_net_files[0].attrib['value'])
 
+    def get_rou_file(self) -> str:
+        """
+        Gets the net file configured in the cfg file.
+
+        :param sumo_cfg_file: SUMO config file (.sumocfg)
+
+        :return: net-file specified in the config file
+        """
+        if not os.path.isfile(self.sumo_cfg_file):
+            raise ValueError(
+                "File not found: {}. Maybe scenario name is incorrect.".format(
+                    self.sumo_cfg_file))
+        tree = et.parse(self.sumo_cfg_file).find("input")
+        file_directory = os.path.dirname(self.sumo_cfg_file)
+        # find net-file
+        rou_files = tree.findall('route-files')
+        if len(rou_files) > 1:
+            for r in rou_files:
+                "vehicle" in r.get("value")
+                rou_file = r
+        else:
+            rou_file = rou_files[0]
+
+        rou_path = os.path.join(file_directory, rou_file.attrib['value'])
+        if not os.path.isfile(rou_path):
+            return None
+        return rou_path
+
     def print_lanelet_net(self,
                           with_lane_id=True,
                           with_succ_pred=False,
@@ -253,10 +316,10 @@ class ScenarioWrapper(AbstractScenarioWrapper):
             if with_adj:
                 info = info + ' \nadj_l: ' + str(
                     l.adj_left) + '; adj_l_same_dir: ' + str(
-                        l.adj_left_same_direction)
+                    l.adj_left_same_direction)
                 info = info + ' \nadj_r: ' + str(
                     l.adj_right) + '; adj_r_same_dir: ' + str(
-                        l.adj_right_same_direction)
+                    l.adj_right_same_direction)
             if with_speed:
                 info = info + '\nspeed limit: ' + str(l.speed_limit)
             plt.plot(l.center_vertices[0, 0], l.center_vertices[0, 1], 'x')

@@ -20,7 +20,7 @@ class DefaultConfig(metaclass=ABCMeta):
     logging_level = 'INFO'  # select DEBUG, INFO, WARNING, ERROR, CRITICAL
 
     # default path under which the scenario folder with name SumoCommonRoadConfig.scenario_name are located
-    scenarios_path = os.path.join(os.path.dirname(__file__), '../../scenarios/')
+    scenarios_path = None
 
     # scenario name and also folder name under which all scenario files are stored
     scenario_name = '<scenario_name>'
@@ -34,11 +34,12 @@ class DefaultConfig(metaclass=ABCMeta):
     simulation_steps = 100  # number of simulated (and synchronized) time steps
     with_sumo_gui = False
     # lateral resolution > 0 enables SUMO'S sublane model, see https://sumo.dlr.de/docs/Simulation/SublaneModel.html
-    lateral_resolution = 0
+    lateral_resolution = 1.0
     # re-compute orientation when fetching vehicles from SUMO.
     # Avoids lateral "sliding" at lane changes at computational costs
     compute_orientation = True
-    add_lanelets_to_dyn_obstacles = True
+    # assign lanelet ids to dynamic obstacles. Activate only when required, due to significant computation time.
+    add_lanelets_to_dyn_obstacles = False
 
     # ego vehicle
     ego_start_time: int = 0
@@ -81,6 +82,8 @@ class DefaultConfig(metaclass=ABCMeta):
     ##
     ## ego vehicle sync parameters
     ##
+    # Distance around the ego vehicle in which other vehicles are synchronized via the commonroad interface
+    field_of_view = 500
     # Time window to detect the lanelet change in seconds
     lanelet_check_time_window = int(2 / dt)
     # The absolute margin allowed between the planner position and ego position in SUMO
@@ -185,6 +188,7 @@ class DefaultConfig(metaclass=ABCMeta):
 
     # vehicle behavior
     """
+    See https://sumo.dlr.de/docs/Definition_of_Vehicles%2C_Vehicle_Types%2C_and_Routes.html for more details
     'minGap': minimum gap between vehicles
     'accel': maximum acceleration allowed
     'decel': maximum deceleration allowed (absolute value)
@@ -195,6 +199,7 @@ class DefaultConfig(metaclass=ABCMeta):
     'sigma': [0-1] driver imperfection (0 denotes perfect driving. sumo_default: 0.5
     'speedDev': [0-1] deviation of the speedFactor. sumo_default 0.1
     'speedFactor': [0-1] The vehicles expected multiplicator for lane speed limits. sumo_default 1.0
+    'lcMaxSpeedLatStanding': max. lateral speed when vehicle is standing (avoids lateral sliding in standstill)    
     """
     driving_params = {
         'lcStrategic': Interval(10, 100),
@@ -204,5 +209,23 @@ class DefaultConfig(metaclass=ABCMeta):
         'speedDev': Interval(0.1, 0.2),
         'speedFactor': Interval(0.9, 1.1),
         'lcImpatience': Interval(0, 0.5),
-        'impatience': Interval(0, 0.5)
+        'impatience': Interval(0, 0.5),
+        'lcMaxSpeedLatStanding': 0
     }
+
+
+    @classmethod
+    def from_scenario_name(cls, scenario_name: str):
+        """Initialize the config with a scenario name"""
+        obj = cls()
+        obj.scenario_name = scenario_name
+        return obj
+
+    @classmethod
+    def from_dict(cls, param_dict: dict):
+        """Initialize config from dictionary"""
+        obj = cls()
+        for param, value in param_dict.items():
+            if hasattr(obj, param):
+                setattr(obj, param, value)
+        return obj

@@ -67,9 +67,9 @@ def test_compatibility_interactive_scenarios(scenario_rel_path):
     solution = CommonRoadSolutionReader.open(path_solutions)
 
     scenario, pp, egos = simulate_with_solution(interactive_scenario_path=scenario_path,
-                                       solution=solution,
-                                       create_GIF=False,
-                                       use_sumo_manager=False)
+                                                solution=solution,
+                                                create_video=False,
+                                                use_sumo_manager=False)
     assert isinstance(scenario, Scenario)
 
 

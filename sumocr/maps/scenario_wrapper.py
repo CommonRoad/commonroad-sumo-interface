@@ -13,6 +13,6 @@ __status__ = "Released"
 class AbstractScenarioWrapper(metaclass=ABCMeta):
     # these two attributes are abstract and need to be defined by the inheriting subclass
     sumo_cfg_file = ""
-
     lanelet_network: LaneletNetwork = None
+    planning_problem_set = None
 

@@ -119,10 +119,11 @@ def generate_cr_id(type: str, sumo_id: str, sumo_prefix: str, ids_sumo2cr: dict,
             'Two sumo objects of different types seem to have same sumo ID {0}. ID must be unique'
                 .format(sumo_id))
 
-    cr_id = max_cr_id + 1
+    max_type = max(list(ids_sumo2cr[type].values())) if len(ids_sumo2cr[type]) > 0 else int(str(ID_DICT[type]) + "0")
+    cr_id = max(max_cr_id, max_type) + 1
     if int(str(cr_id)[0]) != ID_DICT[type]:
-        cr_id = int(str(ID_DICT[type]) + "0" * len(str(cr_id)))
-
+        cr_id = int(str(ID_DICT[type]) + "0" + str(cr_id)[1:])
+    assert cr_id not in list(ids_sumo2cr[type].values())
     return cr_id
 
 
