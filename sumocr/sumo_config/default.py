@@ -34,7 +34,7 @@ class DefaultConfig(metaclass=ABCMeta):
     simulation_steps = 100  # number of simulated (and synchronized) time steps
     with_sumo_gui = False
     # lateral resolution > 0 enables SUMO'S sublane model, see https://sumo.dlr.de/docs/Simulation/SublaneModel.html
-    lateral_resolution = 0
+    lateral_resolution = 1.0
     # re-compute orientation when fetching vehicles from SUMO.
     # Avoids lateral "sliding" at lane changes at computational costs
     compute_orientation = True
@@ -82,6 +82,8 @@ class DefaultConfig(metaclass=ABCMeta):
     ##
     ## ego vehicle sync parameters
     ##
+    # Distance around the ego vehicle in which other vehicles are synchronized via the commonroad interface
+    field_of_view = 500
     # Time window to detect the lanelet change in seconds
     lanelet_check_time_window = int(2 / dt)
     # The absolute margin allowed between the planner position and ego position in SUMO

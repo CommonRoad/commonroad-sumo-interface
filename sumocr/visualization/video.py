@@ -85,7 +85,7 @@ def create_video(scenario: Scenario,
     dpi = 150
     figsize = (5, 5)
     rnd = MPRenderer(figsize=figsize)
-
+    rnd.ax.axes.get_xaxis().set_visible(False)
     (ln,) = plt.plot([], [], animated=True)
 
     def init_plot():
@@ -149,7 +149,7 @@ def get_plot_limits(scenario: Scenario, frame_count):
     return dict_plot_limits
 
 
-def get_dynamic_plot_limits(trajectories: List[TrajectoryPrediction], frame_count, area_size=30):
+def get_dynamic_plot_limits(trajectories: List[TrajectoryPrediction], frame_count, area_size=120):
     """
     The plot limits track the center of the ego vehicles.
     """

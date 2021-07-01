@@ -133,6 +133,7 @@ class EgoVehicle:
 
         :param time_step: the state is returned according to this time step.
         """
+
         if time_step == self.initial_state.time_step:
             return self.initial_state
         else:
