@@ -8,13 +8,12 @@ with open(path.join(this_directory, 'README.md'), 'r', encoding='utf-8') as f:
 
 setup(
     name='sumocr',
-    version='2021.1',
+    version='2021.2',
     description='Python tool to interface with the SUMO traffic simulator',
     keywords='autonomous automated vehicles driving motion planning',
     url='https://commonroad.in.tum.de/sumo-interface',
     project_urls={
-        'Documentation':
-        'https://commonroad.in.tum.de/sumo-interface',
+        'Documentation': 'https://commonroad.in.tum.de/sumo-interface',
         'Forum': 'https://commonroad.in.tum.de/forum/c/commonroad-io',
         'Source': 'https://gitlab.lrz.de/tum-cps/commonroad_io',
     },
@@ -26,7 +25,7 @@ setup(
         'numpy>=1.13',
         'lxml>=4.2.2',
         'Pillow>=7.0.0',
-        'commonroad-io>=2021.1',
+        'commonroad-io>=2021.2',
         # docker_sumo
         'shapely>=1.7.0',
         'opendrive2lanelet==1.1.0',

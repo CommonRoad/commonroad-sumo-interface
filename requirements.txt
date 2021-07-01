@@ -1,7 +1,7 @@
 numpy>=1.13
 lxml>=4.2.2
 Pillow>=7.0.0
-commonroad-io>=2021.1
+commonroad-io>=2021.2
 # docker_sumo
 shapely>=1.7.0
 opendrive2lanelet==1.1.0
