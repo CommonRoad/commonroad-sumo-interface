@@ -34,12 +34,17 @@ class EgoVehicle:
         self._state_dict: Dict[State] = dict()  # collects driven states
         self.shape = Rectangle(self.length, self.width, center=np.array([0, 0]), orientation=0.0)
         self._driven_trajectory = None  # returns trajectory object of driven
-        self._planned_trajectories: Dict[List[State]] = {}  # collects trajectories from planner for every time step
+        self._planned_trajectories: Dict[int, List[State]] = {}  # collects trajectories from planner for every time step
         self._current_time_step = initial_state.time_step
         self.delta_steps = delta_steps
 
         if planning_problem is not None:
-            assert self.initial_state == planning_problem.initial_state, '<sumo_simulation/ego_vehicle> planning problem\' initial_state must equal initial_state'
+            assert np.all(np.isclose(self.initial_state.position, planning_problem.initial_state.position)), \
+                    '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
+            assert np.isclose(self.initial_state.orientation, planning_problem.initial_state.orientation), \
+                    '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
+            assert np.isclose(self.initial_state.velocity, planning_problem.initial_state.velocity), \
+                    '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
             self.planning_problem = planning_problem
 
     @property
@@ -106,6 +111,10 @@ class EgoVehicle:
         :param delta_step: get planned state after delta steps
         
         """
+        assert self.current_time_step in self._planned_trajectories,\
+            f"No planned trajectory found at time step {self.current_time_step} for ego vehicle {self.id}! " \
+            f"Use ego_vehicle.set_planned_trajectory() to set the trajectory."
+
         planned_state: State = copy.deepcopy(self._planned_trajectories[self.current_time_step][0])
         if self.delta_steps > 1:
             # linear interpolation

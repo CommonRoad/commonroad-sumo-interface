@@ -258,9 +258,14 @@ class SumoSimulation:
                                        personNumber=0)
                 sumo_angle = 90.0 - math.degrees(planning_problem.initial_state.orientation)
 
+                position_tmp = planning_problem.initial_state.position\
+                               + 0.5 * length * np.array([math.cos(planning_problem.initial_state.orientation),
+                                                          math.sin(planning_problem.initial_state.orientation)])
+                self.vehicledomain.setLength(vehID=sumo_id,length=length)
+                self.vehicledomain.setWidth(vehID=sumo_id, width=width)
                 self.vehicledomain.moveToXY(vehID=sumo_id, edgeID='dummy', lane=-1,
-                                            x=planning_problem.initial_state.position[0],
-                                            y=planning_problem.initial_state.position[1],
+                                            x=position_tmp[0],
+                                            y=position_tmp[1],
                                             angle=sumo_angle, keepRoute=2)
                 self.__presimulation_silent(1)
 

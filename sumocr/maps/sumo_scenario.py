@@ -96,6 +96,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         self.cr_map_file = cr_map_file
         self.ego_start_time = ego_start_time
         self.initial_scenario, self.planning_problem_set = CommonRoadFileReader(self.cr_map_file).open()
+        if len(self.planning_problem_set.planning_problem_dict) == 0:
+            self.planning_problem_set = None
 
     @classmethod
     def init_from_scenario(cls,

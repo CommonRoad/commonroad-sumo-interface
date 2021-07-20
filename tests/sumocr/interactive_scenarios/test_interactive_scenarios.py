@@ -37,7 +37,7 @@ def test_simulate_scenario(num_of_simulations):
     #     process.join()
 
     # assert any([process.exitcode == 0 for process in processes])
-@pytest.mark.parametrize("scenario_name", ["DEU_Ibbenbueren-4_1_I-1-1", "DEU_Muc-7_1_I-1-1"])
+@pytest.mark.parametrize("scenario_name", ["DEU_Frankfurt-98_2_I-1","DEU_Ibbenbueren-4_1_I-1-1", "DEU_Muc-7_1_I-1-1"])
 @integration_test
 @nonfunctional
 def test_simulate_scenario_time(scenario_name):
@@ -49,7 +49,7 @@ def test_simulate_scenario_time(scenario_name):
 
     end = time.time()
     elapsed_time_sec = end - start
-    assert elapsed_time_sec < 20.0
+    assert elapsed_time_sec < 30.0
 
 
 # @integration_test

@@ -133,7 +133,7 @@ def test_commonroad_scenario_at_time_step(time_step):
 
     sumo_sim = SumoSimulation()
     sumo_sim.initialize(config, scenario_wrapper)
-
+    sumo_sim.dummy_ego_simulation = True
     for _ in range(time_step):
         sumo_sim.simulate_step()
 
@@ -182,7 +182,7 @@ def test_commonroad_scenarios_all_time_steps(all_time_step):
 
     sumo_sim = SumoSimulation()
     sumo_sim.initialize(config, scenario_wrapper)
-
+    sumo_sim.dummy_ego_simulation = True
     for _ in range(all_time_step):
         sumo_sim.simulate_step()
 
@@ -228,22 +228,17 @@ def test_ego_simulate_step(initial_state, expected_next_state):
 
     sumo_sim = SumoSimulation()
     sumo_sim.initialize(config, scenario_wrapper)
+    while not sumo_sim.ego_vehicles:
+        sumo_sim.simulate_step()
 
-    ego_id = 4444
-    ego_current = EgoVehicle(id=ego_id,
-                             initial_state=initial_state,
-                             delta_steps=config.delta_steps,
-                             width=config.ego_veh_width,
-                             length=config.ego_veh_length)
-    sumo_sim._add_ego_vehicle(ego_current)
-
+    ego_current = list(sumo_sim.ego_vehicles.values())[0]
     ego_trajectory = [expected_next_state]
     ego_current.set_planned_trajectory(ego_trajectory)
 
     sumo_sim.simulate_step()
 
     # Next state
-    ego_next = sumo_sim.ego_vehicles[ego_id]
+    ego_next = list(sumo_sim.ego_vehicles.values())[0]
     out_next_state = ego_next.current_state
     sumo_sim.stop()
 
