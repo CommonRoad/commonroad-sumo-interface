@@ -3,7 +3,9 @@ Module tests of the module scenario_generator
 """
 import copy
 import os
+import sys
 from typing import List
+sys.path.append(os.path.join(os.path.dirname(__file__), "../../../"))
 
 import numpy as np
 from commonroad.common.file_reader import CommonRoadFileReader
@@ -12,14 +14,13 @@ from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.scenario.trajectory import State
 from simulation.simulations import load_sumo_configuration, simulate_with_planner
 
-from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.interface.sumo_simulation import SumoSimulation
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.sumo_config import DefaultConfig
 from sumocr.visualization.video import create_video
-from tests.common.evaluation import deep_compare
-from tests.common.marker import *
-from tests.common.path import resource_root, output_root, reference_root
+from sumo_interface_tests.common.evaluation import deep_compare
+from sumo_interface_tests.common.marker import *
+from sumo_interface_tests.common.path import resource_root, output_root, reference_root
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical System Group"

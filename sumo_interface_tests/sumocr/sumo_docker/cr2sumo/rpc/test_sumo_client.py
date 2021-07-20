@@ -1,4 +1,4 @@
-from tests.common.marker import *
+from sumo_interface_tests.common.marker import *
 
 from sumocr.sumo_config import DefaultConfig
 from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient

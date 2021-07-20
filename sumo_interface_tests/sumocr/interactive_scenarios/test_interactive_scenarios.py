@@ -1,9 +1,14 @@
 '''
 Integration tests of the CommonRoad-SUMO-Manager repository
 '''
-from simulation.simulations import simulate_scenario, SimulationOption, simulate_without_ego
-from tests.common.marker import *
-from tests.common.path import *
+from copy import deepcopy
+
+import numpy as np
+from commonroad.common.solution import CommonRoadSolutionReader
+from commonroad.scenario.scenario import Scenario
+from simulation.simulations import simulate_scenario, SimulationOption, simulate_without_ego, simulate_with_solution
+from sumo_interface_tests.common.marker import *
+from sumo_interface_tests.common.path import *
 import multiprocessing
 import pytest
 import time
@@ -16,6 +21,10 @@ __version__ = "0.1"
 __maintainer__ = "Peter Kocsis"
 __email__ = "peter.kocsis@tum.de"
 __status__ = "Integration"
+
+from sumo_interface_tests.test_sumocr import exception_whitelist
+from sumocr.interface.sumo_simulation import SumoSimulation
+from sumocr.maps.sumo_scenario import ScenarioWrapper
 
 USE_DOCKER_INTERFACE = False
 
@@ -50,6 +59,37 @@ def test_simulate_scenario_time(scenario_name):
     end = time.time()
     elapsed_time_sec = end - start
     assert elapsed_time_sec < 30.0
+
+
+@pytest.mark.timeout(60)
+@pytest.mark.parametrize(
+    "scenario_rel_path", [
+        "USA_US101-26_2_I-1-1",
+    ],
+)
+@module_test
+@functional
+def test_compatibility_interactive_scenarios(scenario_rel_path):
+    scenario_path = os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios",
+                                             scenario_rel_path)
+    # scenario_path = os.path.join(resource_path_interactive_scenarios, scenario_rel_path)
+    scenario_output_folder = os.path.join(output_path, os.path.dirname(scenario_rel_path))
+    path_solutions = os.path.join(scenario_path, "solution.xml")
+    solution = CommonRoadSolutionReader.open(path_solutions)
+
+    # artificially extend solution to fit simulation steps
+    last_state = solution.planning_problem_solutions[0].trajectory.state_list[-1]
+    new_states = []
+    for t in range(last_state.time_step + 1, 201):
+        new_states.append(deepcopy(last_state))
+        new_states[-1].time_step = t
+    solution.planning_problem_solutions[0].trajectory.state_list.extend(new_states)
+
+    scenario, pp, egos = simulate_with_solution(interactive_scenario_path=scenario_path,
+                                                solution=solution,
+                                                create_video=False,
+                                                use_sumo_manager=False)
+    assert isinstance(scenario, Scenario)
 
 
 # @integration_test

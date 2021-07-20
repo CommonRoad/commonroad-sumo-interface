@@ -100,7 +100,7 @@ You can use other features of pytest as well.
 If your test requires resource filef, you should place them under the `test/resources/<test_method_name>` folder. To use it, please use the function provided in the `tests/common/path.py` script
 ```python
 import os
-from tests.common.path import resource_root
+from sumo_interface_tests.common.path import resource_root
 
 resource_file_path = os.path.join(resource_root("<test_name>"), "<test_file>")
 ```
@@ -111,7 +111,7 @@ If your test creates files which should be compared against given reference file
 The output files of your test should be placed in the `tests/outputs/<test_method_name>` folder. This folder is automatically cleared before the test run. 
 ```python
 import os
-from tests.common.path import reference_root, output_root
+from sumo_interface_tests.common.path import reference_root, output_root
 
 output_file_path = os.path.join(output_root("<test_name>"), "<output_file>")
 reference_file_path = os.path.join(reference_root("<test_name>"), "<output_file>")

@@ -1,7 +1,7 @@
 '''
 Module tests of the module crsumo
 '''
-from tests.common.marker import *
+from sumo_interface_tests.common.marker import *
 
 import docker
 

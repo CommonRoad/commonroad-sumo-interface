@@ -5,7 +5,7 @@ from sumocr import DOCKER_REGISTRY
 from sumocr.sumo_config import DefaultConfig
 from sumocr.sumo_docker.interface.docker_interface import SumoInterface
 from sumocr.sumo_docker.rpc.sumo_client import SumoRPCClient
-from tests.common.marker import *
+from sumo_interface_tests.common.marker import *
 import pytest
 import docker.errors
 import time
