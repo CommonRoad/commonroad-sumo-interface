@@ -3,10 +3,9 @@ Integration tests of the CommonRoad-SUMO-Manager repository
 '''
 from copy import deepcopy
 
-import numpy as np
 from commonroad.common.solution import CommonRoadSolutionReader
 from commonroad.scenario.scenario import Scenario
-from simulation.simulations import simulate_scenario, SimulationOption, simulate_without_ego, simulate_with_solution
+from simulation.simulations import simulate_without_ego, simulate_with_solution
 from sumo_interface_tests.common.marker import *
 from sumo_interface_tests.common.path import *
 import multiprocessing
@@ -21,10 +20,6 @@ __version__ = "0.1"
 __maintainer__ = "Peter Kocsis"
 __email__ = "peter.kocsis@tum.de"
 __status__ = "Integration"
-
-from sumo_interface_tests.test_sumocr import exception_whitelist
-from sumocr.interface.sumo_simulation import SumoSimulation
-from sumocr.maps.sumo_scenario import ScenarioWrapper
 
 USE_DOCKER_INTERFACE = False
 
