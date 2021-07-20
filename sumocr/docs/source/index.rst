@@ -11,7 +11,8 @@ Testing motion planning algorithms for automated vehicles in realistic simulatio
 In this work, we combine the open-source microscopic traffic simulator SUMO with our software framework CommonRoad to test motion planning of automated vehicles.
 Since SUMO is not originally designed for simulating automated vehicles, this interface is designed for exchanging the trajectories of vehicles controlled by a motion planner
 and the trajectories of other traffic participants between SUMO and CommonRoad.
-Furthermore, we ensure realistic dynamic behaviors of other traffic  participants by extending the lane changing model in SUMO to implement more realistic lateral dynamics.
+
+To run interactive scenarios  the CommonRoad database, please use the scripts provided in this repository https://gitlab.lrz.de/tum-cps/commonroad-interactive-scenarios.
 
 More about the interface can be found in our `paper <http://mediatum.ub.tum.de/doc/1486856/344641.pdf>`_:
 

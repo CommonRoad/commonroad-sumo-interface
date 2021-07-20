@@ -1,7 +1,7 @@
 video
 ==========
 
-.. automodule:: visualization.video
+.. automodule:: sumocr.visualization.video
 
 
 Video Creation

@@ -1,11 +1,11 @@
 interface
 ==========
 
-This module provides an interace between a local Sumo
+This module provides an interface between a local Sumo
 installation and an ego vehicle steered by a motion planner.
 
 
-.. automodule:: interface.sumo_simulation
+.. automodule:: sumocr.interface.sumo_simulation
 
 Sumo Simulation
 ----------------
@@ -18,7 +18,7 @@ Sumo Simulation
    :member-order: bysource
 
 
-.. automodule:: interface.ego_vehicle
+.. automodule:: sumocr.interface.ego_vehicle
 
 Ego Vehicle
 ----------------
@@ -34,7 +34,7 @@ Ego Vehicle
 Helper Functions
 ------------------
 
-.. automodule:: interface.util
+.. automodule:: sumocr.interface.util
 
 .. autofunction:: get_route_files
 .. autofunction:: initialize_id_dicts
