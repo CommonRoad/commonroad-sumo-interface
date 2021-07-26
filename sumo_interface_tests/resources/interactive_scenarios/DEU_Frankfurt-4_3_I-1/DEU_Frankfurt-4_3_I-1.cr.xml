@@ -17297,8 +17297,8 @@
     </rightBound>
     <predecessor ref="413"/>
     <adjacentLeft ref="419" drivingDir="same"/>
-    <laneletType>exitRamp</laneletType>
     <laneletType>interstate</laneletType>
+    <laneletType>exitRamp</laneletType>
     <trafficSignRef ref="2816"/>
   </lanelet>
   <lanelet id="817">
