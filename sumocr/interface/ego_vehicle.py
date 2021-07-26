@@ -39,12 +39,12 @@ class EgoVehicle:
         self.delta_steps = delta_steps
 
         if planning_problem is not None:
-            assert np.all(np.isclose(self.initial_state.position, planning_problem.initial_state.position)), \
-                    '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
-            assert np.isclose(self.initial_state.orientation, planning_problem.initial_state.orientation), \
-                    '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
-            assert np.isclose(self.initial_state.velocity, planning_problem.initial_state.velocity), \
-                    '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
+            # assert np.all(np.isclose(self.initial_state.position, planning_problem.initial_state.position, atol=1e-4)),\
+            #         '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
+            # assert np.isclose(self.initial_state.orientation, planning_problem.initial_state.orientation, atol=1e-4), \
+            #         '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
+            # assert np.isclose(self.initial_state.velocity, planning_problem.initial_state.velocity, atol=1e-4), \
+            #         '<sumo_simulation/ego_vehicle> planning problem.initial_state must equal initial_state'
             self.planning_problem = planning_problem
 
     @property

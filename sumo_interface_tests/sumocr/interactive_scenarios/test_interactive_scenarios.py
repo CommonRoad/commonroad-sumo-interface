@@ -1,7 +1,10 @@
 '''
 Integration tests of the CommonRoad-SUMO-Manager repository
 '''
+import sys
+import os
 from copy import deepcopy
+sys.path.append(os.path.join(os.path.dirname(__file__), "../../../"))
 
 from commonroad.common.solution import CommonRoadSolutionReader
 from commonroad.scenario.scenario import Scenario
@@ -11,7 +14,7 @@ from sumo_interface_tests.common.path import *
 import multiprocessing
 import pytest
 import time
-import os
+
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical System Group"
@@ -56,9 +59,10 @@ def test_simulate_scenario_time(scenario_name):
     assert elapsed_time_sec < 30.0
 
 
-@pytest.mark.timeout(60)
+# @pytest.mark.timeout(60)
 @pytest.mark.parametrize(
     "scenario_rel_path", [
+        "DEU_Frankfurt-4_3_I-1",
         "USA_US101-26_2_I-1-1",
     ],
 )

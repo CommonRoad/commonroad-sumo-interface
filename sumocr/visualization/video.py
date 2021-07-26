@@ -46,6 +46,8 @@ def create_video(scenario: Scenario,
     frame_count_padding = int(1 / scenario.dt)
     frame_count = max([obstacle.prediction.final_time_step for obstacle in scenario.obstacles]) + frame_count_padding
     dynamic_obstacles_ego = []
+    if trajectory_pred is None:
+        trajectory_pred = []
 
     if len(trajectory_pred) > 0 and isinstance(list(trajectory_pred.values())[0], EgoVehicle):
         trajectories_tmp = []

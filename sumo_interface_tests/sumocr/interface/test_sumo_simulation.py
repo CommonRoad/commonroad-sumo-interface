@@ -229,6 +229,8 @@ def test_ego_simulate_step(initial_state, expected_next_state):
 
     sumo_sim = SumoSimulation()
     sumo_sim.initialize(config, scenario_wrapper)
+    assert len(sumo_sim.commonroad_scenario_at_time_step(sumo_sim.current_time_step).dynamic_obstacles) > 0
+    assert len(sumo_sim.ego_vehicles) > 0
     while not sumo_sim.ego_vehicles:
         sumo_sim.simulate_step()
 
