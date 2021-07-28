@@ -152,7 +152,7 @@ class SumoSimulation:
             cmd = [
                 SUMO_GUI_BINARY, "--start", "-c", self.scenarios.sumo_cfg_file,
                 "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
+                str(self.dt_sumo),
                 "--lateral-resolution",
                 str(self.conf.lateral_resolution)
             ]
@@ -160,7 +160,7 @@ class SumoSimulation:
             cmd = [
                 SUMO_BINARY, "-c", self.scenarios.sumo_cfg_file,
                 "--step-length",
-                str(self.dt_sumo), "--ignore-route-errors",
+                str(self.dt_sumo),
                 "--lateral-resolution",
                 str(self.conf.lateral_resolution)
             ]
