@@ -170,6 +170,7 @@ class SumoSimulation:
 
         if self.conf.random_seed:
             np.random.seed(self.conf.random_seed)
+            random.seed(self.conf.random_seed)
             cmd.extend(['--seed', str(self.conf.random_seed)])
 
         traci.start(cmd, label=self.traci_label)
@@ -568,7 +569,6 @@ class SumoSimulation:
         :param vehicle_class: vehicle class
         :return:
         """
-
         def sample(val: Union[Interval, float]) -> float:
             if isinstance(val, Interval):
                 assert 0 <= val.start <= val.end, f"All values in the interval need to be positive: {val}"
