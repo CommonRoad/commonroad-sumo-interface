@@ -63,7 +63,6 @@ def test_simulate_scenario_time(scenario_name):
 @pytest.mark.parametrize(
     "scenario_rel_path", [
         "DEU_Frankfurt-4_3_I-1",
-        "USA_US101-26_2_I-1-1",
     ],
 )
 @module_test
