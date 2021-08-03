@@ -36,7 +36,7 @@ copyright = '2021, Moritz Klischat'
 author = 'Moritz Klischat'
 
 # The full version, including alpha/beta/rc tags
-release = '2021.3'
+release = '2021.4'
 
 
 # -- General configuration ---------------------------------------------------
@@ -69,8 +69,8 @@ master_doc = 'index'
 project = 'commonroad-sumo-interface'
 copyright = '2021, Moritz Klischat, Peter Kocsis'
 author = 'Moritz Klischat'
-version = '2021.3'
-release = '2021.3'
+version = '2021.4'
+release = '2021.4'
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
