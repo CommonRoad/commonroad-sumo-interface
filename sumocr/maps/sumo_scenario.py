@@ -1,13 +1,12 @@
 import logging
 import os
 import matplotlib.pyplot as plt
-from commonroad.scenario.scenario import Scenario
-from commonroad.visualization.draw_dispatch_cr import draw_object
 import pathlib
 import xml.etree.ElementTree as et
 
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.file_reader import CommonRoadFileReader
+from commonroad.scenario.scenario import Scenario
 
 from sumocr.interface.util import NetError
 from sumocr.sumo_config import DefaultConfig
@@ -278,57 +277,3 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         if not os.path.isfile(rou_path):
             return None
         return rou_path
-
-    def print_lanelet_net(self,
-                          with_lane_id=True,
-                          with_succ_pred=False,
-                          with_adj=False,
-                          with_speed=False) -> None:
-        """
-        Prints the lanelet net.
-
-        :param with_lane_id: if true, shows the lane id.
-        :param with_succ_pred: if true, shows the successors and precessors.
-        :param with_adj: if true, show the adjacent lanelets.
-        :param with_speed: if true, shows the speed limit of the lanelt.
-
-        """
-        plt.figure(figsize=(25, 25))
-        plt.gca().set_aspect('equal')
-        draw_object(self.lanelet_network)
-        k = len(self.lanelet_network.lanelets)
-        # add annotations
-        for l in self.lanelet_network.lanelets:
-            # assure that text for two different lanelets starting on same position is placed differently
-            print(l.lanelet_id)
-            k = k - 1
-            info = ''
-            if with_lane_id:
-                id = 'id: ' + str(l.lanelet_id)
-                plt.text(l.center_vertices[0, 0],
-                         l.center_vertices[0, 1],
-                         id,
-                         zorder=100,
-                         size=8,
-                         color='r',
-                         verticalalignment='top')
-            if with_succ_pred:
-                info = info + '\nsucc: ' + str(l.successor) + ' pred: ' + str(
-                    l.predecessor)
-            if with_adj:
-                info = info + ' \nadj_l: ' + str(
-                    l.adj_left) + '; adj_l_same_dir: ' + str(
-                    l.adj_left_same_direction)
-                info = info + ' \nadj_r: ' + str(
-                    l.adj_right) + '; adj_r_same_dir: ' + str(
-                    l.adj_right_same_direction)
-            if with_speed:
-                info = info + '\nspeed limit: ' + str(l.speed_limit)
-            plt.plot(l.center_vertices[0, 0], l.center_vertices[0, 1], 'x')
-            plt.text(l.center_vertices[0, 0],
-                     l.center_vertices[0, 1],
-                     info,
-                     zorder=100,
-                     size=8,
-                     verticalalignment='top')
-        plt.show()

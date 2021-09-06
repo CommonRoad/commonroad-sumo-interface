@@ -37,9 +37,7 @@ class EgoVehicle:
         self._planned_trajectories: Dict[int, List[State]] = {}  # collects trajectories from planner for every time step
         self._current_time_step = initial_state.time_step
         self.delta_steps = delta_steps
-
-        if planning_problem is not None:
-            self.planning_problem = planning_problem
+        self.planning_problem = planning_problem
 
     @property
     def pp_id(self) -> int:

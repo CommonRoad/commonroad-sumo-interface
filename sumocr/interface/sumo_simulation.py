@@ -94,7 +94,7 @@ class SumoSimulation:
         return self._scenarios
 
     @scenarios.setter
-    def scenarios(self, scenarios: AbstractScenarioWrapper):
+    def scenarios(self, scenarios: ScenarioWrapper):
         def max_lanelet_network_id(lanelet_network: LaneletNetwork) -> int:
             max_lanelet = np.max([l.lanelet_id for l in lanelet_network.lanelets]) \
                 if lanelet_network.lanelets else 0
@@ -120,7 +120,7 @@ class SumoSimulation:
         self._scenarios = scenarios
 
     def initialize(self, conf: DefaultConfig,
-                   scenario_wrapper: AbstractScenarioWrapper,
+                   scenario_wrapper: ScenarioWrapper,
                    planning_problem_set: PlanningProblemSet = None) -> None:
         """
         Reads scenario files, starts traci simulation, initializes vehicles, conducts pre-simulation.
@@ -137,8 +137,8 @@ class SumoSimulation:
 
         self.logger = self._init_logging()
 
-        # assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
-        #     f'scenario_wrapper expected type AbstractScenarioWrapper or None, but got type {type(scenario_wrapper)}'
+        assert isinstance(scenario_wrapper, AbstractScenarioWrapper), \
+            f'scenario_wrapper expected type ScenarioWrapper or None, but got type {type(scenario_wrapper)}'
         self.scenarios = scenario_wrapper
         self.dt = self.conf.dt
         self.dt_sumo = self.conf.dt / self.conf.delta_steps
@@ -176,7 +176,7 @@ class SumoSimulation:
         traci.start(cmd, label=self.traci_label)
         # simulate until ego_time_start
         if self.planning_problem_set is not None and len(self._find_ego_vehicles_in_rou_file()) == 0:
-            self.__presimulation_silent(self.conf.presimulation_steps - 1, fetch_obstacles=False)
+            self.__presimulation_silent(max(0, self.conf.presimulation_steps-1), fetch_obstacles=False)
             if len(self.ego_vehicles) > 0:
                 self.logger.warning('<SumoSimulation/init_ego_vehicles> Ego vehicles are already defined through .rou'
                                     'file and planning problem!')
@@ -281,11 +281,11 @@ class SumoSimulation:
         :param ego_vehicle: the ego vehicle to be added.
         """
         if ego_vehicle.id in self._ego_vehicles:
-            self.logger.error(
+            self.logger.debug(
                 f'Ego vehicle with id {ego_vehicle.id} already exists!',
                 exc_info=True)
-
-        self._ego_vehicles[ego_vehicle.id] = ego_vehicle
+        else:
+            self._ego_vehicles[ego_vehicle.id] = ego_vehicle
 
     @property
     def traci_label(self):
@@ -471,7 +471,7 @@ class SumoSimulation:
                     if self.planning_problem_set is not None:
                         planning_problem = list(self.planning_problem_set.planning_problem_dict.values())[0]
                     else:
-                        planning_problem = None
+                        planning_problem = list(self.scenarios.planning_problem_set.planning_problem_dict.values())[0]
 
                     self._add_ego_vehicle(EgoVehicle(cr_id, state, self.conf.delta_steps,
                                                      self.conf.ego_veh_width,

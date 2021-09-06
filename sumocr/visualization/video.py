@@ -107,8 +107,7 @@ def create_video(scenario: Scenario,
         return (ln,)
 
     def animate_plot(frame):
-        # rnd.remove_dynamic()
-        rnd.clear(keep_static_artists=True)
+        rnd.clear(keep_static_artists=False)
         rnd.draw_list(scenario.dynamic_obstacles,
                      draw_params={'time_begin': frame, 'time_end': frame})
 
