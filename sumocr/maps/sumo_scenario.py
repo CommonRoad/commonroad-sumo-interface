@@ -44,37 +44,6 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         self.planning_problem_set = None
         self._route_planner = None
 
-    @property
-    def lanelet_network(self) -> LaneletNetwork:
-        return self._lanelet_network
-
-    @lanelet_network.setter
-    def lanelet_network(self, _):
-        raise RuntimeError("lanelet_network cannot be set, set initial_scenario instead")
-
-    @property
-    def initial_scenario(self) -> Scenario:
-        return self._initial_scenario
-
-    @initial_scenario.setter
-    def initial_scenario(self, initial_scenario):
-        self._initial_scenario = initial_scenario
-        self._lanelet_network = initial_scenario.lanelet_network
-
-    def create_minimal_scenario(self) -> Scenario:
-        sc = Scenario(dt=self.initial_scenario.dt, scenario_id=self.initial_scenario.scenario_id)
-        sc.lanelet_network = self.initial_scenario.lanelet_network
-        return sc
-
-    def create_full_meta_scenario(self) -> Scenario:
-        sc = self.create_minimal_scenario()
-        sc.author = self.initial_scenario.author
-        sc.tags = self.initial_scenario.tags
-        sc.affiliation = self.initial_scenario.affiliation
-        sc.source = self.initial_scenario.source
-        sc.location = self.initial_scenario.location
-        return sc
-
     def initialize(self,
                    scenario_name: str,
                    sumo_cfg_file: str,
@@ -221,9 +190,9 @@ class ScenarioWrapper(AbstractScenarioWrapper):
                                        'please provide a path to a CommonRoadMap using cr_map_path.')
             cr_map_path = convert_net_to_cr(net_file, out_folder)
 
-        lanelet_network = CommonRoadFileReader(
-            cr_map_path).open_lanelet_network()
-        cr2sumo_converter = CR2SumoMapConverter(lanelet_network, conf)
+        scenario, _ = CommonRoadFileReader(
+            cr_map_path).open()
+        cr2sumo_converter = CR2SumoMapConverter(scenario, conf)
         cr2sumo_converter._generate_routes(net_file)
 
         sumo_scenario.initialize(scenario_name, cr2sumo_converter.sumo_cfg_file, cr_map_path,
