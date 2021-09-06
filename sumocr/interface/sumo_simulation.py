@@ -472,7 +472,9 @@ class SumoSimulation:
                         planning_problem = list(self.planning_problem_set.planning_problem_dict.values())[0]
                     elif self.scenarios.planning_problem_set is not None:
                         planning_problem = list(self.scenarios.planning_problem_set.planning_problem_dict.values())[0]
-
+                    else:
+                        planning_problem = None
+                        
                     self._add_ego_vehicle(EgoVehicle(cr_id, state, self.conf.delta_steps,
                                                      self.conf.ego_veh_width,
                                                      self.conf.ego_veh_length,
