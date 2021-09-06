@@ -138,28 +138,5 @@ def test_simulate_complex_scenario():
     simulate_without_ego(os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios", scenario_name),
                          create_video=False,
                          use_sumo_manager=USE_DOCKER_INTERFACE)
-
-@integration_test
-@nonfunctional
-def test_planning_problem_id():
-    scenario_name = "DEU_Frankfurt-4_2_I-1"
-    interactive_scenario_path = os.path.join(os.path.dirname(__file__), "../../resources/interactive_scenarios", scenario_name)
-    start = time.time()
-    conf = load_sumo_configuration(interactive_scenario_path)
-    scenario_file = os.path.join(interactive_scenario_path, f"{conf.scenario_name}.cr.xml")
-    scenario, planning_problem_set = CommonRoadFileReader(scenario_file).open()
-
-    scenario_wrapper = ScenarioWrapper()
-    scenario_wrapper.sumo_cfg_file = os.path.join(interactive_scenario_path, f"{conf.scenario_name}.sumo.cfg")
-    scenario_wrapper.initial_scenario = scenario
-
-    scenario_with_planner, ego_vehicles = simulate_scenario(SimulationOption.MOTION_PLANNER, conf,
-                                                            scenario_wrapper,
-                                                            interactive_scenario_path,
-                                                            num_of_steps=1,
-                                                            planning_problem_set=planning_problem_set,
-                                                            use_sumo_manager=False)
-    print(ego_vehicles)
-    print([e.id for e in ego_vehicles.values()])
-    print(planning_problem_set.planning_problem_dict)
+    
 
