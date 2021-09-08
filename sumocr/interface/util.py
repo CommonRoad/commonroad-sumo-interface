@@ -182,7 +182,7 @@ traci_subscription_values = (traci.constants.VAR_POSITION,
                              traci.constants.VAR_SIGNALS)
 
 
-class SumoSignalIndices(enum.Enum):
+class SumoSignalIndices(enum.IntEnum):
     """All interpretations with their respective bit indices
     ref.: https://sumo.dlr.de/docs/TraCI/Vehicle_Signalling.html"""
     VEH_SIGNAL_BLINKER_RIGHT = 0
@@ -201,6 +201,9 @@ class SumoSignalIndices(enum.Enum):
     VEH_SIGNAL_EMERGENCY_YELLOW = 13
 
 
+max_signal_index: int = max([s.value for s in SumoSignalIndices])
+
+
 _defined_signals = {
     # only the following signals are computed on every time step
     SumoSignalIndices.VEH_SIGNAL_BLINKER_LEFT: "indicator_left",
@@ -215,14 +218,12 @@ def get_signal_state(state: int, time_step: int) -> SignalState:
     Computes the CR Signal state from the sumo signals
     """
     binary = list(reversed(bin(state)[2:]))
-    max_signal_index: int = max([s.value for s in SumoSignalIndices])
     bit_string: List[bool] = [binary[i] == "1" if i < len(binary) else False
                               for i in range(max_signal_index + 1)]
 
     args = {cr_name: bit_string[sumo_name.value]
             for sumo_name, cr_name in _defined_signals.items()}
     return SignalState(**{**args,
-                          # the following are not modelled by sumo, so have to be inserted manually
                           **{"time_step": time_step}})
 
 
