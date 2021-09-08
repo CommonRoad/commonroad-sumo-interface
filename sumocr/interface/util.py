@@ -3,6 +3,7 @@ import xml.etree.ElementTree as et
 
 import warnings
 
+import libsumo as traci
 from sumocr.sumo_config import plot_params, ID_DICT
 from typing import List, Tuple, Set
 from sumocr.sumo_config.default import SUMO_PEDESTRIAN_PREFIX, SUMO_VEHICLE_PREFIX
@@ -151,7 +152,7 @@ def cr2sumo(cr_id: int, ids_cr2sumo: dict) -> int:
     # raise ValueError('Commonroad id {0} does not exist.'.format(cr_id))
 
 
-def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
+def sumo2cr(sumo_id: str, ids_sumo2cr: dict) -> int:
     """
     Returns corresponding CommonRoad ID according to sumo id.
 
@@ -173,10 +174,12 @@ def sumo2cr(sumo_id: int, ids_sumo2cr: dict) -> int:
     # raise ValueError('Sumo id \'%s\' does not exist.' % sumo_id)
 
 
-class DummyClass:
-    """Dummy class used if SUMO is not installed and traci cannot be imported"""
-    def __init__(self):
-        pass
+traci_subscription_values = (traci.constants.VAR_POSITION,
+                             traci.constants.VAR_SPEED,
+                             traci.constants.VAR_SPEED_LAT,
+                             traci.constants.VAR_ACCELERATION,
+                             traci.constants.VAR_ANGLE,
+                             traci.constants.VAR_SIGNALS)
 
 
 class SumoSignalIndices(enum.Enum):
@@ -220,7 +223,6 @@ def get_signal_state(state: int, time_step: int) -> SignalState:
             for sumo_name, cr_name in _defined_signals.items()}
     return SignalState(**{**args,
                           # the following are not modelled by sumo, so have to be inserted manually
-                          **{"horn": False, "hazard_warning_lights": False},
                           **{"time_step": time_step}})
 
 

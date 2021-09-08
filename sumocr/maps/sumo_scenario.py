@@ -193,7 +193,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         scenario, _ = CommonRoadFileReader(
             cr_map_path).open()
         cr2sumo_converter = CR2SumoMapConverter(scenario, conf)
-        cr2sumo_converter._generate_routes(net_file)
+        cr2sumo_converter._create_random_routes(net_file)
 
         sumo_scenario.initialize(scenario_name, cr2sumo_converter.sumo_cfg_file, cr_map_path,
                                  conf.ego_start_time)

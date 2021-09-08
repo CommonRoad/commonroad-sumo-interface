@@ -28,16 +28,9 @@ from sumocr.sumo_config.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
 from xml.etree import cElementTree as ET
 
 try:
-    import traci
-    from traci._person import PersonDomain
-    from traci._vehicle import VehicleDomain
-    from traci._simulation import SimulationDomain
-    from traci._route import RouteDomain
+    import libsumo as traci
 except ModuleNotFoundError as exp:
-    PersonDomain = DummyClass
-    VehicleDomain = DummyClass
-    SimulationDomain = DummyClass
-    RouteDomain = DummyClass
+    pass
 
 __author__ = "Moritz Klischat, Maximilian Frühauf"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -61,10 +54,10 @@ class SumoSimulation:
         self.planning_problem_set: PlanningProblemSet = None
         # {time_step: {obstacle_id: state}}
         self.obstacle_states: Dict[int, Dict[int, State]] = defaultdict(lambda: dict())
-        self.simulationdomain: SimulationDomain = SimulationDomain()
-        self.vehicledomain: VehicleDomain = VehicleDomain()
-        self.persondomain: PersonDomain = PersonDomain()
-        self.routedomain: RouteDomain = RouteDomain()
+        self.simulationdomain = traci.simulation
+        self.vehicledomain = traci.vehicle
+        self.persondomain = traci.person
+        self.routedomain = traci.route
         self._current_time_step = 0
         self.ids_sumo2cr, self.ids_cr2sumo = initialize_id_dicts(ID_DICT)
         self._max_lanelet_network_id = 0 # keep track of all IDs in CR lanelet_network
@@ -173,7 +166,7 @@ class SumoSimulation:
             random.seed(self.conf.random_seed)
             cmd.extend(['--seed', str(self.conf.random_seed)])
 
-        traci.start(cmd, label=self.traci_label)
+        traci.start(cmd)
         # simulate until ego_time_start
         if self.planning_problem_set is not None and len(self._find_ego_vehicles_in_rou_file()) == 0:
             self.__presimulation_silent(max(0, self.conf.presimulation_steps-1), fetch_obstacles=False)
@@ -233,7 +226,7 @@ class SumoSimulation:
         self.dummy_ego_simulation = False
 
         # retrieve arbitrary route id for initialization (will not be used by interface)
-        generic_route_id = self.routedomain.getIDList()[0]
+        generic_route_id = traci.route.getIDList()[0]
 
         width = self.conf.ego_veh_width
         length = self.conf.ego_veh_length
@@ -247,7 +240,7 @@ class SumoSimulation:
                 sumo_id = EGO_ID_START + str(new_id)
                 cr_id = self._create_cr_id(type='egoVehicle', sumo_id=sumo_id, sumo_prefix=EGO_ID_START)
                 self.vehicledomain.add(sumo_id, generic_route_id, typeID="DEFAULT_VEHTYPE",
-                                       depart=None,
+                                       depart="now",
                                        departLane='first', departPos="base",
                                        departSpeed=planning_problem.initial_state.velocity,
                                        arrivalLane="current", arrivalPos="max",
@@ -259,9 +252,9 @@ class SumoSimulation:
                 position_tmp = planning_problem.initial_state.position\
                                + 0.5 * length * np.array([math.cos(planning_problem.initial_state.orientation),
                                                           math.sin(planning_problem.initial_state.orientation)])
-                self.vehicledomain.setLength(vehID=sumo_id, length=length)
-                self.vehicledomain.setWidth(vehID=sumo_id, width=width)
-                self.vehicledomain.moveToXY(vehID=sumo_id, edgeID='dummy', lane=-1,
+                self.vehicledomain.setLength(sumo_id, length=length)
+                self.vehicledomain.setWidth(sumo_id, width=width)
+                self.vehicledomain.moveToXY(sumo_id, edgeID='dummy', laneIndex=-1,
                                             x=position_tmp[0],
                                             y=position_tmp[1],
                                             angle=sumo_angle, keepRoute=2)
@@ -286,13 +279,6 @@ class SumoSimulation:
                 exc_info=True)
         else:
             self._ego_vehicles[ego_vehicle.id] = ego_vehicle
-
-    @property
-    def traci_label(self):
-        """Unique label to identify simulation"""
-        if self._traci_label is None:
-            self._traci_label = self.conf.scenario_name + time.strftime("%H%M%S") + str(random.randint(0, 100))
-        return self._traci_label
 
     @property
     def ego_vehicles(self) -> Dict[int, EgoVehicle]:
@@ -441,20 +427,42 @@ class SumoSimulation:
             self._fetch_sumo_vehicles(self.current_time_step, self.vehicledomain.getIDList())
             self._fetch_sumo_pedestrians(self.current_time_step, self.persondomain.getIDList())
 
+    def _subscribe_new(self, new_ids: List[str], domain=traci.vehicle):
+        """
+        Subscribe to values of new vehicle/pedestrian
+        :param new_ids: list of new SUMO IDs
+        :param domain: domain from which should be subscribed
+        :return:
+        """
+        vehicle_ids = self.sort_ego_first(new_ids)
+        for veh_id in vehicle_ids:
+            domain.subscribe(veh_id, traci_subscription_values)
+
+    def _get_subscription_results(self, domain=traci.vehicle) -> Dict[str, Dict[int, any]]:
+        """
+        Return subscription results from current time step
+        :param domain:
+        :return: dict with results with structure {sumo_id: {value_id: value}}
+        """
+        return domain.getAllSubscriptionResults()
+
     def _fetch_sumo_vehicles(self, time_step: int, new_ids: List[str]):
         """
         Gets and stores all vehicle states from SUMO. Initializes ego vehicles when they enter simulation.
 
         """
-        vehicle_ids = self.sort_ego_first(self.vehicledomain.getIDList())
-        if len(vehicle_ids) == 0:
+        self._subscribe_new(new_ids)
+        vehicle_states = self._get_subscription_results()
+
+        if len(vehicle_states) == 0:
             return
 
         if not self.dummy_ego_simulation:
             self.check_ego_collisions(raise_error=True)
 
-        for veh_id in vehicle_ids:
-            state = self._get_current_state_from_sumo(self.vehicledomain, str(veh_id), SUMO_VEHICLE_PREFIX)
+        for veh_id, vehicle_state in vehicle_states.items():
+            state = self._extract_current_state(self.vehicledomain, veh_id, vehicle_state,
+                                                SUMO_VEHICLE_PREFIX)
             if state is None:
                 continue
 
@@ -494,7 +502,7 @@ class SumoSimulation:
 
             # read signal state
             if not self._silent:
-                signal_states = get_signal_state(self.vehicledomain.getSignals(veh_id), self.current_time_step)
+                signal_states = get_signal_state(vehicle_state[traci.constants.VAR_SIGNALS], self.current_time_step)
                 key = self.ids_sumo2cr['obstacleVehicle'][veh_id] \
                     if veh_id in self.ids_sumo2cr['obstacleVehicle'] else self.ids_sumo2cr[EGO_ID_START][veh_id]
                 self.signal_states[key].append(signal_states)
@@ -518,14 +526,15 @@ class SumoSimulation:
         Gets and stores all vehicle states from SUMO. Initializes ego vehicles when they enter simulation.
 
         """
-        person_ids = self.persondomain.getIDList()
+        self._subscribe_new(new_ids, domain=traci.person)
+        person_states = self._get_subscription_results(domain=traci.person)
 
-        if not person_ids:
+        if not person_states:
             return
 
         obstacle_type = "obstaclePedestrian"
-        for ped_id in person_ids:
-            state = self._get_current_state_from_sumo(self.persondomain, str(ped_id), SUMO_PEDESTRIAN_PREFIX)
+        for ped_id, ped_state in person_states.items():
+            state = self._extract_current_state(self.persondomain, ped_id, ped_state, SUMO_PEDESTRIAN_PREFIX)
             if state is None:
                 continue
             if ped_id in new_ids:
@@ -541,7 +550,7 @@ class SumoSimulation:
                 # get obstacle vehicle state
                 self.obstacle_states[time_step][self.ids_sumo2cr[obstacle_type][ped_id]] = state
 
-    def _get_veh_shape(self, vehicledomain: VehicleDomain, sumo_id):
+    def _get_veh_shape(self, vehicledomain, sumo_id):
         return Rectangle(vehicledomain.getLength(sumo_id), vehicledomain.getWidth(sumo_id))
 
     def check_ego_collisions(self, raise_error=True):
@@ -599,8 +608,8 @@ class SumoSimulation:
         finally:
             return Rectangle(length, width)
 
-    def _get_current_state_from_sumo(self, domain, veh_id: str,
-                                     sumo_prefix: str) -> Union[None, State]:
+    def _extract_current_state(self, domain, veh_id: str, vehicle_state: Dict[int, any],
+                               sumo_prefix: str) -> Union[None, State]:
         """
         Gets the current state from sumo.
         :param domain
@@ -610,8 +619,8 @@ class SumoSimulation:
         :return: the state of the given vehicle or None, if not in field of view
         """
         unique_id = sumo_prefix + veh_id
-        position = np.array(domain.getPosition(veh_id))
-        velocity = domain.getSpeed(veh_id)
+        position = np.array(vehicle_state[traci.constants.VAR_POSITION])
+        velocity = math.sqrt(vehicle_state[traci.constants.VAR_SPEED]**2 + vehicle_state[traci.constants.VAR_SPEED_LAT]**2)
 
         cr_id = sumo2cr(veh_id, self.ids_sumo2cr)
         if cr_id and cr_id in self.obstacle_shapes:
@@ -626,7 +635,7 @@ class SumoSimulation:
             delta_pos = position - self.cached_position[unique_id]
             orientation = math.atan2(delta_pos[1], delta_pos[0])
         else:
-            orientation = math.radians(-domain.getAngle(veh_id) + 90)
+            orientation = math.radians(-vehicle_state[traci.constants.VAR_ANGLE] + 90.0)
 
         self.cached_position[unique_id] = position
         position -= 0.5 * length * np.array([math.cos(orientation), math.sin(orientation)])
@@ -635,10 +644,7 @@ class SumoSimulation:
         if in_fov is False:
             return None
 
-        try:
-            acceleration = domain.getAcceleration(veh_id)
-        except AttributeError:
-            acceleration = 0
+        acceleration = vehicle_state[traci.constants.VAR_ACCELERATION]
 
         return State(position=position,
                      orientation=orientation,
@@ -827,7 +833,7 @@ class SumoSimulation:
         Generates a new unused id for SUMO
         :return:
         """
-        id_list = self.vehicledomain.getIDList()
+        id_list = traci.vehicle.getIDList()
         new_id = int(len(id_list))
         i = 0
         while i < 1000:
@@ -1041,7 +1047,7 @@ class SumoSimulation:
 
             self.vehicledomain.moveToXY(vehID=id_sumo,
                                         edgeID='dummy',
-                                        lane=-1,
+                                        laneIndex=-1,
                                         x=position_sumo[0],
                                         y=position_sumo[1],
                                         angle=sumo_angle,
