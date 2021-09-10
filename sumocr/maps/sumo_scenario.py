@@ -151,7 +151,7 @@ class ScenarioWrapper(AbstractScenarioWrapper):
             }))
         # Write final net file
         logging.info('write map to path', net_file)
-        conversion_possible = cr2sumo_converter.convert_to_net_file(out_folder)
+        conversion_possible = cr2sumo_converter.create_sumo_files(out_folder)
         assert conversion_possible, "Conversion from cr file to net file failed!"
         sumo_scenario = cls()
         sumo_scenario.initialize(scenario_name, cr2sumo_converter.sumo_cfg_file, cr_file,
