@@ -3,7 +3,7 @@ from typing import Union, List, Dict
 
 import matplotlib.pyplot as plt
 import numpy as np
-from commonroad.planning.planning_problem import PlanningProblem, PlanningProblemSet
+from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.obstacle import ObstacleType, DynamicObstacle
 from commonroad.scenario.scenario import Scenario
@@ -108,13 +108,16 @@ def create_video(scenario: Scenario,
 
     def animate_plot(frame):
         rnd.clear(keep_static_artists=False)
+        if planning_problem_set is not None:
+            planning_problem_set.draw(rnd)
         rnd.draw_list(scenario.dynamic_obstacles,
                      draw_params={'time_begin': frame, 'time_end': frame})
 
         if dynamic_obstacles_ego is not None:
-            rnd.draw_list(dynamic_obstacles_ego, draw_params={'time_begin': frame, 'time_end': frame,
-                                          'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
-                                              "facecolor": "green"}}}}}})
+            rnd.draw_list(dynamic_obstacles_ego,
+                          draw_params={'time_begin': frame, 'time_end': frame,
+                                       'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
+                                           "facecolor": "green"}}}}}})
         scenario.lanelet_network.draw(renderer=rnd, draw_params={'time_begin': 0, 'time_end': 0})
 
         rnd.plot_limits = dict_plot_limits[frame]
