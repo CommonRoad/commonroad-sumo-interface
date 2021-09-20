@@ -32,6 +32,15 @@ User manual
    api/index.rst
 
 
+Changelog
+=============================================
+
+Changes compared to version 2021.4:
+
+- improved speed of the SUMO co-simulation
+- removed map conversion function that are now available in the commonroad scenario designer
+
+
 
 Indices and tables
 ==================
