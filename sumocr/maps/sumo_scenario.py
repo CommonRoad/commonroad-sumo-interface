@@ -9,16 +9,6 @@ from commonroad.common.file_reader import CommonRoadFileReader
 from sumocr.interface.util import NetError
 from sumocr.sumo_config import DefaultConfig
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
-from sumocr.maps.util import get_scenario_name_from_crfile, get_scenario_name_from_netfile, generate_rou_file
-
-try:
-    from crdesigner.map_conversion.sumo_map.cr2sumo.converter import CR2SumoMapConverter
-    from crdesigner.map_conversion.sumo_map.config import SumoConfig
-    from crdesigner.map_conversion.sumo_map.sumo2cr import convert_net_to_cr
-
-    cr_map_converter_installed = True
-except ImportError:
-    cr_map_converter_installed = False
 
 __author__ = "Moritz Klischat"
 __copyright__ = "TUM Cyber-Physical Systems Group"
@@ -94,108 +84,6 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         obj.initialize(config.scenario_name, sumo_cfg_file, cr_map_file,
                        ego_start_time)
         return obj
-
-    @classmethod
-    def recreate_route_file(
-            cls,
-            sumo_cfg_file,
-            conf: DefaultConfig = DefaultConfig) -> 'ScenarioWrapper':
-        """
-        Creates new .rou.xml file and returns ScenarioWrapper. Assumes .cr.xml, .net.xml and .sumo.cfg file have already been created in scenario folder.
-
-        :param sumo_cfg_file:
-        :param conf:
-
-        """
-        sumo_scenario = cls()
-        out_folder = os.path.dirname(sumo_cfg_file)
-        net_file = sumo_scenario._get_net_file(sumo_cfg_file)
-        scenario_name = get_scenario_name_from_netfile(net_file)
-        generate_rou_file(net_file, out_folder, conf)
-
-        cr_map_file = os.path.join(os.path.dirname(__file__),
-                                   '../../scenarios/', scenario_name,
-                                   scenario_name + '.cr.xml')
-
-        sumo_scenario.initialize(scenario_name, sumo_cfg_file, cr_map_file,
-                                 conf.ego_start_time)
-        return sumo_scenario
-
-    @classmethod
-    def init_from_cr_file(
-            cls, cr_file: str,
-            conf: DefaultConfig = DefaultConfig()) -> 'ScenarioWrapper':
-        """
-        Convert CommonRoad xml to sumo net file and return Scenario Wrapper.
-        :param cr_file: path to the cr map file
-        :param conf: configuration file
-        :return:total length of all lanes, conversion_possible
-        """
-        if cr_map_converter_installed is False:
-            raise EnvironmentError('This function requires map converter from the package'
-                                   'crdesigner which is yet to be released.')
-
-        scenario_name = get_scenario_name_from_crfile(cr_file)
-        out_folder = os.path.join(conf.scenarios_path, scenario_name)
-        pathlib.Path(out_folder).mkdir(parents=True, exist_ok=True)
-        net_file = os.path.join(out_folder, scenario_name + '.net.xml')
-
-        # convert from cr to net
-        cr2sumo_converter = CR2SumoMapConverter.from_file(
-            cr_file,
-            SumoConfig.from_dict({
-                attr_name: getattr(conf, attr_name)
-                for attr_name in dir(conf) if not attr_name.startswith('_')
-            }))
-        # Write final net file
-        logging.info('write map to path', net_file)
-        conversion_possible = cr2sumo_converter.create_sumo_files(out_folder)
-        assert conversion_possible, "Conversion from cr file to net file failed!"
-        sumo_scenario = cls()
-        sumo_scenario.initialize(scenario_name, cr2sumo_converter.sumo_cfg_file, cr_file,
-                                 conf.ego_start_time)
-        return sumo_scenario
-
-    @classmethod
-    def init_from_net_file(
-            cls,
-            net_file: str,
-            cr_map_path: str = None,
-            conf: DefaultConfig = DefaultConfig()
-    ) -> 'ScenarioWrapper':
-        """
-        Convert net file to CommonRoad xml and generate specific ego vehicle either by using generated vehicles and/or by initial states.
-
-        :param net_file: path of .net.xml file
-        :param cr_map_path: optionally specify commonroad map
-        :param conf: configuration file for additional parameters
-     
-        """
-        assert len(
-            conf.ego_ids) <= conf.n_ego_vehicles, "total number of given ego_vehicles must be <= n_ego_vehicles, but {}not<={}" \
-            .format(len(conf.ego_ids), conf.n_ego_vehicles)
-        assert conf.n_ego_vehicles <= conf.n_vehicles_max
-
-        sumo_scenario = cls()
-        scenario_name = get_scenario_name_from_netfile(net_file)
-        out_folder = os.path.join(conf.scenarios_path, scenario_name)
-        pathlib.Path(out_folder).mkdir(parents=False, exist_ok=True)
-
-        # create files
-        if cr_map_path is None:
-            if cr_map_converter_installed is False:
-                raise EnvironmentError('This function requires the crmapconverter which is yet to be released,'
-                                       'please provide a path to a CommonRoadMap using cr_map_path.')
-            cr_map_path = convert_net_to_cr(net_file, out_folder)
-
-        scenario, _ = CommonRoadFileReader(
-            cr_map_path).open()
-        cr2sumo_converter = CR2SumoMapConverter(scenario, conf)
-        cr2sumo_converter._create_random_routes(net_file)
-
-        sumo_scenario.initialize(scenario_name, cr2sumo_converter.sumo_cfg_file, cr_map_path,
-                                 conf.ego_start_time)
-        return sumo_scenario
 
     def _get_net_file(self, sumo_cfg_file: str) -> str:
         """

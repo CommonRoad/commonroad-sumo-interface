@@ -30,19 +30,6 @@ __status__ = "Integration"
 
 class SumoSimulationSession(SumoSimulation):
     '''Class for simulation session'''
-    def generate_maps_from_cr_file(self, scenario_name: str):
-        """
-        Convert commonroad scenario to necessary formats
-        :param scenario_name: Name of the scenario.
-            The commonroad scenario file must be present under <context_root>/scenario_name/scenario.cr.xml
-        """
-        cr_file = os.path.join(self.conf.scenarios_path, scenario_name,
-                               scenario_name + '.cr.xml')  # path to cr_map_file
-        self.conf.scenario_name = scenario_name
-        self.conf.n_ego_vehicles = 0
-        self.conf.ego_ids = []
-        return ScenarioWrapper.init_from_cr_file(cr_file, self.conf)
-
     def upload_scenario(self, content_iterator: Iterator[str]):
         """
         Upload a single file to the RPC server. The first chunk of the content contains the file path relatively to the
@@ -175,9 +162,6 @@ class SumoRPCServer:
                 self._request_handler.create_server_streaming_handler(
                     SumoSimulationSession.download_scenario, log_call=True,
                     obj_to_bind=self._request_handler.session),
-            'generate_maps_from_cr_file': self._request_handler.create_request_handler(
-                SumoSimulationSession.generate_maps_from_cr_file, log_call=True,
-                obj_to_bind=self._request_handler.session),
             'reset_simulation': self._request_handler.create_request_handler(
                 self._request_handler.reset, log_call=True)
         }
