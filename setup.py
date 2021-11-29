@@ -19,7 +19,7 @@ setup(
     },
     author='Cyber-Physical Systems Group, Technical University of Munich',
     author_email='commonroad@lists.lrz.de',
-    license="GNU General Public License v3.0",
+    license="BSD License",
     packages=find_packages(exclude=['ci','dist','example_scripts','not_for_public_repo','sumocr/docs','tests']),
     install_requires=[
         'numpy>=1.13',
@@ -51,7 +51,7 @@ setup(
     long_description=readme,
     classifiers=[
         "Programming Language :: Python :: 3.6",
-        "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+        "License :: OSI Approved :: BSD License",
         "Operating System :: POSIX :: Linux",
         "Operating System :: MacOS",
     ],
