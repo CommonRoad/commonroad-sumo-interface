@@ -5,6 +5,7 @@ import os
 
 import sumocr
 # set installation locations
+# currently not supported, since we use libsumo, see https://github.com/eclipse/sumo/issues/6663
 SUMO_GUI_BINARY = os.path.join(os.environ['SUMO_HOME'], 'bin', 'sumo-gui') if sumocr.sumo_installed else None
 
 # path to binary of adapted sumo repository (see readme)

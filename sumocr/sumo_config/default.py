@@ -32,7 +32,7 @@ class DefaultConfig(metaclass=ABCMeta):
     delta_steps = 1  # number of sub-steps simulated in SUMO during every dt
     presimulation_steps = 30  # number of time steps before simulation with ego vehicle starts
     simulation_steps = 100  # number of simulated (and synchronized) time steps
-    with_sumo_gui = False
+    with_sumo_gui = False  # currently not supported, since we use libsumo, see https://github.com/eclipse/sumo/issues/6663
     # lateral resolution > 0 enables SUMO'S sublane model, see https://sumo.dlr.de/docs/Simulation/SublaneModel.html
     lateral_resolution = 1.0
     # re-compute orientation when fetching vehicles from SUMO.
