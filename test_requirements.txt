@@ -4,3 +4,4 @@ pytest-timeout
 tox
 tox-current-env
 coverage
+pip-licenses
