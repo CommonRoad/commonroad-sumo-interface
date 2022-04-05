@@ -7,9 +7,9 @@ import time
 from collections import defaultdict
 from functools import lru_cache
 from typing import Dict, Union
-
+from xml.etree import cElementTree as ET
 import numpy as np
-import sumocr
+
 from commonroad.geometry.shape import Rectangle
 from commonroad.planning.planning_problem import PlanningProblemSet
 from commonroad.common.util import Interval
@@ -19,18 +19,15 @@ from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State, Trajectory
 
+import sumocr
 from sumocr.interface.ego_vehicle import EgoVehicle
 from sumocr.interface.util import *
 from sumocr.maps.scenario_wrapper import AbstractScenarioWrapper
 from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.sumo_config import DefaultConfig, EGO_ID_START, ID_DICT
 from sumocr.sumo_config.pathConfig import SUMO_BINARY, SUMO_GUI_BINARY
-from xml.etree import cElementTree as ET
 
-try:
-    import libsumo as traci
-except ModuleNotFoundError as exp:
-    pass
+import libsumo as traci
 
 __author__ = "Moritz Klischat, Maximilian Frühauf"
 __copyright__ = "TUM Cyber-Physical Systems Group"
