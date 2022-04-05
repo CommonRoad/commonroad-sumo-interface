@@ -1042,7 +1042,7 @@ class SumoSimulation:
             position_sumo[1] = planned_state.position[1] + len_half * math.sin(planned_state.orientation)
             sumo_angle = 90 - math.degrees(planned_state.orientation)
 
-            self.vehicledomain.moveToXY(vehID=id_sumo,
+            self.vehicledomain.moveToXY(id_sumo,
                                         edgeID='dummy',
                                         laneIndex=-1,
                                         x=position_sumo[0],
