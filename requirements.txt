@@ -10,3 +10,4 @@ packaging>=20.3
 ffmpeg>=1.4
 matplotlib>=3.3.3
 ipython
+libsumo>=1.12.0

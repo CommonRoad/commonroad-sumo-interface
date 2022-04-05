@@ -8,7 +8,7 @@ with open(path.join(this_directory, 'README.md'), 'r', encoding='utf-8') as f:
 
 setup(
     name='sumocr',
-    version='2021.5',
+    version='2022.1',
     description='Python tool to interface with the SUMO traffic simulator',
     keywords='autonomous automated vehicles driving motion planning',
     url='https://commonroad.in.tum.de/sumo-interface',
@@ -34,6 +34,7 @@ setup(
         'ffmpeg>=1.4',
         'matplotlib>=3.3.3',
         'ipython',
+        'libsumo>=1.12.0'
     ],
     extras_require={
         'doc': [
