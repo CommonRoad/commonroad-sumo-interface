@@ -19,7 +19,7 @@ __status__ = "Integration"
 @pytest.mark.parametrize("obj_to_pack",
                          [None,
                           SumoRPCClient.RequestProvider._EMPTY_MESSAGE,
-                          "Message", Scenario(0.1, ScenarioID()),
+                          "Message",
                           DefaultConfig()])
 @unit_test
 @functional
