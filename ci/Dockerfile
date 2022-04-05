@@ -129,7 +129,6 @@ RUN sudo apt-get install -y vim nano
 # install Tkinter
 RUN sudo apt-get install -y tk-dev
 
-RUN sudo apt-get -y purge gcc g++ cmake make
 ENTRYPOINT [ "/usr/bin/tini", "--" ]
 CMD [ "/bin/bash" ]
 
