@@ -1,7 +1,7 @@
 numpy>=1.13
 lxml>=4.2.2
 Pillow>=7.0.0
-commonroad-io>=2021.3
+commonroad-io>=2022.1
 # docker_sumo
 shapely>=1.7.0
 grpcio==1.27.2

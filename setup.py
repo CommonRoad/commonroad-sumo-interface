@@ -25,7 +25,7 @@ setup(
         'numpy>=1.13',
         'lxml>=4.2.2',
         'Pillow>=7.0.0',
-        'commonroad-io>=2021.3',
+        'commonroad-io>=2022.1',
         # docker_sumo
         'shapely>=1.7.0',
         'grpcio==1.27.2',
@@ -50,12 +50,12 @@ setup(
     long_description_content_type='text/markdown',
     long_description=readme,
     classifiers=[
-        "Programming Language :: Python :: 3.6",
+        "Programming Language :: Python :: 3.7",
         "License :: OSI Approved :: BSD License",
         "Operating System :: POSIX :: Linux",
         "Operating System :: MacOS",
     ],
-    python_requires='>=3.6',
+    python_requires='>=3.7',
     data_files=[('.', ['LICENSE.txt'])],
     include_package_data=True,
 )
