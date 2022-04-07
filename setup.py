@@ -14,8 +14,8 @@ setup(
     url='https://commonroad.in.tum.de/sumo-interface',
     project_urls={
         'Documentation': 'https://commonroad.in.tum.de/sumo-interface',
-        'Forum': 'https://commonroad.in.tum.de/forum/c/commonroad-io',
-        'Source': 'https://gitlab.lrz.de/tum-cps/commonroad_io',
+        'Forum': 'https://commonroad.in.tum.de/forum/c/sumo-interface',
+        'Source': 'https://gitlab.lrz.de/tum-cps/commonroad-sumo-interface',
     },
     author='Cyber-Physical Systems Group, Technical University of Munich',
     author_email='commonroad@lists.lrz.de',
