@@ -15,14 +15,13 @@ from grpc import RpcMethodHandler
 from grpc import ServerCredentials
 
 from sumocr.interface.sumo_simulation import SumoSimulation
-from sumocr.maps.sumo_scenario import ScenarioWrapper
 from sumocr.sumo_docker.rpc.messaging import save_chunks_to_file, zip_directory, zip_file, \
     get_data_chunks
 
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.7.2"
+__version__ = "0.7.5"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad@lists.lrz.de"
 __status__ = "Integration"

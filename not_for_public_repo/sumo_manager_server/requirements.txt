@@ -1,3 +1,4 @@
-commonroad-io>=2021.1
+commonroad-io>=2022.1
 opendrive2lanelet==1.1.0
 grpcio==1.27.2
+libsumo>=1.12.0

@@ -53,8 +53,8 @@ RUN ssh-keyscan gitlab.lrz.de >> /root/.ssh/known_hosts
 # ---------------------------------------------
 
 # ------------ SUMO dependencies --------------
-
-RUN apt-get -qq install \
+RUN apt-get install -y software-properties-common
+RUN apt-get update && apt-get -qq install \
     git \
 #    python${PYTHON_VERSION} \
     wget \
@@ -69,17 +69,6 @@ RUN apt-get -qq install \
     libproj-dev \
     libgl2ps-dev
 
-# Checkout SUMO
-RUN git clone --recursive https://github.com/eclipse/sumo
-WORKDIR /sumo
-RUN rm -rf ./.git
-
-# Build SUMO
-RUN mkdir /sumo/build/cmake-build
-WORKDIR /sumo/build/cmake-build
-RUN cmake ../..
-RUN make -j $NCORE
-WORKDIR /
 
 # ------- CommonRoad-IO --------
 
@@ -103,12 +92,7 @@ WORKDIR /
 # RUN git checkout 0f21a760e8afa76fa62332c8556902d9122fc4f4
 # WORKDIR /
 
-# ----------- Commonroad-map-tool -------------
-RUN git clone git@gitlab.lrz.de:cps/commonroad-map-tool.git
-WORKDIR commonroad-map-tool
-RUN git fetch
-RUN git checkout develop
-WORKDIR /
+
 
 # xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 # xxxxxxxxxxxxxxxx Final layer xxxxxxxxxxxxxxxx
@@ -169,13 +153,13 @@ RUN apt-get -qq install \
     libgl2ps-dev
 
 # Copy the required sources
-COPY --from=intermediate /sumo/bin   /sumo/bin
+#COPY --from=intermediate /sumo/bin   /sumo/bin
 #COPY --from=intermediate /sumo/build /sumo/build
-COPY --from=intermediate /sumo/data  /sumo/data
-COPY --from=intermediate /sumo/tools /sumo/tools
+#COPY --from=intermediate /sumo/data  /sumo/data
+#COPY --from=intermediate /sumo/tools /sumo/tools
 
-ENV SUMO_HOME=/sumo
-ENV PATH=$PATH:/sumo/bin
+#ENV SUMO_HOME=/sumo
+#ENV PATH=$PATH:/sumo/bin
 
 # ------- CommonRoad-IO --------
 
@@ -221,12 +205,7 @@ ENV PATH=$PATH:/sumo/bin
 #RUN python -m pip install .
 #WORKDIR /
 
-# ----------- Commonroad-map-tool -------------
-RUN pip install git+https://github.com/SciTools/cartopy.git --no-binary cartopy
-COPY --from=intermediate /commonroad-map-tool     /tmp/commonroad-map-tool
-WORKDIR /tmp/commonroad-map-tool
-RUN python -m pip install .
-WORKDIR /
+
 
 # ---------- CommonRoad Interface ------------
 
@@ -250,6 +229,12 @@ ARG rpc_server_log_level=info
 ENV rpc_server_log_level=$rpc_server_log_level
 ENV PYTHONPATH=/sumo/tools
 ENTRYPOINT python -u /sumo_manager_server/sumo_server.py --log_level ${rpc_server_log_level}
+RUN apt-get install -y software-properties-common
+RUN add-apt-repository ppa:sumo/stable && apt-get update && apt-cache madison sumo && apt-get -qq install \    
+    sumo=1.12.0-6~bionic \
+    sumo-tools
+
+ENV SUMO_HOME=/usr/bin
 
 # # Clean the image
 RUN apt-get -qq remove --purge \

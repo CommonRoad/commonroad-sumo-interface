@@ -5,7 +5,7 @@ from sumocr.sumo_docker.utils.docker_runner import DockerRunner
 __author__ = "Peter Kocsis"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["ZIM Projekt ZF4086007BZ8"]
-__version__ = "0.7.0"
+__version__ = "0.7.5"
 __maintainer__ = "Peter Kocsis"
 __email__ = "commonroad@lists.lrz.de"
 __status__ = "Testing"
