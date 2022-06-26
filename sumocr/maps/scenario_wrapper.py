@@ -37,7 +37,7 @@ class AbstractScenarioWrapper(metaclass=ABCMeta):
 
     def create_minimal_scenario(self) -> Scenario:
         sc = Scenario(dt=self.initial_scenario.dt, scenario_id=self.initial_scenario.scenario_id)
-        sc.replace_lanelet_network(self.initial_scenario.lanelet_network)
+        sc.lanelet_network = self.initial_scenario.lanelet_network
         return sc
 
     def create_full_meta_scenario(self) -> Scenario:
