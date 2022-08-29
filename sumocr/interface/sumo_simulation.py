@@ -3,7 +3,7 @@ import logging
 import math
 import random
 import sys
-import time
+
 from collections import defaultdict
 from functools import lru_cache
 from typing import Dict, Union
@@ -17,7 +17,8 @@ from commonroad.prediction.prediction import TrajectoryPrediction
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.trajectory import State, Trajectory
+from commonroad.scenario.state import CustomState, State
+from commonroad.scenario.trajectory import Trajectory
 
 import sumocr
 from sumocr.interface.ego_vehicle import EgoVehicle
@@ -643,11 +644,11 @@ class SumoSimulation:
 
         acceleration = vehicle_state[traci.constants.VAR_ACCELERATION]
 
-        return State(position=position,
-                     orientation=orientation,
-                     velocity=velocity,
-                     acceleration=acceleration,
-                     time_step=self.current_time_step)
+        return CustomState(position=position,
+                           orientation=orientation,
+                           velocity=velocity,
+                           acceleration=acceleration,
+                           time_step=self.current_time_step)
 
     def _get_cr_obstacles_at_time(self, time_step: int,
                                   add_ego: bool = False,

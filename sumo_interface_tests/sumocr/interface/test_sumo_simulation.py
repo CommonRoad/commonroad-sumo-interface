@@ -11,7 +11,7 @@ import numpy as np
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.common.file_writer import CommonRoadFileWriter, OverwriteExistingFile
 from commonroad.planning.planning_problem import PlanningProblemSet
-from commonroad.scenario.trajectory import State
+from commonroad.scenario.state import State, CustomState
 from simulation.simulations import load_sumo_configuration, simulate_with_planner
 
 from sumocr.interface.sumo_simulation import SumoSimulation
@@ -42,7 +42,7 @@ def test_minimal_example():
     from typing import List
     import inspect
 
-    from commonroad.scenario.trajectory import State
+    from commonroad.scenario.state import State
     from commonroad.common.file_reader import CommonRoadFileReader
     from commonroad.common.file_writer import CommonRoadFileWriter
 
@@ -209,8 +209,8 @@ def test_commonroad_scenarios_all_time_steps(all_time_step):
 
 @pytest.mark.parametrize(
     ("initial_state", "expected_next_state"),
-    [(State(position=np.array([0,0]), orientation=0.2, velocity=5, acceleration=0, time_step=0),
-     State(position=np.array([0,0]), orientation=0.2, velocity=5, acceleration=0, time_step=1))],
+    [(CustomState(position=np.array([0,0]), orientation=0.2, velocity=5, acceleration=0, time_step=0),
+     CustomState(position=np.array([0,0]), orientation=0.2, velocity=5, acceleration=0, time_step=1))],
 )
 @unit_test
 @functional

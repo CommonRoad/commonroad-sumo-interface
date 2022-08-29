@@ -9,13 +9,15 @@ before_script:
   - source activate commonroad-py37
   - pip install tox coverage
   - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
-  - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-map-tool.git $HOME/commonroad-map-tool
+  - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-scenario-designer.git $HOME/commonroad-scenario-designer
+  - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-io.git $HOME/commonroad-scenario-designer
   - git clone --branch develop git@gitlab.lrz.de:cps/commonroad-interactive-scenarios.git $HOME/commonroad-interactive-scenarios
   - pip install pyproj
   - pip install decorator==4.3 # fix dependency mismactch
   - pip install .
   - grep -v "git" requirements.txt | pip install -r /dev/stdin
-  - pip install -e $HOME/commonroad-map-tool
+  - pip install -e $HOME/commonroad-io
+  - pip install -e $HOME/commonroad-scenario-designer
   - export PYTHONPATH="${PYTHONPATH}:$HOME/commonroad-interactive-scenarios"
   - pip install -e .[tests]
   - pip install -r ./test_requirements.txt
