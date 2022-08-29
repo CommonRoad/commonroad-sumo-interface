@@ -31419,7 +31419,7 @@
     <virtual>false</virtual>
   </trafficSign>
   <intersection id="1674">
-    <incoming id="0">
+    <incoming id="1675">
       <incomingLanelet ref="112"/>
       <incomingLanelet ref="113"/>
       <incomingLanelet ref="111"/>
@@ -31435,13 +31435,13 @@
     </incoming>
   </intersection>
   <intersection id="1780">
-    <incoming id="0">
+    <incoming id="1676">
       <incomingLanelet ref="813"/>
       <incomingLanelet ref="815"/>
       <successorsStraight ref="812"/>
       <successorsStraight ref="814"/>
     </incoming>
-    <incoming id="1">
+    <incoming id="1781">
       <incomingLanelet ref="817"/>
       <successorsStraight ref="816"/>
     </incoming>

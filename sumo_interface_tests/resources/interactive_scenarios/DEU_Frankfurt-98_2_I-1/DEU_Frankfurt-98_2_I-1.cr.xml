@@ -19896,8 +19896,8 @@
     </position>
     <virtual>false</virtual>
   </trafficSign>
-  <intersection id="1740">
-    <incoming id="0">
+  <intersection id="1781">
+    <incoming id="1782">
       <incomingLanelet ref="741"/>
       <incomingLanelet ref="742"/>
       <incomingLanelet ref="743"/>
@@ -19905,19 +19905,19 @@
       <successorsStraight ref="746"/>
       <successorsStraight ref="747"/>
     </incoming>
-    <incoming id="1">
+    <incoming id="1783">
       <incomingLanelet ref="752"/>
       <successorsStraight ref="751"/>
     </incoming>
   </intersection>
   <intersection id="1776">
-    <incoming id="0">
+    <incoming id="1777">
       <incomingLanelet ref="202"/>
       <incomingLanelet ref="205"/>
       <successorsStraight ref="201"/>
       <successorsStraight ref="204"/>
     </incoming>
-    <incoming id="1">
+    <incoming id="1778">
       <incomingLanelet ref="757"/>
       <incomingLanelet ref="758"/>
       <successorsStraight ref="760"/>
