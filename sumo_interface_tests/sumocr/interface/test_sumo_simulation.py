@@ -287,6 +287,6 @@ def test_video(scenario_name):
     sumo_sim.stop()
     file = create_video(sumo_sim.commonroad_scenarios_all_time_steps(),
                out_path_video, trajectory_pred=sumo_sim.ego_vehicles, follow_ego=True)
-    conf.plot_auto  =True
+    conf.plot_auto = True
     # os.path.isfile(file)
     # os.remove(file)
