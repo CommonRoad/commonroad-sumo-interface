@@ -86,7 +86,8 @@ def create_video(scenario: Scenario,
 
     dpi = 150
     figsize = (5, 5)
-    rnd = MPRenderer(figsize=figsize, draw_params={"axis_visible": False})
+    rnd = MPRenderer(figsize=figsize)
+    rnd.draw_params.axis_visible = False
     rnd.ax.axes.get_xaxis().set_visible(False)
     (ln,) = plt.plot([], [], animated=True)
 
@@ -96,10 +97,15 @@ def create_video(scenario: Scenario,
             planning_problem_set.draw(rnd)
 
         if dynamic_obstacles_ego is not None:
-            rnd.draw_list(dynamic_obstacles_ego, draw_params={'time_begin': 0, 'time_end': 0, "axis_visible": False,
-                                          'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
-                                              "facecolor": "green"}}}}}})
-        scenario.draw(renderer=rnd, draw_params={'time_begin': 0, 'time_end': 0})
+            rnd.draw_params.time_begin = 0
+            rnd.draw_params.time_end = 0
+            rnd.draw_params.axis_visible = False
+            rnd.draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.facecolor = "green"
+            rnd.draw_list(dynamic_obstacles_ego)
+
+        rnd.draw_params.time_begin = 0
+        rnd.draw_params.time_end = 0
+        scenario.draw(renderer=rnd)
         rnd.plot_limits = dict_plot_limits[0]
         rnd.render()
         plt.draw()
@@ -110,15 +116,20 @@ def create_video(scenario: Scenario,
         rnd.clear(keep_static_artists=False)
         if planning_problem_set is not None:
             planning_problem_set.draw(rnd)
-        rnd.draw_list(scenario.dynamic_obstacles,
-                     draw_params={'time_begin': frame, 'time_end': frame})
+
+        rnd.draw_params.time_begin = frame
+        rnd.draw_params.time_end = frame
+        rnd.draw_list(scenario.dynamic_obstacles)
 
         if dynamic_obstacles_ego is not None:
-            rnd.draw_list(dynamic_obstacles_ego,
-                          draw_params={'time_begin': frame, 'time_end': frame,
-                                       'dynamic_obstacle': {'vehicle_shape': {"occupancy": {"shape": {"rectangle": {
-                                           "facecolor": "green"}}}}}})
-        scenario.lanelet_network.draw(renderer=rnd, draw_params={'time_begin': 0, 'time_end': 0})
+            rnd.draw_params.time_begin = frame
+            rnd.draw_params.time_end = frame
+            rnd.draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.facecolor = "green"
+            rnd.draw_list(dynamic_obstacles_ego)
+        
+        rnd.draw_params.time_begin = 0
+        rnd.draw_params.time_end = 0
+        scenario.lanelet_network.draw(renderer=rnd)
 
         rnd.plot_limits = dict_plot_limits[frame]
         rnd.f.tight_layout()
