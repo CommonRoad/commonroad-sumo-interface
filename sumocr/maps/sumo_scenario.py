@@ -2,6 +2,7 @@ import logging
 import os
 import pathlib
 import xml.etree.ElementTree as et
+import warnings
 
 from commonroad.scenario.lanelet import LaneletNetwork
 from commonroad.common.file_reader import CommonRoadFileReader
@@ -120,8 +121,8 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         tree = et.parse(self.sumo_cfg_file).find("input")
         file_directory = os.path.dirname(self.sumo_cfg_file)
         # find net-file
-        rou_files = tree.findall('route-files')
-        if len(rou_files) > 1:
+        rou_files = tree.findall('route-files')  # e.g., vehicles, and pedestrians
+        if len(rou_files) > 1:  # filtering for vehicles route file
             for r in rou_files:
                 "vehicle" in r.get("value")
                 rou_file = r
@@ -131,4 +132,35 @@ class ScenarioWrapper(AbstractScenarioWrapper):
         rou_path = os.path.join(file_directory, rou_file.attrib['value'])
         if not os.path.isfile(rou_path):
             return None
-        return rou_path
+        
+        # correction for duplicate edge id bug -- issue#14
+        tree_routes_orig = et.parse(rou_path)
+        tree_routes = tree_routes_orig.getroot()
+        file_did_change = False
+        for vehicle in tree_routes.findall("vehicle"):
+            edges = list(map(int, vehicle.find("route").get("edges").split(' ')))
+            edges_corr = []
+            route_did_change = False
+            
+            for ind in range(len(edges)-1):
+                if edges[ind+1] != edges[ind]:
+                    edges_corr.append(edges[ind])
+                else:
+                    route_did_change = True
+                    file_did_change = True
+            edges_corr.append(edges[-1])
+
+            if route_did_change:  # overwite file
+                edges_str = ' '.join(map(str, edges_corr))
+                vehicle.find("route").set("edges", edges_str)
+
+        if file_did_change:
+            warnings.warn("Route had to be corrected. Save as new file and return its file path.")
+            name = rou_file.attrib['value'].split('.')
+            name.insert(1,"corr")
+            new_name = '.'.join(name)
+            new_path = os.path.join(file_directory, new_name)
+            tree_routes_orig.write(new_path)
+            rou_path = new_path
+
+        return rou_path  # original or corrected one
