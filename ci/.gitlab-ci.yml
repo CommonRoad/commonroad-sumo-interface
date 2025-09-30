@@ -1,0 +1,83 @@
+image: python:3.10
+
+stages:
+- linting
+- test
+- deploy
+
+before_script:
+  - apt-get update
+  # ffmpeg is required for the tests. Some tests use ffmpeg to test the video creation.
+  - apt-get install libgl1 ffmpeg -y
+  - pip install poetry
+  - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de".insteadOf "ssh://git@gitlab.lrz.de"
+  - poetry install --extras test
+
+.run_test_with_coverage: &run_test_with_coverage
+  - poetry run coverage run -m pytest
+  - poetry run coverage report -m || true
+
+pre_commit:
+  stage: linting
+  before_script:
+    - pip install pre-commit
+  script:
+    - pre-commit run --all-files --show-diff-on-failure
+
+
+test_python_versions:
+  stage: test
+  image: python:$PYTHON_VERSIONS
+  parallel:
+    matrix:
+      - PYTHON_VERSIONS: [ "3.10", "3.11" ]
+  script:
+    - *run_test_with_coverage
+
+test_latest_python_version_with_coverage:
+  stage: test
+  image: python:3.12
+  script:
+    - *run_test_with_coverage
+    - poetry run coverage xml
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+pages:
+  # Push the latest documentation of the main branch to the GitLab Pages
+  # at https://cps.pages.gitlab.lrz.de/sumo-interface/
+  stage: deploy
+  script:
+    - poetry install --extras docs
+    - poetry run mkdocs build -d public
+  artifacts:
+    paths:
+      - public
+  environment:
+    name: Gitlab Pages
+    url: https://cps.pages.gitlab.lrz.de/sumo-interface/
+  only:
+   - master
+
+build_and_push_to_pypi_test:
+  stage: deploy
+  when: manual
+  only:
+    - master
+  script:
+    - poetry config repositories.test https://test.pypi.org/legacy/
+    - poetry build
+    - poetry publish --repository test -u __token__ -p ${CR_PYPI_TEST_API_TOKEN}
+
+build_and_push_to_pypi_release:
+  stage: deploy
+  when: manual
+  only:
+    - master
+  script:
+    - poetry build
+    - poetry publish -u __token__ -p ${CR_PYPI_RELEASE_API_TOKEN}
